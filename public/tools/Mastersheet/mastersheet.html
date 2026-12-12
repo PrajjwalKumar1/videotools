@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Master Sheet Builder</title>
+<style>
+:root{--bg:#f5f6fb;--card:#fff;--tx:#1b1f3a;--mut:#6b7090;--bd:#e3e5f0;--ac:#4f46e5;--ac2:#eef0ff;--acx:#fff;--hd:#f0f1fa;--zb:#fafbff;--hv:#eceeff;--emp:#fff1c9;--dg:#dc2626;--sh:0 6px 24px rgba(40,40,100,.08);--r:14px}
+[data-theme=dark]{--bg:#0f1220;--card:#181c30;--tx:#e8eaf7;--mut:#9aa0c4;--bd:#2a2f4a;--ac:#818cf8;--ac2:#252a4d;--acx:#0f1220;--hd:#1f2440;--zb:#1b1f36;--hv:#262c52;--emp:#4a3d12;--sh:0 6px 24px rgba(0,0,0,.45)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 Inter,"Noto Sans Devanagari","Segoe UI",system-ui,sans-serif}
+button,input,select{font:inherit;color:inherit}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:14px 24px;background:var(--card);border-bottom:1px solid var(--bd);position:sticky;top:0;z-index:50}
+.logo{font-weight:700;font-size:18px;display:flex;gap:10px;align-items:center}
+.logo i{width:30px;height:30px;border-radius:9px;background:var(--ac);display:grid;place-items:center;color:var(--acx);font-style:normal}
+.steps{display:flex;gap:6px;flex-wrap:wrap}
+.step{border:1px solid var(--bd);background:var(--card);padding:7px 14px;border-radius:99px;cursor:pointer;color:var(--mut)}
+.step b{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--hd);margin-right:6px;font-size:12px}
+.step.on{background:var(--ac);border-color:var(--ac);color:var(--acx)}.step.on b{background:rgba(255,255,255,.25);color:inherit}
+.step.dis{opacity:.45;cursor:not-allowed}
+.hb{display:flex;gap:8px}
+main{max-width:1500px;margin:0 auto;padding:22px 24px 60px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:var(--r);box-shadow:var(--sh);padding:20px;margin-bottom:18px}
+h2{margin:0 0 4px;font-size:18px}.sub{color:var(--mut);margin:0 0 14px}
+.btn{border:1px solid var(--bd);background:var(--card);padding:8px 14px;border-radius:10px;cursor:pointer;transition:.15s;white-space:nowrap}
+.btn:hover{border-color:var(--ac);color:var(--ac)}
+.btn.p{background:var(--ac);border-color:var(--ac);color:var(--acx)}.btn.p:hover{filter:brightness(1.1);color:var(--acx)}
+.btn.d:hover{border-color:var(--dg);color:var(--dg)}.btn.sm{padding:4px 10px;font-size:12px}.btn:disabled{opacity:.45;cursor:not-allowed}
+.drop{border:2px dashed var(--bd);border-radius:var(--r);padding:42px 20px;text-align:center;background:var(--zb);transition:.15s}
+.drop.over{border-color:var(--ac);background:var(--ac2)}
+.drop big{display:block;font-size:16px;font-weight:600;margin-bottom:6px}
+.file{border:1px solid var(--bd);border-radius:12px;padding:12px 14px;margin-top:10px;display:flex;gap:12px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap}
+.file .nm{font-weight:600;word-break:break-all}.sheet{display:flex;gap:8px;align-items:center;margin-top:6px;color:var(--mut)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.sp{flex:1}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.stat{background:var(--ac2);border-radius:12px;padding:12px 16px}.stat b{display:block;font-size:22px}.stat span{color:var(--mut);font-size:12px}
+.mrow{display:grid;grid-template-columns:24px 24px minmax(120px,1.2fr) 2fr 170px;gap:10px;align-items:center;border:1px solid var(--bd);border-radius:12px;padding:8px 10px;margin-top:8px;background:var(--card)}
+.mrow.drag{opacity:.4}.mrow.off{opacity:.5}.mrow .h{cursor:grab;color:var(--mut);user-select:none}
+input[type=text],input[type=number],input[type=date],select{border:1px solid var(--bd);background:var(--card);border-radius:9px;padding:7px 10px;min-width:0}
+input:focus,select:focus{outline:2px solid var(--ac);outline-offset:-1px}
+.tag{display:inline-block;background:var(--hd);border-radius:6px;padding:1px 7px;margin:2px 4px 2px 0;font-size:12px;color:var(--mut)}
+.sug{background:var(--emp);border-radius:10px;padding:8px 12px;margin-top:8px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.chip{background:var(--ac2);color:var(--ac);border-radius:99px;padding:3px 6px 3px 12px;font-size:12px;display:inline-flex;gap:6px;align-items:center}
+.chip button{border:0;background:transparent;cursor:pointer;color:inherit;font-size:14px}
+.tb{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.tb input[type=text]{min-width:240px}
+.tw{overflow:auto;max-height:calc(100vh - 330px);min-height:360px;border:1px solid var(--bd);border-radius:12px;background:var(--card)}
+table{border-collapse:separate;border-spacing:0;table-layout:fixed}
+th,td{padding:7px 10px;border-bottom:1px solid var(--bd);border-right:1px solid var(--bd);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}
+th{position:sticky;top:0;background:var(--hd);z-index:3;user-select:none;font-weight:600}
+th .in{display:flex;align-items:center;gap:4px}th .lb{flex:1;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+th .mn{border:0;background:transparent;cursor:pointer;color:var(--mut);padding:0 4px;font-size:16px}
+th .rs{position:absolute;right:0;top:0;bottom:0;width:6px;cursor:col-resize}.rs:hover{background:var(--ac)}
+tbody tr{background:var(--card)}tbody tr:nth-child(even){background:var(--zb)}tbody tr:hover{background:var(--hv)}
+td.pin,th.pin{position:sticky;z-index:2}th.pin{z-index:4}td.pin{background:inherit}
+td.rn{position:sticky;left:0;z-index:2;background:inherit;color:var(--mut);text-align:center;font-size:12px}th.rn{left:0;z-index:4;text-align:center}
+td.rn .x{display:none;border:0;background:transparent;color:var(--dg);cursor:pointer;padding:0}td.rn:hover .x{display:inline}td.rn:hover .n{display:none}
+td.n{text-align:right;font-variant-numeric:tabular-nums}td.emp{background:var(--emp)}
+td input{width:100%;border:0;background:var(--card);padding:0;margin:0;outline:2px solid var(--ac)}
+mark{background:#fde047;color:#222;border-radius:3px;padding:0 1px}
+.pg{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:10px;color:var(--mut)}
+#mask,#modal{position:fixed;inset:0}
+#mask{display:none;background:rgba(10,12,30,.6);z-index:300;place-items:center;color:#fff;font-weight:600}
+#mask.on{display:grid}.spin{width:44px;height:44px;border:4px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:s .8s linear infinite;margin:0 auto 12px}@keyframes s{to{transform:rotate(360deg)}}
+#modal{display:none;background:rgba(10,12,30,.5);z-index:200;place-items:center;padding:16px}#modal.on{display:grid}
+.mb{background:var(--card);border-radius:var(--r);padding:20px;max-width:560px;width:100%;max-height:88vh;overflow:auto;box-shadow:var(--sh)}
+.mb h3{margin:0 0 12px}.ul{max-height:240px;overflow:auto;border:1px solid var(--bd);border-radius:10px;padding:6px;margin-top:8px}
+.ul label,.fld{display:flex;gap:8px;align-items:center;padding:3px 4px}.fld{margin:8px 0;flex-wrap:wrap}
+#menu{position:fixed;z-index:150;background:var(--card);border:1px solid var(--bd);border-radius:10px;box-shadow:var(--sh);padding:4px;display:none;min-width:160px}
+#menu button{display:block;width:100%;text-align:left;border:0;background:transparent;padding:7px 10px;border-radius:7px;cursor:pointer}#menu button:hover{background:var(--ac2)}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:10px 18px;border-radius:10px;z-index:400;display:none}
+.hide{display:none!important}.err{color:var(--dg)}.stt{width:100%;border-collapse:collapse}.stt th,.stt td{position:static;border:0;border-bottom:1px solid var(--bd)}
+a.wa{display:inline-block;background:#25d366;color:#073b1d;font-weight:600;padding:2px 12px;border-radius:99px;text-decoration:none;font-size:12px}a.wa:hover{filter:brightness(1.08)}tr.fz td{position:sticky;background:var(--ac2);z-index:2;font-weight:600}tr.fz td.pin,tr.fz td.rn{z-index:3}tbody tr.fz:hover td{background:var(--ac2)}
+a.wa.done{background:var(--ac2);color:var(--tx)}.prog{height:8px;border-radius:9px;background:var(--hd);overflow:hidden;margin:10px 0}.prog i{display:block;height:100%;background:#25d366}
+th.wath .in2{display:flex;flex-direction:column;gap:4px}th.wath input{width:100%;font-weight:400;padding:4px 8px;font-size:12px}th.wath small{color:var(--mut);font-weight:400;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:760px){main{padding:14px 10px}header{padding:10px 12px}.mrow{grid-template-columns:20px 20px 1fr}.mrow>:nth-child(4),.mrow>:nth-child(5){grid-column:1/-1}.tb input[type=text]{min-width:0;flex:1}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><i>▦</i>Master Sheet Builder</div>
+  <div class="steps" id="steps"></div>
+  <div class="hb"><button class="btn" data-act="theme" title="Dark / Light mode">◐ Theme</button><button class="btn d" data-act="reset" title="Sab kuch reset karo">Reset everything</button></div>
+</header>
+<main>
+  <section id="s1">
+    <div class="card">
+      <h2>Upload your sheets</h2><p class="sub">Add .csv, .xlsx or .xls files. Files are read and merged automatically as soon as you add them. Columns are matched by name, so order does not matter.</p>
+      <div class="drop" id="drop"><big>Drag &amp; drop files here</big><div class="sub">or</div><button class="btn p" data-act="browse">Browse files</button>
+        <input type="file" id="fi" multiple accept=".csv,.xlsx,.xls" class="hide"></div>
+      <div id="flist"></div>
+      <div class="row" style="margin-top:16px"><span class="sp sub" id="fsum"></span><button class="btn" id="toMap" data-act="toMap">Customize columns (optional)</button><button class="btn p" id="autoB" data-act="autoBuild">Build master table</button></div>
+    </div>
+  </section>
+  <section id="s2" class="hide">
+    <div class="card">
+      <h2>Map columns</h2><p class="sub">Rename, delete, reorder (drag the ⋮⋮ handle) or merge columns before building the master table.</p>
+      <div id="sugs"></div><div id="mrows"></div>
+    </div>
+    <div class="card">
+      <h2>Options</h2>
+      <div class="fld"><label><input type="checkbox" id="oSrc" checked> Add "Source" column (file name + sheet)</label></div>
+      <div class="fld"><label><input type="checkbox" id="oDup"> Remove duplicate rows</label></div>
+      <div id="dupBox" class="hide">
+        <div class="sub" style="margin:6px 0">Rows are duplicates when ALL selected columns match:</div>
+        <div class="ul" id="dupCols"></div>
+        <div class="fld"><label>When duplicates are found:
+          <select id="oMode"><option value="first">Keep first row</option><option value="last">Keep last row</option><option value="fill">Merge &amp; fill missing values</option></select></label></div>
+      </div>
+      <div class="row" style="margin-top:12px"><button class="btn" data-step="1">Back</button><span class="sp"></span><button class="btn p" data-act="build">Build master table</button></div>
+    </div>
+  </section>
+  <section id="s3" class="hide">
+    <div class="card">
+      <div class="grid3" id="stats"></div>
+      <div id="dupSum" class="sub" style="margin:10px 0 0"></div>
+    </div>
+    <div class="card">
+      <div class="tb">
+        <input type="text" id="q" placeholder="Search all columns…">
+        <button class="btn" data-act="undo" title="Ctrl+Z">↶ Undo</button><button class="btn" data-act="redo" title="Ctrl+Y">↷ Redo</button>
+        <button class="btn" data-act="addRow">+ Row</button>
+        <button class="btn" data-step="2">Edit mapping</button><button class="btn" data-act="cols">Columns</button>
+        <button class="btn" data-act="clean">Clean data</button>
+        <button class="btn" data-act="stats">Statistics</button>
+        <label class="row" style="gap:5px"><input type="checkbox" id="empHl"> Highlight empty</label>
+        <span class="sp"></span>
+        <button class="btn" data-act="clearF">Clear all filters</button>
+        <button class="btn" data-act="invAll">Invite all</button><button class="btn" data-act="vcf">Contacts (.vcf)</button><button class="btn p" data-act="export">Download Master Sheet</button>
+      </div>
+      <div class="chips" id="chips"></div>
+      <div class="tw" id="tw"></div>
+      <div class="pg"><div id="pinfo"></div>
+        <div class="row"><label>Rows per page <select id="psz"><option>10</option><option selected>25</option><option>50</option><option>100</option><option value="all">All</option></select></label>
+        <button class="btn sm" data-act="pg" data-p="first">«</button><button class="btn sm" data-act="pg" data-p="-1">‹</button><span id="pno"></span><button class="btn sm" data-act="pg" data-p="1">›</button><button class="btn sm" data-act="pg" data-p="last">»</button></div></div>
+    </div>
+  </section>
+</main>
+<div id="mask"><div><div class="spin"></div><span id="mmsg">Processing…</span></div></div>
+<div id="modal"></div><div id="menu"></div><div id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+/* ============ Helpers ============ */
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const isEmpty = v => v === null || v === undefined || String(v).trim() === '';
+const norm = h => String(h).normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}\p{M}]/gu, '');
+const pad = n => String(n).padStart(2, '0');
+const tick = () => new Promise(r => setTimeout(r, 30));
+const SYN = [['name','fullname','studentname','candidatename','personname'],['mobile','mobileno','mobilenumber','phone','phoneno','phonenumber','contact','contactno','contactnumber','cell','whatsapp','whatsappno','whatsappnumber'],['email','emailid','emailaddress','mail','mailid'],['dob','dateofbirth','birthdate','birthday'],['address','addr','fulladdress'],['class','grade','standard','std'],['id','sno','srno','serialno','rollno','roll']];
+const NUMW = 64;
+
+/* ============ State ============ */
+let S = { step: 1, files: [], cols: [], opts: { source: true, dedupe: false, keys: [], mode: 'first' } };
+let M = null;                                         // master table {cols, rows, sources, removed}
+let V = { sort: [], filters: {}, search: '', page: 1, size: 25, emptyHl: false };
+let undoS = [], redoS = [], dirty = true, cache = [], uid = 0;
+
+/* ============ UI utilities ============ */
+function toast(m, t = 2600) { const e = $('#toast'); e.textContent = m; e.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => e.style.display = 'none', t); }
+function busy(on, msg) { $('#mask').classList.toggle('on', on); if (msg) $('#mmsg').textContent = msg; }
+function modal(html, mount) { const m = $('#modal'); m.innerHTML = `<div class="mb">${html}</div>`; m.classList.add('on'); mount && mount(m); }
+function closeModal() { $('#modal').classList.remove('on'); $('#modal').innerHTML = ''; }
+function closeMenu() { $('#menu').style.display = 'none'; }
+
+/* ============ Persistence ============ */
+let saveT;
+function save() {
+  clearTimeout(saveT);
+  saveT = setTimeout(() => {
+    try { if (M) localStorage.setItem('msb_data', JSON.stringify({ M, step: S.step })); else localStorage.removeItem('msb_data'); }
+    catch (e) { if (!save.warned) { save.warned = true; toast('Data too large for auto-save (browser limit). Export your file to keep it.'); } }
+  }, 500);
+}
+function load() {
+  try {
+    document.documentElement.dataset.theme = localStorage.getItem('msb_theme') || 'light';
+    const d = JSON.parse(localStorage.getItem('msb_data') || 'null');
+    if (d && d.M) { M = d.M; ensureWA(); S.step = 3; uid = M.rows.reduce((a, r) => Math.max(a, r.id + 1), 0); dirty = true; toast('Previous session restored'); }
+  } catch (e) { localStorage.removeItem('msb_data'); }
+}
+
+/* ============ Stepper / navigation ============ */
+function renderSteps() {
+  const L = ['Upload', 'Map Columns', 'Master Table'];
+  $('#steps').innerHTML = L.map((t, i) => {
+    const n = i + 1, ok = n === 1 || (n === 2 && S.files.length) || (n === 3 && M);
+    return `<button class="step ${S.step === n ? 'on' : ''} ${ok ? '' : 'dis'}" ${ok ? `data-step="${n}"` : ''}><b>${n}</b>${t}</button>`;
+  }).join('');
+}
+function goStep(n) {
+  if (n === 2 && !S.files.length) return toast('Upload the files again to edit column mapping');
+  if (n === 3 && !M) return;
+  S.step = n;
+  [1, 2, 3].forEach(i => $('#s' + i).classList.toggle('hide', i !== n));
+  if (n === 2) { if (!S.cols.length) buildCols(); renderMap(); }
+  if (n === 3) renderAll();
+  renderSteps(); save(); window.scrollTo(0, 0);
+}
+
+/* ============ File parsing ============ */
+function cleanVal(v) {
+  if (v instanceof Date) { const d = new Date(v.getTime() + 30000); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; }
+  return v === null || v === undefined ? '' : v;
+}
+/* Finds the real header row: skips title rows that have only 1-2 filled cells above the table */
+function headerIndex(rows) {
+  const lim = Math.min(rows.length, 15), cnt = rows.slice(0, lim).map(r => r.filter(c => !isEmpty(c)).length), mx = Math.max(...cnt);
+  if (mx < 2) return 0;
+  for (let i = 0; i < lim; i++) {
+    if (cnt[i] < Math.max(2, Math.ceil(mx * 0.6))) continue;
+    const vals = rows[i].filter(c => !isEmpty(c));
+    if (vals.filter(c => isNaN(toNum(c))).length / vals.length >= 0.7) return i;      // header cells are mostly text, not numbers
+  }
+  return 0;
+}
+async function parseFile(file) {
+  const buf = await file.arrayBuffer();
+  let wb;
+  if (/\.csv$/i.test(file.name)) {
+    const txt = new TextDecoder('utf-8').decode(buf).replace(/^\uFEFF/, '');
+    if (!txt.trim()) throw new Error('file is empty');
+    wb = XLSX.read(txt, { type: 'string', raw: true });
+  } else wb = XLSX.read(buf, { type: 'array', cellDates: true });
+  const sheets = [];
+  for (const name of wb.SheetNames) {
+    const aoa = XLSX.utils.sheet_to_json(wb.Sheets[name], { header: 1, defval: '', raw: true, blankrows: false });
+    const rows = aoa.map(r => r.map(cleanVal)).filter(r => r.some(c => !isEmpty(c)));
+    if (rows.length < 1) continue;
+    const hi = headerIndex(rows), body = rows.slice(hi + 1);          // rows above the real header (titles) are skipped
+    const width = Math.max(...rows.slice(hi).map(r => r.length)), seen = {};
+    const headers = Array.from({ length: width }, (_, i) => rows[hi][i]).map((h, i) => {
+      let t = isEmpty(h) ? 'Column ' + (i + 1) : String(h).trim();
+      const k = norm(t); seen[k] = (seen[k] || 0) + 1;
+      return seen[k] > 1 ? `${t} (${seen[k]})` : t;
+    });
+    sheets.push({ name, headers, nk: headers.map(norm), rows: body, include: true, skip: hi });
+  }
+  if (!sheets.length) throw new Error('no data found');
+  return { id: 'f' + (uid++), name: file.name, sheets };
+}
+async function addFiles(list) {
+  const arr = [...list]; if (!arr.length) return;
+  busy(true, 'Reading files…'); await tick();
+  for (const f of arr) {
+    if (!/\.(csv|xlsx|xls)$/i.test(f.name)) { toast(`"${f.name}" skipped: only .csv, .xlsx, .xls supported`, 4000); continue; }
+    try { S.files.push(await parseFile(f)); }
+    catch (e) { toast(`Could not read "${f.name}": ${e.message || 'corrupt file'}`, 4500); }
+  }
+  S.cols = []; busy(false); renderFiles(); renderSteps();
+  if (S.files.length) await autoBuild();
+}
+function renderFiles() {
+  $('#flist').innerHTML = S.files.map(f => `<div class="file"><div><div class="nm">${esc(f.name)}</div>${f.sheets.map((s, i) =>
+    `<div class="sheet"><label><input type="checkbox" data-chg="sheet" data-f="${f.id}" data-i="${i}" ${s.include ? 'checked' : ''}> ${f.sheets.length > 1 || !/\.csv$/i.test(f.name) ? esc(s.name) + ' · ' : ''}${s.rows.length.toLocaleString()} rows · ${s.headers.length} columns${s.skip ? ` · ${s.skip} title row(s) skipped` : ''}</label></div>`).join('')}</div>
+    <button class="btn sm d" data-act="rmFile" data-id="${f.id}">Remove</button></div>`).join('');
+  const n = S.files.reduce((a, f) => a + f.sheets.filter(s => s.include).length, 0);
+  $('#fsum').textContent = S.files.length ? `${S.files.length} file(s), ${n} sheet(s) selected` : 'No files yet';
+  $('#toMap').disabled = !n; $('#autoB').disabled = !n;
+}
+
+/* ============ Column mapping ============ */
+function buildCols() {
+  const map = new Map(); S.cols = [];
+  S.files.forEach(f => f.sheets.forEach(s => { if (!s.include) return;
+    s.headers.forEach((h, i) => { const k = s.nk[i] || 'col' + i;
+      if (!map.has(k)) { const c = { id: 'c' + (uid++), name: h, keys: [k], raw: { [k]: h }, keep: true }; map.set(k, c); S.cols.push(c); } });
+  }));
+}
+function suggestions() {
+  const out = [], cs = S.cols;
+  for (let i = 0; i < cs.length; i++) for (let j = i + 1; j < cs.length; j++) {
+    const a = cs[i], b = cs[j]; let hit = false;
+    for (const g of SYN) if (a.keys.some(k => g.includes(k)) && b.keys.some(k => g.includes(k))) hit = true;
+    if (!hit) for (const x of a.keys) for (const y of b.keys) if (Math.min(x.length, y.length) >= 4 && (x.includes(y) || y.includes(x))) hit = true;
+    if (hit) out.push([a.id, b.id]);
+  }
+  return out.slice(0, 8);
+}
+function renderMap() {
+  const byId = id => S.cols.find(c => c.id === id);
+  const sg = suggestions();
+  $('#sugs').innerHTML = sg.map(([a, b]) => `<div class="sug">Similar columns: <b>${esc(byId(a).name)}</b> and <b>${esc(byId(b).name)}</b>
+    <button class="btn sm p" data-act="mergeSug" data-a="${a}" data-b="${b}">Merge them</button></div>`).join('');
+  $('#mrows').innerHTML = S.cols.map(c => `<div class="mrow ${c.keep ? '' : 'off'}" draggable="true" data-id="${c.id}">
+    <span class="h" title="Drag to reorder">⋮⋮</span><input type="checkbox" data-chg="keep" data-id="${c.id}" ${c.keep ? 'checked' : ''} title="Include column">
+    <input type="text" value="${esc(c.name)}" data-chg="cname" data-id="${c.id}">
+    <div>${c.keys.map(k => `<span class="tag">${esc(c.raw[k])}</span>`).join('')}${c.keys.length > 1 ? `<button class="btn sm" data-act="split" data-id="${c.id}">Split</button>` : ''}</div>
+    <select data-chg="merge" data-id="${c.id}"><option value="">Merge into…</option>${S.cols.filter(x => x.id !== c.id).map(x => `<option value="${x.id}">${esc(x.name)}</option>`).join('')}</select></div>`).join('');
+  $('#oSrc').checked = S.opts.source; $('#oDup').checked = S.opts.dedupe; $('#oMode').value = S.opts.mode;
+  $('#dupBox').classList.toggle('hide', !S.opts.dedupe);
+  $('#dupCols').innerHTML = S.cols.filter(c => c.keep).map(c => `<label><input type="checkbox" data-chg="dkey" data-id="${c.id}" ${S.opts.keys.includes(c.id) ? 'checked' : ''}> ${esc(c.name)}</label>`).join('');
+}
+function mergeCols(a, b, silent) {                              // merge column a into b
+  const A = S.cols.find(c => c.id === a), B = S.cols.find(c => c.id === b); if (!A || !B) return;
+  B.keys = B.keys.concat(A.keys.filter(k => !B.keys.includes(k))); Object.assign(B.raw, A.raw);
+  S.cols = S.cols.filter(c => c.id !== a); S.opts.keys = S.opts.keys.filter(k => k !== a); if (!silent) renderMap();
+}
+function splitCol(id) {
+  const i = S.cols.findIndex(c => c.id === id), c = S.cols[i];
+  const parts = c.keys.map(k => ({ id: 'c' + (uid++), name: c.raw[k], keys: [k], raw: { [k]: c.raw[k] }, keep: c.keep }));
+  S.cols.splice(i, 1, ...parts); renderMap();
+}
+let dragId = null;
+document.addEventListener('dragstart', e => { const r = e.target.closest?.('.mrow'); if (r) { dragId = r.dataset.id; r.classList.add('drag'); } });
+document.addEventListener('dragend', e => { e.target.closest?.('.mrow')?.classList.remove('drag'); });
+document.addEventListener('dragover', e => { if (e.target.closest?.('.mrow') && dragId) e.preventDefault(); });
+document.addEventListener('drop', e => {
+  const r = e.target.closest?.('.mrow'); if (!r || !dragId) return; e.preventDefault();
+  const from = S.cols.findIndex(c => c.id === dragId), to = S.cols.findIndex(c => c.id === r.dataset.id);
+  if (from > -1 && to > -1 && from !== to) { S.cols.splice(to, 0, S.cols.splice(from, 1)[0]); renderMap(); } dragId = null;
+});
+
+/* ============ Build master ============ */
+function toNum(v) {
+  if (typeof v === 'number') return v;
+  const s = String(v).replace(/,/g, '').trim();
+  return /^[-+]?\d+(\.\d+)?$/.test(s) ? Number(s) : NaN;
+}
+const MON = { jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11 };
+function ymd(y, m, d) { const t = Date.UTC(y, m, d), x = new Date(t); return x.getUTCMonth() === m && x.getUTCDate() === d ? t : NaN; }
+/* Understands 2024-05-17, 17/05/2024, 17-5-24, 17 May 2024, 17th May, 2024, May 17, 2024, May 2024 (day-first for numeric dates) */
+function toDate(v) {
+  const s = String(v).trim().replace(/(\d)(st|nd|rd|th)\b/i, '$1'); let m, mo;
+  const yy = y => y < 100 ? y + (y > new Date().getFullYear() % 100 ? 1900 : 2000) : y;
+  if ((m = s.match(/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})/))) return ymd(+m[1], +m[2] - 1, +m[3]);
+  if ((m = s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})(?!\d)/))) { let d = +m[1]; mo = +m[2]; if (mo > 12) [d, mo] = [mo, d]; return ymd(yy(+m[3]), mo - 1, d); }
+  if ((m = s.match(/^(\d{1,2})[\s\-\/.,]*([A-Za-z]{3,9})\.?[\s\-\/.,]*(\d{2,4})(?!\d)/)) && (mo = MON[m[2].slice(0, 3).toLowerCase()]) !== undefined) return ymd(yy(+m[3]), mo, +m[1]);
+  if ((m = s.match(/^([A-Za-z]{3,9})\.?[\s\-.,]*(\d{1,2})[\s,\-.]+(\d{4})/)) && (mo = MON[m[1].slice(0, 3).toLowerCase()]) !== undefined) return ymd(+m[3], mo, +m[2]);
+  if ((m = s.match(/^([A-Za-z]{3,9})\.?[\s\-.,]*(\d{4})$/)) && (mo = MON[m[1].slice(0, 3).toLowerCase()]) !== undefined) return ymd(+m[2], mo, 1);
+  return NaN;
+}
+/* Indian mobile numbers -> wa.me format (91XXXXXXXXXX). Returns '' if no valid number. First valid number in the cell is used. */
+function phoneDigits(v) {
+  if (isEmpty(v)) return '';
+  for (const p of String(v).split(/[,;\/\n|]+|\s+(?:and|or)\s+/i)) {
+    const d = p.replace(/\D/g, ''); if (!d) continue;
+    if (d.length === 10 && /^[6-9]/.test(d)) return '91' + d;
+    if (d.length === 11 && d[0] === '0' && /^[6-9]/.test(d[1])) return '91' + d.slice(1);
+    if (d.length === 12 && d.startsWith('91') && /^[6-9]/.test(d[2])) return d;
+    if (d.length >= 11 && d.length <= 15 && p.trim().startsWith('+')) return d;
+  }
+  return '';
+}
+const isPhoneCol = c => c.keys.some(k => SYN[1].includes(k));
+function detectTypes() {
+  M.cols.forEach(c => {
+    if (c.id === '__wa') { c.type = 'wa'; return; }
+    if (c.phone) { c.type = 'text'; return; }
+    let n = 0, num = 0, dt = 0;
+    for (let i = 0; i < M.rows.length && n < 500; i++) { const v = M.rows[i].v[c.id]; if (isEmpty(v)) continue; n++; if (!isNaN(toNum(v))) num++; else if (!isNaN(toDate(v))) dt++; }
+    const thr = /date|dob|birth|joining|doj/i.test(c.name) ? .3 : .6;
+    c.type = n && num / n >= .9 ? 'number' : n && dt / n >= thr ? 'date' : 'text';
+  });
+}
+function pickPhoneCol() {
+  const byName = M.cols.find(c => c.phone); if (byName) return byName.id;
+  for (const c of M.cols) {
+    if (c.id === '__wa' || c.id === '__src') continue; let n = 0, ok = 0;
+    for (let i = 0; i < M.rows.length && n < 200; i++) { const v = M.rows[i].v[c.id]; if (isEmpty(v)) continue; n++; if (phoneDigits(v)) ok++; }
+    if (n && ok / n >= .7) return c.id;
+  }
+  return null;
+}
+function ensureWA() {
+  if (!M.wa) M.wa = { link: '', msg: 'Join this alumni group:', colId: null, sent: {} };
+  if (!M.wa.sent) M.wa.sent = {};
+  if (!M.frozen) M.frozen = [];
+  if (!M.cols.some(c => c.id === '__wa')) M.cols.push({ id: '__wa', name: 'Invite on WhatsApp', type: 'wa', visible: true, width: 230, pinned: false });
+  if (!M.wa.colId || !M.cols.some(c => c.id === M.wa.colId)) M.wa.colId = pickPhoneCol();
+}
+const waHref = ph => `https://wa.me/${ph}?text=${encodeURIComponent((M.wa.msg + ' ' + M.wa.link).trim())}`;
+const waUrl = r => { const ph = phoneDigits(M.wa.colId ? r.v[M.wa.colId] : ''); return ph ? waHref(ph) : ''; };
+
+async function build() {
+  const kept = S.cols.filter(c => c.keep);
+  if (!kept.length) return toast('Keep at least one column');
+  if (S.opts.dedupe && !S.opts.keys.some(k => kept.find(c => c.id === k))) return toast('Select at least one column for duplicate check');
+  busy(true, 'Building master table…'); await tick();
+  const mcols = kept.map((c, i) => ({ id: 'm' + i, name: c.name.trim() || 'Column ' + (i + 1), type: 'text', visible: true, width: 160, pinned: false, phone: isPhoneCol(c) }));
+  if (S.opts.source) mcols.push({ id: '__src', name: 'Source', type: 'text', visible: true, width: 200, pinned: false });
+  mcols.push({ id: '__wa', name: 'Invite on WhatsApp', type: 'wa', visible: true, width: 230, pinned: false });   // always the last column
+  let rows = [], id = 0, sources = 0;
+  S.files.forEach(f => f.sheets.forEach(sh => {
+    if (!sh.include) return; sources++;
+    const idx = {}; sh.nk.forEach((k, i) => { if (!(k in idx)) idx[k] = i; });
+    const pos = kept.map(c => c.keys.map(k => idx[k]).filter(x => x !== undefined));
+    const label = f.name + (f.sheets.length > 1 ? ' › ' + sh.name : '');
+    for (const r of sh.rows) {
+      const v = {}; let any = false;
+      kept.forEach((c, i) => { let val = ''; for (const p of pos[i]) if (!isEmpty(r[p])) { val = r[p]; break; } if (val !== '') any = true; v['m' + i] = val; });
+      if (!any) continue; if (S.opts.source) v.__src = label; rows.push({ id: id++, v });
+    }
+  }));
+  let removed = 0;
+  if (S.opts.dedupe) {
+    const kids = S.opts.keys.map(k => 'm' + kept.findIndex(c => c.id === k)).filter(k => k !== 'm-1');
+    const seen = new Map(), out = [], phoneSet = new Set(mcols.filter(c => c.phone).map(c => c.id));
+    for (const r of rows) {
+      const parts = kids.map(k => phoneSet.has(k) ? phoneDigits(r.v[k]).slice(-10) : String(r.v[k]).trim().toLowerCase());
+      if (parts.every(p => p === '')) { out.push(r); continue; }
+      const key = parts.join('\u0001');
+      if (!seen.has(key)) { seen.set(key, out.length); out.push(r); continue; }
+      removed++; const at = seen.get(key);
+      if (S.opts.mode === 'last') out[at] = r;
+      else if (S.opts.mode === 'fill') { const nv = { ...out[at].v }; for (const c in r.v) if (isEmpty(nv[c]) && !isEmpty(r.v[c])) nv[c] = r.v[c]; out[at] = { id: out[at].id, v: nv }; }
+    }
+    rows = out;
+  }
+  const pw = M && M.wa;
+  M = { cols: mcols, rows, sources, removed, dupOn: S.opts.dedupe, wa: { link: pw ? pw.link : '', msg: pw ? pw.msg : 'Join this alumni group:', colId: null, sent: {} }, frozen: [] };
+  detectTypes(); M.wa.colId = pickPhoneCol(); V = { sort: [], filters: {}, search: '', page: 1, size: V.size, emptyHl: false };
+  undoS = []; redoS = []; dirty = true; uid = Math.max(uid, id + 1);
+  busy(false); goStep(3);
+  toast(`Master table ready: ${rows.length.toLocaleString()} rows`);
+}
+
+/* ============ Automatic mode: merge similar columns + build, no manual steps ============ */
+const AUTO = SYN.slice(0, 5);                          // safe groups only: name, mobile, email, dob, address
+function cooccur(a, b) { return S.files.some(f => f.sheets.some(sh => sh.include && a.keys.some(k => sh.nk.includes(k)) && b.keys.some(k => sh.nk.includes(k)))); }
+function autoMerge() {
+  let again = true;
+  while (again) {
+    again = false;
+    for (let i = 0; i < S.cols.length && !again; i++) for (let j = i + 1; j < S.cols.length && !again; j++) {
+      const a = S.cols[i], b = S.cols[j];
+      if (AUTO.some(g => a.keys.some(k => g.includes(k)) && b.keys.some(k => g.includes(k))) && !cooccur(a, b)) { mergeCols(b.id, a.id, true); again = true; }
+    }
+  }
+}
+async function autoBuild() {
+  const n = S.files.reduce((t, f) => t + f.sheets.filter(s => s.include).length, 0);
+  if (!n) return toast('Select at least one sheet');
+  S.cols = []; buildCols(); autoMerge();
+  const pc = S.cols.find(isPhoneCol);                  // duplicates are matched by mobile number automatically
+  S.opts.dedupe = !!pc; S.opts.keys = pc ? [pc.id] : []; S.opts.mode = 'fill';
+  await build();
+}
+
+/* ============ Invite all (guided queue) + contacts export ============ */
+const frozenRows = () => (M.frozen || []).map(id => M.rows.find(r => r.id === id)).filter(Boolean);
+const waPhone = r => phoneDigits(M.wa.colId ? r.v[M.wa.colId] : '');
+function nameCol() { return M.cols.find(c => !c.phone && !['__src', '__wa'].includes(c.id) && /name/i.test(c.name)) || M.cols.find(c => !c.phone && c.type === 'text' && !['__src', '__wa'].includes(c.id)); }
+function openInviteAll() {
+  if (!M.wa.link.trim()) return toast('First paste the group invite link in the "Invite on WhatsApp" column header');
+  modal(`<h3>Invite all on WhatsApp</h3>
+  <p class="sub">WhatsApp does not let any website message many people in one click. This tool opens each person's chat one after another with the message ready, and you only press Send in WhatsApp. It uses the rows currently shown (after filters and search).</p>
+  <div class="fld"><label><input type="checkbox" id="qSkip" checked> Skip people already invited</label></div>
+  <div class="row" style="margin-top:14px"><span class="sp"></span><button class="btn" data-close>Cancel</button><button class="btn p" id="qGo">Start inviting</button></div>`,
+  m => { $('#qGo', m).onclick = () => startQueue($('#qSkip', m).checked); });
+}
+function startQueue(skip) {
+  const q = getView().filter(r => waPhone(r) && !(skip && M.wa.sent[r.id])).map(r => r.id), total = q.length; let i = 0;
+  if (!total) return toast('Nobody to invite: no valid numbers, or all are already invited');
+  const nc = nameCol(), stop = () => { closeModal(); renderTable(); };
+  const draw = () => {
+    if (i >= total) return modal(`<h3>All done</h3><p class="sub">${total} chat(s) were opened. Check WhatsApp to confirm each message was sent.</p><div class="row"><span class="sp"></span><button class="btn p" id="qEnd">Close</button></div>`, m => { $('#qEnd', m).onclick = stop; });
+    const row = M.rows.find(r => r.id === q[i]), ph = waPhone(row), nm = nc ? String(row.v[nc.id] ?? '') : '';
+    modal(`<h3>Invite ${i + 1} of ${total}</h3><div class="prog"><i style="width:${Math.round(i / total * 100)}%"></i></div>
+    <div style="font-size:16px;font-weight:600">${esc(nm || '(no name)')}</div><div class="sub">+${ph}</div>
+    <p class="sub">Click the green button. WhatsApp opens in a tab with the message ready; press Send there, come back here and continue.</p>
+    <div class="row"><button class="btn" id="qStop">Stop</button><span class="sp"></span><button class="btn" id="qSkp">Skip</button><button class="btn p" id="qOpen" style="background:#25d366;border-color:#25d366;color:#073b1d">Open WhatsApp &amp; next</button></div>`, m => {
+      $('#qOpen', m).onclick = () => { window.open(waHref(ph), 'wa_invite'); M.wa.sent[row.id] = true; i++; save(); renderTable(); draw(); };
+      $('#qSkp', m).onclick = () => { i++; draw(); }; $('#qStop', m).onclick = stop; });
+  };
+  draw();
+}
+function openVcf() {
+  if (!M.rows.some(waPhone)) return toast('No valid mobile numbers found');
+  modal(`<h3>Download contacts (.vcf)</h3>
+  <p class="sub">Import this file into your phone's contacts. WhatsApp can add people to a group or a broadcast list only when their numbers are saved contacts. Create the group in WhatsApp, then pick these contacts.</p>
+  <div class="fld"><label><input type="radio" name="vs" value="all" checked> All rows</label></div><div class="fld"><label><input type="radio" name="vs" value="view"> Only filtered rows</label></div>
+  <div class="fld"><label>Name prefix <input type="text" id="vPre" value="Alumni "></label></div>
+  <div class="fld"><label>Contacts per file <select id="vN"><option value="0">All in one file</option><option value="256">256 (broadcast list size)</option><option value="1000">1000</option></select></label></div>
+  <div class="row" style="margin-top:14px"><span class="sp"></span><button class="btn" data-close>Cancel</button><button class="btn p" data-act="doVcf">Download</button></div>`);
+}
+function doVcf() {
+  const scope = document.querySelector('input[name=vs]:checked').value, pre = $('#vPre').value, n = +$('#vN').value; closeModal();
+  const nc = nameCol(), seen = new Set(), cards = [], fix = t => String(t).replace(/[\\;,]/g, c => '\\' + c).replace(/[\r\n]+/g, ' ').trim();
+  for (const r of scope === 'view' ? getView() : M.rows) {
+    const ph = waPhone(r); if (!ph || seen.has(ph)) continue; seen.add(ph);
+    const fn = fix(pre + (nc ? String(r.v[nc.id] ?? '') : '')) || '+' + ph;
+    cards.push(`BEGIN:VCARD\r\nVERSION:3.0\r\nFN:${fn}\r\nN:;${fn};;;\r\nTEL;TYPE=CELL:+${ph}\r\nEND:VCARD`);
+  }
+  const parts = []; for (let i = 0; i < cards.length; i += (n || cards.length)) parts.push(cards.slice(i, i + (n || cards.length)));
+  parts.forEach((p, k) => setTimeout(() => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([p.join('\r\n') + '\r\n'], { type: 'text/vcard;charset=utf-8' }));
+    a.download = parts.length > 1 ? `contacts_${k + 1}.vcf` : 'contacts.vcf'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }, k * 500));
+  toast(`${cards.length} unique contact(s) in ${parts.length} file(s)`);
+}
+
+/* ============ Undo / Redo / mutate ============ */
+const snap = () => ({ cols: JSON.parse(JSON.stringify(M.cols)), rows: M.rows.slice(), frozen: (M.frozen || []).slice() });
+function commit(fn) {
+  undoS.push(snap()); if (undoS.length > 50) undoS.shift(); redoS = [];
+  fn(); dirty = true; renderAll(); save();
+}
+function undo() { if (!undoS.length) return; redoS.push(snap()); const s = undoS.pop(); M.cols = s.cols; M.rows = s.rows; M.frozen = s.frozen || []; dirty = true; renderAll(); save(); }
+function redo() { if (!redoS.length) return; undoS.push(snap()); const s = redoS.pop(); M.cols = s.cols; M.rows = s.rows; M.frozen = s.frozen || []; dirty = true; renderAll(); save(); }
+document.addEventListener('keydown', e => {
+  if (S.step !== 3 || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') { e.preventDefault(); redo(); }
+});
+
+/* ============ View: filter + sort ============ */
+const colById = id => M.cols.find(c => c.id === id);
+function passes(f, c, val) {
+  const e = isEmpty(val);
+  if (f.set && !f.set.has(e ? '' : String(val))) return false;
+  if (!f.op) return true;
+  if (f.op === 'empty') return e; if (f.op === 'notempty') return !e;
+  if (e) return false;
+  if (c.type === 'number') {
+    const n = toNum(val); if (isNaN(n)) return false;
+    if (f.op === 'eq') return n === f.v1; if (f.op === 'gt') return n > f.v1; if (f.op === 'lt') return n < f.v1;
+    if (f.op === 'between') return n >= Math.min(f.v1, f.v2) && n <= Math.max(f.v1, f.v2);
+  } else if (c.type === 'date') {
+    const t = toDate(val); if (isNaN(t)) return false;
+    if (f.op === 'before') return t < f.v1; if (f.op === 'after') return t > f.v1;
+    if (f.op === 'between') return t >= Math.min(f.v1, f.v2) && t <= Math.max(f.v1, f.v2);
+  }
+  const s = String(val).toLowerCase(), q = String(f.v1 ?? '').toLowerCase();
+  return f.op === 'contains' ? s.includes(q) : f.op === 'equals' ? s === q : f.op === 'starts' ? s.startsWith(q) : f.op === 'ends' ? s.endsWith(q) : true;
+}
+function cmpFor(c) {
+  const key = c.type === 'number' ? toNum : c.type === 'date' ? toDate : v => String(v);
+  return (a, b) => {
+    const x = a.v[c.id], y = b.v[c.id], ex = isEmpty(x), ey = isEmpty(y);
+    if (ex || ey) return ex === ey ? 0 : ex ? 2 : -2;       // empties always last (flagged by magnitude 2)
+    const kx = key(x), ky = key(y);
+    if (c.type === 'text') return kx.localeCompare(ky, 'hi', { numeric: true, sensitivity: 'base' });
+    const nx = isNaN(kx), ny = isNaN(ky); if (nx || ny) return nx === ny ? 0 : nx ? 2 : -2;
+    return kx - ky;
+  };
+}
+function getView() {
+  if (!dirty) return cache;
+  const fzs = new Set(M.frozen || []); let rows = fzs.size ? M.rows.filter(r => !fzs.has(r.id)) : M.rows;
+  const q = V.search.trim().toLowerCase(), vis = M.cols.filter(c => c.visible);
+  if (q) rows = rows.filter(r => vis.some(c => String(r.v[c.id] ?? '').toLowerCase().includes(q)));
+  for (const cid in V.filters) { const c = colById(cid); if (!c) continue; const f = V.filters[cid]; rows = rows.filter(r => passes(f, c, r.v[cid])); }
+  if (V.sort.length) {
+    const cs = V.sort.map(s => ({ cmp: cmpFor(colById(s.id)), d: s.dir === 'asc' ? 1 : -1 })).filter(s => s.cmp);
+    rows = rows.slice().sort((a, b) => { for (const s of cs) { const r = s.cmp(a, b); if (r) return Math.abs(r) === 2 ? r / 2 : r * s.d; } return 0; });
+  }
+  cache = rows; dirty = false; return rows;
+}
+
+/* ============ Render master table ============ */
+function hl(text) {
+  const t = String(text ?? ''), q = V.search.trim(); if (!q) return esc(t);
+  const re = new RegExp('(' + q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'gi');
+  return t.split(re).map((p, i) => i % 2 ? `<mark>${esc(p)}</mark>` : esc(p)).join('');
+}
+function renderAll() { renderStats(); renderChips(); renderTable(); }
+function renderStats() {
+  const v = getView(), fz = (M.frozen || []).length;
+  $('#stats').innerHTML = [[`${v.length.toLocaleString()}${v.length !== M.rows.length - fz ? ' / ' + (M.rows.length - fz).toLocaleString() : ''}`, 'Total rows'], [M.cols.filter(c => c.visible).length + ' / ' + M.cols.length, 'Columns (visible)'], [M.sources, 'Sources (sheets)'], [Object.keys((M.wa && M.wa.sent) || {}).length, 'Invited on WhatsApp']]
+    .map(([a, b]) => `<div class="stat"><b>${a}</b><span>${b}</span></div>`).join('');
+  $('#dupSum').textContent = M.dupOn ? `Duplicate check: ${M.removed.toLocaleString()} duplicate row(s) found and removed.` : '';
+}
+const OPL = { contains: 'contains', equals: '=', starts: 'starts with', ends: 'ends with', empty: 'is empty', notempty: 'is not empty', eq: '=', gt: '>', lt: '<', between: 'between', before: 'before', after: 'after' };
+function renderChips() {
+  const fmt = (c, v) => c.type === 'date' ? new Date(v).toISOString().slice(0, 10) : v;
+  $('#chips').innerHTML = Object.entries(V.filters).map(([cid, f]) => { const c = colById(cid); if (!c) return '';
+    const p = []; if (f.op) p.push(`${OPL[f.op]}${['empty', 'notempty'].includes(f.op) ? '' : ' ' + fmt(c, f.v1) + (f.op === 'between' ? ' & ' + fmt(c, f.v2) : '')}`);
+    if (f.set) p.push(`${f.set.size} value(s)`);
+    return `<span class="chip">${esc(c.name)}: ${esc(p.join(', '))}<button data-act="rmF" data-id="${cid}">✕</button></span>`; }).join('');
+}
+function renderTable() {
+  const vis = M.cols.filter(c => c.visible), view = getView(), total = view.length;
+  const size = V.size === 'all' ? Math.min(Math.max(total, 1), 5000) : V.size, pages = Math.max(1, Math.ceil(total / size));
+  V.page = Math.min(Math.max(1, V.page), pages);
+  const off = {}; let o = NUMW; vis.forEach(c => { if (c.pinned) { off[c.id] = o; o += c.width; } });
+  const W = NUMW + vis.reduce((a, c) => a + c.width, 0), start = (V.page - 1) * size, slice = view.slice(start, start + size);
+  const fzRows = frozenRows();
+  let h = `<table style="width:${W}px"><colgroup><col style="width:${NUMW}px">${vis.map(c => `<col data-w="${c.id}" style="width:${c.width}px">`).join('')}</colgroup><thead><tr><th class="rn">#</th>`;
+  vis.forEach(c => {
+    const pc = c.pinned ? 'pin' : '', ps = c.pinned ? 'left:' + off[c.id] + 'px' : '';
+    if (c.id === '__wa') {
+      const nc = M.wa.colId && colById(M.wa.colId);
+      h += `<th class="wath ${pc}" data-c="__wa" style="${ps}"><div class="in"><div class="in2" style="flex:1;min-width:0"><b>${esc(c.name)}</b><input class="wa-link" type="text" placeholder="Paste group invite link here" value="${esc(M.wa.link)}"><small>Number: ${nc ? esc(nc.name) : 'none found (use ⋮ on a number column)'}</small></div><button class="mn" data-act="colmenu" data-id="__wa">⋮</button></div><span class="rs" data-rs="__wa"></span></th>`;
+      return;
+    }
+    const si = V.sort.findIndex(s => s.id === c.id), s = V.sort[si], dt = c.type === 'date';
+    h += `<th class="${pc}" data-c="${c.id}" style="${ps}"><div class="in"><span class="lb" data-act="sort" data-id="${c.id}" title="Click to sort${dt ? ' by date' : ''} (Shift+click: multi-sort). Double-click to rename">${esc(c.name)}${s ? ' ' + (s.dir === 'asc' ? '▲' : '▼') + (V.sort.length > 1 ? '<small>' + (si + 1) + '</small>' : '') : ''}${V.filters[c.id] ? ' ⏷' : ''}</span><button class="mn" data-act="colmenu" data-id="${c.id}">⋮</button></div><span class="rs" data-rs="${c.id}"></span></th>`;
+  });
+  h += '</tr></thead><tbody>';
+  const rowHtml = (r, label, cls) => { let h = '';
+    h += `<tr data-r="${r.id}" class="${cls}"><td class="rn"><span class="n">${label}</span><button class="x" data-act="delRow" data-id="${r.id}" title="Delete row">✕</button></td>`;
+    vis.forEach(c => { const v = r.v[c.id], e = isEmpty(v), w = c.id === '__wa'; let inner;
+      if (w) { const ph = phoneDigits(M.wa.colId ? r.v[M.wa.colId] : ''); const dn = M.wa.sent[r.id]; inner = ph ? `<a class="wa${dn ? ' done' : ''}" data-ph="${ph}" href="${esc(waHref(ph))}" target="wa_invite" rel="noopener">${dn ? 'Invited ✓' : 'Invite on WhatsApp'}</a>` : '<span style="color:var(--mut)">No valid number</span>'; }
+      else inner = hl(v);
+      h += `<td class="${c.pinned ? 'pin' : ''} ${c.type === 'number' ? 'n' : ''} ${V.emptyHl && e && !w ? 'emp' : ''}" data-r="${r.id}" data-c="${c.id}" style="${c.pinned ? 'left:' + off[c.id] + 'px' : ''}">${inner}</td>`; });
+    h += '</tr>'; return h;
+  };
+  fzRows.forEach(r => { h += rowHtml(r, '📌', 'fz'); });                       // frozen rows: always on top, never sorted
+  slice.forEach((r, i) => { h += rowHtml(r, start + i + 1, ''); });
+  if (!slice.length) h += `<tr><td colspan="${vis.length + 1}" style="text-align:center;padding:30px;color:var(--mut)">No rows to show. Clear filters or search.</td></tr>`;
+  $('#tw').innerHTML = h + '</tbody></table>';
+  const th0 = $('#tw thead th'); let top = th0 ? th0.offsetHeight : 0;           // stack frozen rows right under the header
+  $('#tw').querySelectorAll('tr.fz').forEach(tr => { tr.querySelectorAll('td').forEach(td => td.style.top = top + 'px'); top += tr.offsetHeight; });
+  $('#pinfo').textContent = total ? `Showing ${start + 1}–${Math.min(start + size, total)} of ${total.toLocaleString()}${V.size === 'all' && total > 5000 ? ' (first 5,000 only, use paging for more)' : ''}` : 'No rows';
+  $('#pno').textContent = `Page ${V.page} / ${pages}`; $('#psz').value = V.size;
+  $('#empHl').checked = V.emptyHl; renderStats();
+}
+
+/* ============ Column menu, filter dialog, column list ============ */
+function openMenu(cid, btn) {
+  const c = colById(cid), r = btn.getBoundingClientRect(), m = $('#menu');
+  m.innerHTML = cid === '__wa'
+    ? `<button data-act="mWaMsg">Edit message text</button><button data-act="mWaReset">Reset "Invited" marks</button><button data-act="mHide" data-id="${cid}">Hide column</button>`
+    : `<button data-act="mFilter" data-id="${cid}">Filter…</button><button data-act="mSort" data-id="${cid}" data-d="asc">Sort ${c.type === 'date' ? 'oldest → newest' : 'A → Z'}</button><button data-act="mSort" data-id="${cid}" data-d="desc">Sort ${c.type === 'date' ? 'newest → oldest' : 'Z → A'}</button>
+  <button data-act="mPin" data-id="${cid}">${c.pinned ? 'Unpin' : 'Pin left'}</button><button data-act="mRename" data-id="${cid}">Rename</button><button data-act="mWaCol" data-id="${cid}">Use for WhatsApp numbers</button><button data-act="mHide" data-id="${cid}">Hide column</button>`;
+  m.style.display = 'block'; m.style.top = r.bottom + 4 + 'px'; m.style.left = Math.max(8, Math.min(r.left, innerWidth - 190)) + 'px';
+}
+function renameCol(cid) {
+  const c = colById(cid), n = prompt('Column name:', c.name);
+  if (n !== null && n.trim()) commit(() => { colById(cid).name = n.trim(); });
+}
+function openFilter(cid) {
+  const c = colById(cid), cur = V.filters[cid] || {}, cnt = new Map();
+  for (const r of M.rows) { const v = r.v[cid], k = isEmpty(v) ? '' : String(v); cnt.set(k, (cnt.get(k) || 0) + 1); }
+  const uniq = [...cnt.keys()].sort((a, b) => a.localeCompare(b, 'hi', { numeric: true })), sel = new Set(cur.set || uniq);
+  const ops = { text: ['contains', 'equals', 'starts', 'ends', 'empty', 'notempty'], number: ['eq', 'gt', 'lt', 'between', 'empty', 'notempty'], date: ['before', 'after', 'between', 'empty', 'notempty'] }[c.type];
+  const itype = c.type === 'number' ? 'number' : c.type === 'date' ? 'date' : 'text';
+  const val = x => x === undefined ? '' : c.type === 'date' ? new Date(x).toISOString().slice(0, 10) : x;
+  modal(`<h3>Filter: ${esc(c.name)} <small style="color:var(--mut)">(${c.type})</small></h3>
+  <div class="fld"><select id="fOp"><option value="">No condition</option>${ops.map(o => `<option value="${o}" ${cur.op === o ? 'selected' : ''}>${OPL[o]}</option>`).join('')}</select>
+  <input id="fV1" type="${itype}" step="any" value="${esc(val(cur.v1))}"><input id="fV2" type="${itype}" step="any" value="${esc(val(cur.v2))}"></div>
+  <input type="text" id="fSearch" placeholder="Search values…" style="width:100%"><div class="row" style="margin-top:6px"><button class="btn sm" id="fAll">Select all</button><button class="btn sm" id="fNone">Clear</button></div>
+  <div class="ul" id="fList"></div>
+  <div class="row" style="margin-top:14px"><span class="sp"></span><button class="btn" data-close>Cancel</button><button class="btn p" id="fApply">Apply</button></div>`, m => {
+    const list = $('#fList', m), op = $('#fOp', m);
+    const draw = () => { const q = $('#fSearch', m).value.toLowerCase(), shown = uniq.filter(u => (u || '(Blank)').toLowerCase().includes(q)).slice(0, 500);
+      list.innerHTML = shown.map((u, i) => `<label><input type="checkbox" data-u="${i}" ${sel.has(u) ? 'checked' : ''}> ${esc(u || '(Blank)')} <small style="color:var(--mut)">(${cnt.get(u)})</small></label>`).join('') || '<div class="sub">No matches</div>';
+      list.onchange = e => { const u = shown[+e.target.dataset.u]; e.target.checked ? sel.add(u) : sel.delete(u); }; };
+    const vis = () => { const o = op.value; $('#fV1', m).style.display = o && !['empty', 'notempty'].includes(o) ? '' : 'none'; $('#fV2', m).style.display = o === 'between' ? '' : 'none'; };
+    op.onchange = vis; vis(); draw(); $('#fSearch', m).oninput = draw;
+    $('#fAll', m).onclick = () => { uniq.forEach(u => sel.add(u)); draw(); }; $('#fNone', m).onclick = () => { sel.clear(); draw(); };
+    $('#fApply', m).onclick = () => {
+      const o = op.value, f = {}; 
+      if (o) { f.op = o; const p = x => c.type === 'number' ? parseFloat(x) : c.type === 'date' ? toDate(x) : x;
+        if (!['empty', 'notempty'].includes(o)) { f.v1 = p($('#fV1', m).value); if (o === 'between') f.v2 = p($('#fV2', m).value);
+          if ((c.type !== 'text' && isNaN(f.v1)) || (o === 'between' && c.type !== 'text' && isNaN(f.v2))) return toast('Enter a valid value'); } }
+      if (sel.size !== uniq.length) f.set = new Set(sel);
+      if (!f.op && !f.set) delete V.filters[cid]; else V.filters[cid] = f;
+      V.page = 1; dirty = true; closeModal(); renderAll();
+    };
+  });
+}
+function openCols() {
+  modal(`<h3>Show / hide columns</h3><div class="ul" style="max-height:340px">${M.cols.map(c => `<label><input type="checkbox" data-chg="vis" data-id="${c.id}" ${c.visible ? 'checked' : ''}> ${esc(c.name)}</label>`).join('')}</div>
+  <div class="row" style="margin-top:14px"><span class="sp"></span><button class="btn p" data-close>Done</button></div>`);
+}
+function openStats() {
+  const rows = M.cols.filter(c => c.id !== '__wa').map(c => { let e = 0; const u = new Set(); for (const r of M.rows) { const v = r.v[c.id]; isEmpty(v) ? e++ : u.add(String(v)); }
+    return `<tr><td>${esc(c.name)}</td><td>${c.type}</td><td>${(M.rows.length - e).toLocaleString()}</td><td>${e.toLocaleString()} (${M.rows.length ? Math.round(e / M.rows.length * 100) : 0}%)</td><td>${u.size.toLocaleString()}</td></tr>`; }).join('');
+  modal(`<h3>Data statistics</h3><div style="overflow:auto"><table class="stt"><tr><th>Column</th><th>Type</th><th>Filled</th><th>Empty</th><th>Unique</th></tr>${rows}</table></div>
+  <div class="row" style="margin-top:14px"><span class="sp"></span><button class="btn p" data-close>Close</button></div>`);
+}
+function openClean() {
+  modal(`<h3>Data cleaning</h3><p class="sub">Applies to all text cells in the master table. You can undo.</p>
+  <div class="row"><button class="btn" data-act="cl" data-k="trim">Trim whitespace</button><button class="btn" data-act="cl" data-k="upper">UPPER CASE</button><button class="btn" data-act="cl" data-k="lower">lower case</button><button class="btn" data-act="cl" data-k="title">Title Case</button><button class="btn" data-act="cl" data-k="empty">Remove empty rows</button></div>
+  <div class="row" style="margin-top:14px"><span class="sp"></span><button class="btn p" data-close>Close</button></div>`);
+}
+function cleanData(k) {
+  const fn = { trim: s => s.replace(/\s+/g, ' ').trim(), upper: s => s.toLocaleUpperCase(), lower: s => s.toLocaleLowerCase(),
+    title: s => s.toLocaleLowerCase().replace(/(^|[\s\-'(])(\S)/g, (m, a, b) => a + b.toLocaleUpperCase()) }[k];
+  commit(() => {
+    if (k === 'empty') { const n = M.rows.length; M.rows = M.rows.filter(r => M.cols.some(c => c.id !== '__src' && !isEmpty(r.v[c.id]))); toast(`${n - M.rows.length} empty row(s) removed`); return; }
+    M.rows = M.rows.map(r => { const v = {}; for (const c in r.v) v[c] = typeof r.v[c] === 'string' ? fn(r.v[c]) : r.v[c]; return { id: r.id, v }; });
+    toast('Done');
+  });
+}
+
+/* ============ Export ============ */
+function openExport() {
+  modal(`<h3>Download Master Sheet</h3>
+  <div class="fld"><label><input type="radio" name="sc" value="all" checked> Export complete data</label></div>
+  <div class="fld"><label><input type="radio" name="sc" value="view"> Export only filtered / sorted data</label></div>
+  <div class="fld"><label><input type="checkbox" id="xVis" checked> Visible columns only</label></div>
+  <div class="row" style="margin-top:14px"><button class="btn p" data-act="doExp" data-t="xlsx">Excel (.xlsx)</button><button class="btn p" data-act="doExp" data-t="csv">CSV (.csv, UTF-8 BOM)</button><span class="sp"></span><button class="btn" data-close>Cancel</button></div>`);
+}
+async function doExport(t) {
+  const scope = document.querySelector('input[name=sc]:checked').value, visOnly = $('#xVis').checked; closeModal();
+  busy(true, 'Preparing file…'); await tick();
+  const cols = M.cols.filter(c => !visOnly || c.visible), rows = scope === 'view' ? [...frozenRows(), ...getView()] : M.rows;
+  const aoa = [cols.map(c => c.name), ...rows.map(r => cols.map(c => { if (c.id === '__wa') return waUrl(r); const v = r.v[c.id]; return c.type === 'number' && !isNaN(toNum(v)) && !isEmpty(v) ? toNum(v) : v ?? ''; }))];
+  try {
+    if (t === 'xlsx') { const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(aoa), 'Master'); XLSX.writeFile(wb, 'master_sheet.xlsx'); }
+    else {
+      const csv = aoa.map(r => r.map(x => { const s = String(x ?? ''); return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }).join(',')).join('\r\n');
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' })); a.download = 'master_sheet.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    }
+  } catch (e) { toast('Export failed: ' + e.message, 4000); }
+  busy(false);
+}
+
+/* ============ Cell editing ============ */
+function editCell(td) {
+  if (td.querySelector('input')) return;
+  const rid = +td.dataset.r, cid = td.dataset.c, row = M.rows.find(r => r.id === rid); if (!row) return;
+  const inp = document.createElement('input'); inp.value = row.v[cid] ?? ''; td.textContent = ''; td.appendChild(inp); inp.focus(); inp.select();
+  let done = false;
+  const finish = ok => { if (done) return; done = true;
+    if (ok && inp.value !== String(row.v[cid] ?? '')) { const c = colById(cid); let nv = inp.value; if (c.type === 'number' && !isNaN(toNum(nv)) && nv.trim() !== '') nv = toNum(nv);
+      commit(() => { const i = M.rows.findIndex(r => r.id === rid); M.rows[i] = { id: rid, v: { ...M.rows[i].v, [cid]: nv } }; }); }
+    else renderTable(); };
+  inp.onblur = () => finish(true); inp.onkeydown = e => { if (e.key === 'Enter') finish(true); if (e.key === 'Escape') finish(false); };
+}
+
+/* ============ Column resize ============ */
+document.addEventListener('pointerdown', e => {
+  const h = e.target.closest?.('[data-rs]'); if (!h) return; e.preventDefault();
+  const c = colById(h.dataset.rs), x0 = e.clientX, w0 = c.width, tbl = $('#tw table'), col = $(`col[data-w="${c.id}"]`), tw0 = parseFloat(tbl.style.width);
+  const mv = ev => { c.width = Math.max(60, w0 + ev.clientX - x0); col.style.width = c.width + 'px'; tbl.style.width = tw0 + c.width - w0 + 'px'; };
+  const up = () => { document.removeEventListener('pointermove', mv); document.removeEventListener('pointerup', up); renderTable(); save(); };
+  document.addEventListener('pointermove', mv); document.addEventListener('pointerup', up);
+});
+
+/* ============ Sorting ============ */
+function sortBy(cid, multi, forceDir) {
+  const i = V.sort.findIndex(s => s.id === cid), cur = i > -1 ? V.sort[i].dir : null;
+  const next = forceDir || (cur === null ? 'asc' : cur === 'asc' ? 'desc' : null);
+  if (multi || forceDir && false) { if (i > -1) V.sort.splice(i, 1); if (next) V.sort.push({ id: cid, dir: next }); }
+  else V.sort = next ? [{ id: cid, dir: next }] : [];
+  dirty = true; renderTable();
+}
+
+/* ============ Global event wiring ============ */
+const A = {
+  browse: () => $('#fi').click(),
+  theme: () => { const d = document.documentElement; d.dataset.theme = d.dataset.theme === 'dark' ? 'light' : 'dark'; localStorage.setItem('msb_theme', d.dataset.theme); },
+  reset: () => { if (!confirm('Reset everything? Uploaded files, mapping and the master table will be cleared.')) return;
+    localStorage.removeItem('msb_data'); S = { step: 1, files: [], cols: [], opts: { source: true, dedupe: false, keys: [], mode: 'first' } }; M = null; V = { sort: [], filters: {}, search: '', page: 1, size: 25, emptyHl: false };
+    undoS = []; redoS = []; dirty = true; $('#q').value = ''; renderFiles(); goStep(1); },
+  rmFile: el => { S.files = S.files.filter(f => f.id !== el.dataset.id); S.cols = []; renderFiles();
+    if (S.files.length) autoBuild(); else { M = null; localStorage.removeItem('msb_data'); goStep(1); } },
+  autoBuild: () => autoBuild(),
+  invAll: () => openInviteAll(), vcf: () => openVcf(), doVcf: () => doVcf(),
+  mWaReset: () => { closeMenu(); M.wa.sent = {}; save(); renderTable(); toast('Invited marks cleared'); },
+  mWaCol: el => { closeMenu(); M.wa.colId = el.dataset.id; save(); renderTable(); toast('WhatsApp numbers will be taken from this column'); },
+  mWaMsg: () => { closeMenu(); const t = prompt('Message sent before the group link:', M.wa.msg); if (t !== null) { M.wa.msg = t.trim(); document.querySelectorAll('a.wa').forEach(a => a.href = waHref(a.dataset.ph)); save(); } },
+  toMap: () => { S.cols = []; goStep(2); },
+  mergeSug: el => mergeCols(el.dataset.a, el.dataset.b),
+  split: el => splitCol(el.dataset.id),
+  build: () => build(),
+  undo, redo,
+  addRow: () => { commit(() => { M.rows.push({ id: uid++, v: Object.fromEntries(M.cols.map(c => [c.id, ''])) }); }); V.page = 1e9; renderTable(); },
+  delRow: el => commit(() => { M.rows = M.rows.filter(r => r.id !== +el.dataset.id); M.frozen = (M.frozen || []).filter(x => x !== +el.dataset.id); }),
+  rFreeze: el => commit(() => { M.frozen = [...(M.frozen || []), +el.dataset.id]; }),
+  rUnfreeze: el => commit(() => { M.frozen = (M.frozen || []).filter(x => x !== +el.dataset.id); }),
+  rHeader: el => {                                                     // turn a row into the column names
+    const id = +el.dataset.id, idx = M.rows.findIndex(r => r.id === id); if (idx < 0) return;
+    const drop = idx > 0 && idx <= 5 && confirm(`Also remove the ${idx} row(s) above it (title rows)?\nOK = remove them, Cancel = keep them.`) ? idx : 0;
+    commit(() => {
+      const row = M.rows[idx];
+      M.cols.forEach(c => { if (c.id === '__wa' || c.id === '__src') return; const v = row.v[c.id]; if (!isEmpty(v)) c.name = String(v).trim(); });
+      const gone = new Set(M.rows.slice(idx - drop, idx + 1).map(r => r.id));
+      M.rows = M.rows.filter(r => !gone.has(r.id)); M.frozen = (M.frozen || []).filter(x => !gone.has(x));
+      detectTypes(); toast('Row is now the header');
+    });
+  },
+  cols: openCols, stats: openStats, clean: openClean, export: openExport,
+  cl: el => cleanData(el.dataset.k), doExp: el => doExport(el.dataset.t),
+  clearF: () => { V.filters = {}; V.search = ''; $('#q').value = ''; V.page = 1; dirty = true; renderAll(); },
+  rmF: el => { delete V.filters[el.dataset.id]; dirty = true; renderAll(); },
+  pg: el => { const p = el.dataset.p; V.page = p === 'first' ? 1 : p === 'last' ? 1e9 : V.page + +p; renderTable(); },
+  sort: (el, e) => sortBy(el.dataset.id, e.shiftKey),
+  colmenu: (el, e) => { e.stopPropagation(); openMenu(el.dataset.id, el); },
+  mFilter: el => { closeMenu(); openFilter(el.dataset.id); },
+  mSort: el => { closeMenu(); sortBy(el.dataset.id, false, el.dataset.d); },
+  mPin: el => { closeMenu(); commit(() => { const c = colById(el.dataset.id); c.pinned = !c.pinned;
+    if (c.pinned) { M.cols.splice(M.cols.indexOf(c), 1); let k = 0; while (k < M.cols.length && M.cols[k].pinned) k++; M.cols.splice(k, 0, c); } }); },
+  mRename: el => { closeMenu(); renameCol(el.dataset.id); },
+  mHide: el => { closeMenu(); commit(() => { colById(el.dataset.id).visible = false; }); },
+};
+document.addEventListener('click', e => {
+  if (!e.target.closest('#menu')) closeMenu();
+  const wa = e.target.closest('a.wa');
+  if (wa && !M.wa.link.trim()) { e.preventDefault(); toast('First paste the group invite link in the "Invite on WhatsApp" column header'); $('.wa-link')?.focus(); return; }
+  if (wa) { const tr = wa.closest('tr'); if (tr) { M.wa.sent[+tr.dataset.r] = true; wa.classList.add('done'); wa.textContent = 'Invited ✓'; renderStats(); save(); } }
+  if (e.target.id === 'modal' || e.target.closest('[data-close]')) return closeModal();
+  const st = e.target.closest('[data-step]'); if (st) return goStep(+st.dataset.step);
+  const a = e.target.closest('[data-act]'); if (a && A[a.dataset.act]) A[a.dataset.act](a, e);
+  if (e.target.closest('#menu')) closeMenu();
+});
+document.addEventListener('dblclick', e => {
+  const th = e.target.closest('th[data-c]'); if (th) return th.dataset.c === '__wa' || e.target.closest('input') ? 0 : renameCol(th.dataset.c);
+  const td = e.target.closest('td[data-c]'); if (td && td.dataset.c !== '__wa') editCell(td);
+});
+document.addEventListener('change', e => {
+  const t = e.target, k = t.dataset.chg, id = t.dataset.id, c = S.cols.find(x => x.id === id);
+  if (k === 'sheet') { S.files.find(f => f.id === t.dataset.f).sheets[+t.dataset.i].include = t.checked; S.cols = []; renderFiles(); }
+  if (k === 'keep') { c.keep = t.checked; renderMap(); }
+  if (k === 'cname') c.name = t.value;
+  if (k === 'merge' && t.value) mergeCols(id, t.value);
+  if (k === 'dkey') { S.opts.keys = t.checked ? [...S.opts.keys, id] : S.opts.keys.filter(x => x !== id); }
+  if (k === 'vis') commit(() => { colById(id).visible = t.checked; });
+  if (t.id === 'oSrc') S.opts.source = t.checked;
+  if (t.id === 'oDup') { S.opts.dedupe = t.checked; $('#dupBox').classList.toggle('hide', !t.checked); }
+  if (t.id === 'oMode') S.opts.mode = t.value;
+  if (t.id === 'psz') { V.size = t.value === 'all' ? 'all' : +t.value; V.page = 1; renderTable(); }
+  if (t.id === 'empHl') { V.emptyHl = t.checked; renderTable(); }
+  if (t.id === 'fi') { addFiles(t.files); t.value = ''; }
+});
+document.addEventListener('input', e => {            // group link typed in the column header -> update every WhatsApp button
+  if (!e.target.classList || !e.target.classList.contains('wa-link')) return;
+  M.wa.link = e.target.value; document.querySelectorAll('a.wa').forEach(a => a.href = waHref(a.dataset.ph)); save();
+});
+document.addEventListener('contextmenu', e => {          // right-click a row: freeze on top / use as header / delete
+  const tr = e.target.closest ? e.target.closest('#tw tbody tr[data-r]') : null; if (!tr || !M || e.target.closest('input')) return;
+  e.preventDefault(); const id = +tr.dataset.r, fz = (M.frozen || []).includes(id), m = $('#menu');
+  m.innerHTML = (fz ? `<button data-act="rUnfreeze" data-id="${id}">Unfreeze row</button>` : `<button data-act="rFreeze" data-id="${id}">Freeze row on top</button>`)
+    + `<button data-act="rHeader" data-id="${id}">Use as header (column names)</button><button data-act="delRow" data-id="${id}">Delete row</button>`;
+  m.style.display = 'block'; m.style.top = Math.min(e.clientY, innerHeight - 140) + 'px'; m.style.left = Math.min(e.clientX, innerWidth - 240) + 'px';
+});
+let qT; $('#q').addEventListener('input', e => { clearTimeout(qT); qT = setTimeout(() => { V.search = e.target.value; V.page = 1; dirty = true; renderTable(); }, 200); });
+const drop = $('#drop');
+['dragenter', 'dragover'].forEach(n => drop.addEventListener(n, e => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave', 'drop'].forEach(n => drop.addEventListener(n, e => { e.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', e => addFiles(e.dataTransfer.files));
+window.addEventListener('dragover', e => { if (!e.target.closest?.('.mrow')) e.preventDefault(); });
+window.addEventListener('drop', e => { if (!e.target.closest?.('.mrow')) e.preventDefault(); });
+
+/* ============ Init ============ */
+if (typeof XLSX === 'undefined') toast('SheetJS could not load. Check your internet connection and reload.', 8000);
+load(); renderFiles(); goStep(S.step);
+</script>
+<!--
+HOW TO USE (5 lines):
+1. Open index.html in any modern browser (internet is needed once to load SheetJS from the CDN).
+2. Upload or drag & drop your .csv/.xlsx/.xls files and tick the sheets you want.
+3. On "Map Columns", rename, delete, reorder or merge columns, set the duplicate rules and click "Build master table".
+4. In the Master Table, search, sort (Shift+click for multi-sort), filter, edit cells (double-click), pin/hide/resize columns.
+5. Click "Download Master Sheet" to export Excel/CSV; your session auto-saves in the browser, "Reset everything" clears it.
+-->
+</body>
+</html>

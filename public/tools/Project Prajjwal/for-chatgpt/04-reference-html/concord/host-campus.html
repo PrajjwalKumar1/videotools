@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Host Campus | CONCORD 2026 – 5th International Football Tournament</title>
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<!-- CMS branding fonts: Lora (main headlines), Open Sans (titles), Carlito (body copy) -->
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;0,700;1,400;1,700&amp;family=Open+Sans:ital,wght@0,400;0,600;0,700;1,400&amp;family=Carlito:ital,wght@0,400;0,700;1,400;1,700&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            royal: '#0B57A8',
+            deepnavy: '#08285A',
+            skyblue: '#4FA8E8',
+            lightsky: '#DCEEFB',
+            beige: '#C9AE86',
+            lightbeige: '#F4ECDD',
+            neutraltext: '#2B3445',
+          },
+          fontFamily: {
+            serif: ['Lora', 'serif'],
+            sans: ['"Open Sans"', 'sans-serif'],
+            body: ['Carlito', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    /* ---- CMS branding typography ----
+       Main headlines .......... Lora Bold
+       Titles / subheads ....... Open Sans Bold
+       Body copy ............... Carlito
+       (colours are the CONCORD palette, unchanged) */
+    body {
+      font-family: 'Carlito', sans-serif;
+      color: #2B3445;
+      background-color: #FFFFFF;
+      margin: 0;
+      padding: 0;
+      -webkit-font-smoothing: antialiased;
+    }
+    .heading-lora { font-family: 'Lora', serif; }
+    .title-sans { font-family: 'Open Sans', sans-serif; }
+    nav a, .btn-royal, .btn-beige { font-family: 'Open Sans', sans-serif; }
+
+    .body-copy { font-size: 18px; line-height: 1.75; }
+    .lead-copy { font-size: 21px; line-height: 1.65; }
+
+    /* Key figures already present in the copy, lifted visually only.
+       The words are unchanged — this is emphasis, not new text. */
+    .figure-hi { color: #0B57A8; font-weight: 700; }
+    .figure-hi-dark { color: #4FA8E8; font-weight: 700; }
+
+    /* The part of a supplied line that reads as a name or a title.
+       Nothing is removed or reworded — only the weight and face change. */
+    .lead-in { font-family: 'Open Sans', sans-serif; font-weight: 700; color: #08285A; }
+
+    html { scroll-behavior: smooth; scroll-padding-top: 96px; }
+  </style>
+</head>
+<body class="w-full max-w-[1920px] mx-auto overflow-x-hidden bg-white">
+
+<!-- ==========================================
+     HEADER — identical on every page
+     ========================================== -->
+<header class="w-full bg-white border-b border-gray-100 sticky top-0 z-50">
+<div class="max-w-[1440px] w-full h-[64px] lg:h-[80px] mx-auto px-5 lg:px-6 flex items-center justify-between">
+<div class="flex items-center gap-4 xl:gap-6 min-w-0">
+<div class="flex items-center gap-3 shrink-0">
+<div class="w-10 h-10 lg:w-12 lg:h-12 rounded-full bg-deepnavy flex items-center justify-center text-white font-bold text-xs lg:text-sm border-2 border-beige shadow-sm shrink-0">
+<span class="tracking-tighter">CMS</span>
+</div>
+<div class="hidden sm:flex flex-col min-w-0">
+<span class="font-bold text-deepnavy text-[13px] lg:text-[15px] leading-tight tracking-wide uppercase">City Montessori School</span>
+<span class="text-[11px] lg:text-xs text-royal font-semibold">Station Road Campus, Lucknow</span>
+</div>
+</div>
+<div class="hidden md:block h-8 w-[1px] bg-gray-200 shrink-0"></div>
+<div class="flex items-center gap-2.5 shrink-0">
+<div class="w-9 h-9 lg:w-10 lg:h-10 rounded bg-royal flex items-center justify-center text-white font-serif font-bold text-base lg:text-lg shadow-sm">
+          C
+        </div>
+<div class="flex flex-col">
+<span class="heading-lora text-deepnavy font-bold text-base lg:text-lg leading-none tracking-wider">CONCORD <span class="text-royal">2026</span></span>
+<span class="hidden sm:block text-[11px] text-gray-500 uppercase tracking-widest font-semibold mt-0.5">5th Int'l Football</span>
+</div>
+</div>
+</div>
+<nav class="hidden xl:flex items-center gap-7 2xl:gap-9">
+<a class="text-neutraltext font-semibold text-[15px] 2xl:text-[16px] hover:text-royal transition-colors" href="code.html#home">Home</a>
+<a class="text-neutraltext font-semibold text-[15px] 2xl:text-[16px] hover:text-royal transition-colors" href="code.html#about">About</a>
+<a class="text-neutraltext font-semibold text-[15px] 2xl:text-[16px] hover:text-royal transition-colors" href="code.html#messages">Messages</a>
+<a class="text-neutraltext font-semibold text-[15px] 2xl:text-[16px] hover:text-royal transition-colors" href="code.html#schedule">Schedule</a>
+<a class="text-neutraltext font-semibold text-[15px] 2xl:text-[16px] hover:text-royal transition-colors" href="code.html#registration">Registration</a>
+<a class="text-neutraltext font-semibold text-[15px] 2xl:text-[16px] hover:text-royal transition-colors" href="code.html#glimpses">Glimpses</a>
+<a class="text-neutraltext font-semibold text-[15px] 2xl:text-[16px] hover:text-royal transition-colors" href="code.html#contact">Contact Us</a>
+</nav>
+<button aria-controls="mobileNav" aria-expanded="false" aria-label="Open menu" class="xl:hidden w-11 h-11 -mr-2 flex items-center justify-center text-deepnavy shrink-0" id="navToggle" type="button">
+<svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
+</button>
+</div>
+<nav class="hidden xl:hidden border-t border-gray-100 bg-white px-5 pb-4 pt-2 max-h-[70vh] overflow-y-auto" id="mobileNav">
+<a class="block py-3 border-b border-gray-100 text-neutraltext font-semibold text-[16px]" href="code.html#home">Home</a>
+<a class="block py-3 border-b border-gray-100 text-neutraltext font-semibold text-[16px]" href="code.html#about">About</a>
+<a class="block py-3 border-b border-gray-100 text-neutraltext font-semibold text-[16px]" href="code.html#messages">Messages</a>
+<a class="block py-3 border-b border-gray-100 text-neutraltext font-semibold text-[16px]" href="code.html#schedule">Schedule</a>
+<a class="block py-3 border-b border-gray-100 text-neutraltext font-semibold text-[16px]" href="code.html#registration">Registration</a>
+<a class="block py-3 border-b border-gray-100 text-neutraltext font-semibold text-[16px]" href="code.html#glimpses">Glimpses</a>
+<a class="block py-3 text-neutraltext font-semibold text-[16px]" href="code.html#contact">Contact Us</a>
+</nav>
+</header>
+<script>
+    (function () {
+      var toggle = document.getElementById('navToggle');
+      var menu = document.getElementById('mobileNav');
+      if (!toggle || !menu) return;
+      function setOpen(open) {
+        menu.classList.toggle('hidden', !open);
+        toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+      }
+      toggle.addEventListener('click', function () { setOpen(menu.classList.contains('hidden')); });
+      menu.addEventListener('click', function (e) { if (e.target.tagName === 'A') setOpen(false); });
+      window.addEventListener('resize', function () { if (window.innerWidth >= 1280) setOpen(false); });
+    })();
+  </script>
+
+<!-- ==========================================
+     PAGE TITLE BAR — REUSABLE
+     Only the <h1> changes per page.
+     ========================================== -->
+<section class="w-full bg-deepnavy relative overflow-hidden">
+<div aria-hidden="true" class="absolute -right-24 -top-24 w-[420px] h-[420px] rounded-full bg-royal/30 blur-2xl"></div>
+<div aria-hidden="true" class="absolute inset-x-0 bottom-0 h-1 bg-beige"></div>
+<div class="relative max-w-[1440px] w-full mx-auto px-5 lg:px-6 py-12 md:py-16 lg:py-[72px]">
+<h1 class="heading-lora text-3xl sm:text-4xl lg:text-5xl font-bold text-white tracking-wide">
+        Host Campus
+      </h1>
+<div class="w-24 h-1 bg-beige rounded-full mt-5"></div>
+</div>
+</section>
+
+<!-- ==========================================
+     SECTION 1: OPENING
+     Standfirst left, supporting paragraph right. White.
+     ========================================== -->
+<section class="w-full bg-white py-14 md:py-20 lg:py-[88px]">
+<div class="max-w-[1440px] w-full mx-auto px-5 lg:px-6">
+<div class="w-16 h-1 bg-royal rounded-full mb-8"></div>
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14">
+<div class="lg:col-span-6">
+<p class="lead-copy text-deepnavy">
+          Established in 1959 by Dr Jagdish Gandhi and Dr Bharti Gandhi with just five students, City Montessori School (CMS) Station Road Campus holds a special place in the history of CMS. Located on Dr Jagdish Gandhi Marg, near Charbagh Railway Station in Lucknow, this is the institution’s first campus—the foundation from which CMS grew into a global educational community.
+        </p>
+</div>
+<div class="lg:col-span-6 lg:pt-1">
+<p class="body-copy text-neutraltext">
+          The campus’s legacy is rooted in an approach to education that combines academic achievement with communication, creativity, character development, and an awareness of the wider world. Its students are encouraged to become articulate thinkers, confident writers, perceptive debaters, and responsible global citizens. Dr (Mrs) Bharti Gandhi, CMS Founder-Director, served as the campus’s first Principal from 1959 to 1974, helping shape the educational ethos that continues to guide the institution.
+        </p>
+</div>
+</div>
+</div>
+</section>
+
+<!-- ==========================================
+     SECTION 2: GLIMPSES FROM THE CAMPUS
+     Nine photographs, three across, caption under each.
+     Light Sky (#DCEEFB)
+     ========================================== -->
+<section class="w-full bg-lightsky py-14 md:py-20 lg:py-[88px]" id="glimpses">
+<div class="max-w-[1440px] w-full mx-auto px-5 lg:px-6">
+<h2 class="heading-lora text-2xl sm:text-3xl lg:text-[40px] font-bold text-deepnavy leading-tight">
+        Glimpses from the <span class="text-royal">Campus</span>
+</h2>
+<div class="w-20 h-1 bg-royal rounded-full mt-5 mb-10 lg:mb-14"></div>
+
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
+<!-- 1 -->
+<figure class="m-0">
+<div class="w-full aspect-[4/3] rounded overflow-hidden border-4 border-white shadow-lg bg-gray-100">
+<img alt="Computer Lab" class="w-full h-full object-cover block" src="images/DSC07243.JPG"/>
+</div>
+<figcaption class="title-sans text-[15px] font-bold text-deepnavy mt-3">Computer Lab</figcaption>
+</figure>
+<!-- 2 -->
+<figure class="m-0">
+<div class="w-full aspect-[4/3] rounded overflow-hidden border-4 border-white shadow-lg bg-gray-100">
+<img alt="Pre-Primary Activity Room" class="w-full h-full object-cover block" src="images/DSC07248.JPG"/>
+</div>
+<figcaption class="title-sans text-[15px] font-bold text-deepnavy mt-3">Pre-Primary Activity Room</figcaption>
+</figure>
+<!-- 3 -->
+<figure class="m-0">
+<div class="w-full aspect-[4/3] rounded overflow-hidden border-4 border-white shadow-lg bg-gray-100">
+<img alt="Pre-Primary Classroom" class="w-full h-full object-cover block" src="images/DSC07234.JPG"/>
+</div>
+<figcaption class="title-sans text-[15px] font-bold text-deepnavy mt-3">Pre-Primary Classroom</figcaption>
+</figure>
+<!-- 4 -->
+<figure class="m-0">
+<div class="w-full aspect-[4/3] rounded overflow-hidden border-4 border-white shadow-lg bg-gray-100">
+<img alt="Library" class="w-full h-full object-cover block" src="images/library-1.jpg"/>
+</div>
+<figcaption class="title-sans text-[15px] font-bold text-deepnavy mt-3">Library</figcaption>
+</figure>
+<!-- 5 -->
+<figure class="m-0">
+<div class="w-full aspect-[4/3] rounded overflow-hidden border-4 border-white shadow-lg bg-gray-100">
+<img alt="Robotics Lab" class="w-full h-full object-cover block" src="images/robotics-lab.jpeg"/>
+</div>
+<figcaption class="title-sans text-[15px] font-bold text-deepnavy mt-3">Robotics Lab</figcaption>
+</figure>
+<!-- 6 -->
+<figure class="m-0">
+<div class="w-full aspect-[4/3] rounded overflow-hidden border-4 border-white shadow-lg bg-gray-100">
+<img alt="New Computer Lab" class="w-full h-full object-cover block" src="images/DSC03965.JPG"/>
+</div>
+<figcaption class="title-sans text-[15px] font-bold text-deepnavy mt-3">New Computer Lab</figcaption>
+</figure>
+<!-- 7 -->
+<figure class="m-0">
+<div class="w-full aspect-[4/3] rounded overflow-hidden border-4 border-white shadow-lg bg-gray-100">
+<img alt="Library" class="w-full h-full object-cover block" src="images/DSC03978.JPG"/>
+</div>
+<figcaption class="title-sans text-[15px] font-bold text-deepnavy mt-3">Library</figcaption>
+</figure>
+<!-- 8 -->
+<figure class="m-0">
+<div class="w-full aspect-[4/3] rounded overflow-hidden border-4 border-white shadow-lg bg-gray-100">
+<img alt="School Reception" class="w-full h-full object-cover block" src="images/DSC03992.JPG"/>
+</div>
+<figcaption class="title-sans text-[15px] font-bold text-deepnavy mt-3">School Reception</figcaption>
+</figure>
+<!-- 9 -->
+<figure class="m-0">
+<div class="w-full aspect-[4/3] rounded overflow-hidden border-4 border-white shadow-lg bg-gray-100">
+<img alt="Music Room" class="w-full h-full object-cover block" src="images/DSC03994.JPG"/>
+</div>
+<figcaption class="title-sans text-[15px] font-bold text-deepnavy mt-3">Music Room</figcaption>
+</figure>
+</div>
+</div>
+</section>
+
+<!-- ==========================================
+     SECTION 3: ACADEMIC EXCELLENCE AND STUDENT ACHIEVEMENT
+     Dark navy band — the page's emphatic moment.
+     ========================================== -->
+<section class="w-full bg-deepnavy relative overflow-hidden py-14 md:py-20 lg:py-[88px]" id="academic">
+<div aria-hidden="true" class="absolute -left-32 -bottom-32 w-[460px] h-[460px] rounded-full bg-royal/25 blur-2xl"></div>
+<div class="relative max-w-[1440px] w-full mx-auto px-5 lg:px-6">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14">
+<div class="lg:col-span-4">
+<div class="lg:sticky lg:top-28">
+<h2 class="heading-lora text-2xl sm:text-3xl lg:text-[40px] font-bold text-white leading-tight">
+            Academic Excellence and <span class="text-skyblue">Student Achievement</span>
+</h2>
+<div class="w-20 h-1 bg-beige rounded-full mt-5"></div>
+</div>
+</div>
+<div class="lg:col-span-8 max-w-[860px]">
+<p class="body-copy text-gray-200">
+          CMS Station Road continues to uphold its academic tradition through focused teaching, individual attention, and opportunities for students to demonstrate their abilities. In the 2026 CMS comparative examinations, <span class="figure-hi-dark">Suramya Vaish</span> emerged as the campus topper in ICSE Class X with <span class="figure-hi-dark">93%</span>, while <span class="figure-hi-dark">Ilma Ahmad</span> topped the campus in ISC Class XII with <span class="figure-hi-dark">86%</span>. The campus also celebrated <span class="figure-hi-dark">Shaurya Agarwal’s 99.25%</span> in the ISC Board Examination 2026, earning him <span class="figure-hi-dark">All India Rank 4</span>. These achievements reflect the dedication of students and educators and the importance of sustained academic effort.
+        </p>
+</div>
+</div>
+</div>
+</section>
+
+<!-- ==========================================
+     SECTION 4: AN ALUMNI COMMUNITY MAKING A DIFFERENCE
+     Twelve alumni cards, three across. White.
+     ========================================== -->
+<section class="w-full bg-white py-14 md:py-20 lg:py-[88px]" id="alumni">
+<div class="max-w-[1440px] w-full mx-auto px-5 lg:px-6">
+<div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-5 mb-10 lg:mb-14">
+<div>
+<h2 class="heading-lora text-2xl sm:text-3xl lg:text-[40px] font-bold text-deepnavy leading-tight">
+          An Alumni Community <span class="text-royal">Making a Difference</span>
+</h2>
+<div class="w-20 h-1 bg-royal rounded-full mt-5"></div>
+</div>
+<p class="body-copy text-neutraltext lg:max-w-[520px] lg:text-right">
+        The achievements of Station Road alumni extend across public service, international relations, medicine, academia, the arts, and other professional fields. Among its distinguished former students are:
+      </p>
+</div>
+
+<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5 lg:gap-6 items-stretch">
+<div class="bg-lightsky rounded border border-skyblue/30 shadow-sm hover:shadow-md transition-shadow p-6 lg:p-7">
+<p class="text-[16.5px] leading-relaxed text-neutraltext"><span class="lead-in">Mr Prakash Gupta, IFS</span> — Joint Secretary (Summits), Ministry of External Affairs, Government of India and Consul General of India, Seattle</p>
+</div>
+<div class="bg-lightsky rounded border border-skyblue/30 shadow-sm hover:shadow-md transition-shadow p-6 lg:p-7">
+<p class="text-[16.5px] leading-relaxed text-neutraltext"><span class="lead-in">Mr Suboor Usmani, IRS</span> — Director (Intelligence &amp; Criminal Investigation), Lucknow, Ministry of Finance, GOI</p>
+</div>
+<div class="bg-lightsky rounded border border-skyblue/30 shadow-sm hover:shadow-md transition-shadow p-6 lg:p-7">
+<p class="text-[16.5px] leading-relaxed text-neutraltext"><span class="lead-in">Mr Nilabh Saxena, IAS</span> — Commissioner (Industries, Commerce &amp; CSR, Bureau of Investment Promotion), Jaipur, Rajasthan</p>
+</div>
+<div class="bg-lightsky rounded border border-skyblue/30 shadow-sm hover:shadow-md transition-shadow p-6 lg:p-7">
+<p class="text-[16.5px] leading-relaxed text-neutraltext"><span class="lead-in">Mr Kshitendra Verma, IRS (C&amp;IT)</span> — Commissioner, Directorate General of System &amp; Data Management zone, Delhi</p>
+</div>
+<div class="bg-lightsky rounded border border-skyblue/30 shadow-sm hover:shadow-md transition-shadow p-6 lg:p-7">
+<p class="text-[16.5px] leading-relaxed text-neutraltext"><span class="lead-in">Mr Hasan Ahmed, IRS</span> —  Customs &amp; Indirect Taxes, Additional Commissioner of Customs, Jawahar Lal Nehru Port</p>
+</div>
+<div class="bg-lightsky rounded border border-skyblue/30 shadow-sm hover:shadow-md transition-shadow p-6 lg:p-7">
+<p class="text-[16.5px] leading-relaxed text-neutraltext"><span class="lead-in">Lt. Col. Prashant Kumar Singh</span> — Senior officer associated with UIDAI and the Indian Army’s Territorial Army</p>
+</div>
+<div class="bg-lightsky rounded border border-skyblue/30 shadow-sm hover:shadow-md transition-shadow p-6 lg:p-7">
+<p class="text-[16.5px] leading-relaxed text-neutraltext"><span class="lead-in">Mrs Aisha Khan</span> — Deputy Secretary, Department of Financial Services (DFS), Ministry of Finance, New Delhi</p>
+</div>
+<div class="bg-lightsky rounded border border-skyblue/30 shadow-sm hover:shadow-md transition-shadow p-6 lg:p-7">
+<p class="text-[16.5px] leading-relaxed text-neutraltext"><span class="lead-in">Mr Avinash Kumar, IAS</span> — Civil servant who has served as District Magistrate of Hardoi</p>
+</div>
+<div class="bg-lightsky rounded border border-skyblue/30 shadow-sm hover:shadow-md transition-shadow p-6 lg:p-7">
+<p class="text-[16.5px] leading-relaxed text-neutraltext"><span class="lead-in">Prof. Nita Gandhi Forouhi</span> — Physician and Professor at the University of Cambridge, UK</p>
+</div>
+<div class="bg-lightsky rounded border border-skyblue/30 shadow-sm hover:shadow-md transition-shadow p-6 lg:p-7">
+<p class="text-[16.5px] leading-relaxed text-neutraltext"><span class="lead-in">Ms Celina Jaitly</span> — Actor, former Miss India, and advocate for equality</p>
+</div>
+<div class="bg-lightsky rounded border border-skyblue/30 shadow-sm hover:shadow-md transition-shadow p-6 lg:p-7">
+<p class="text-[16.5px] leading-relaxed text-neutraltext"><span class="lead-in">Mr Anoop Jalota</span> — Acclaimed singer and musician</p>
+</div>
+</div>
+
+<div class="mt-10 lg:mt-12 bg-white rounded border-l-4 border-royal shadow-sm p-7 lg:p-9 max-w-[1100px]">
+<p class="body-copy text-neutraltext">
+        Their professional journeys demonstrate the diverse directions in which CMS alumni have taken their education and experiences. They also offer current students examples of how knowledge, perseverance, and a sense of purpose can translate into meaningful contributions to society.
+      </p>
+</div>
+</div>
+</section>
+
+<!-- ==========================================
+     SECTION 5: LEARNING BEYOND THE CLASSROOM
+     Light Beige (#F4ECDD)
+     ========================================== -->
+<section class="w-full bg-lightbeige py-14 md:py-20 lg:py-[88px]" id="beyond-classroom">
+<div class="max-w-[1440px] w-full mx-auto px-5 lg:px-6">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14">
+<div class="lg:col-span-4">
+<div class="lg:sticky lg:top-28">
+<h2 class="heading-lora text-2xl sm:text-3xl lg:text-[40px] font-bold text-deepnavy leading-tight">
+            Learning Beyond the <span class="text-royal">Classroom</span>
+</h2>
+<div class="w-20 h-1 bg-royal rounded-full mt-5"></div>
+</div>
+</div>
+<div class="lg:col-span-8 max-w-[880px]">
+<p class="body-copy text-neutraltext mb-6">
+          At Station Road, education extends beyond textbooks and examinations. The campus provides opportunities for students to participate in academic conventions, cultural activities, and sporting events that develop confidence, collaboration, and leadership.
+        </p>
+<p class="body-copy text-neutraltext">
+          Its signature events include:
+        </p>
+</div>
+</div>
+
+<div class="grid grid-cols-1 md:grid-cols-3 gap-5 lg:gap-6 items-stretch mt-10 lg:mt-12">
+<div class="bg-white rounded border border-beige/50 shadow-sm hover:shadow-md transition-shadow p-6 lg:p-7 flex flex-col">
+<div class="w-12 h-12 rounded bg-royal flex items-center justify-center text-white mb-5 flex-shrink-0 shadow-sm">
+<svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.4z"></path></svg>
+</div>
+<p class="text-[16.5px] leading-relaxed text-neutraltext"><span class="lead-in">CONCORD – The International Football Tournament:</span> Bringing young footballers together through competition, sportsmanship, and the shared language of sport.</p>
+</div>
+<div class="bg-white rounded border border-beige/50 shadow-sm hover:shadow-md transition-shadow p-6 lg:p-7 flex flex-col">
+<div class="w-12 h-12 rounded bg-royal flex items-center justify-center text-white mb-5 flex-shrink-0 shadow-sm">
+<svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M3.5 18.5l6-6.01 4 4L22 8.92l-1.41-1.41-7.09 7.97-4-4L2 17.09z"></path><path d="M3 20h18v2H3z"></path></svg>
+</div>
+<p class="text-[16.5px] leading-relaxed text-neutraltext"><span class="lead-in">IYCCE – International Youth Convention on Economics and Commerce:</span> Encouraging students to explore economic and commercial issues, exchange ideas, and strengthen their analytical and communication skills.</p>
+</div>
+<div class="bg-white rounded border border-beige/50 shadow-sm hover:shadow-md transition-shadow p-6 lg:p-7 flex flex-col">
+<div class="w-12 h-12 rounded bg-royal flex items-center justify-center text-white mb-5 flex-shrink-0 shadow-sm">
+<svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"></path></svg>
+</div>
+<p class="text-[16.5px] leading-relaxed text-neutraltext"><span class="lead-in">KIDS BONANZA:</span> Offering younger participants opportunities for joyful learning, creativity, and engagement.</p>
+</div>
+</div>
+
+<div class="mt-10 lg:mt-12 max-w-[1100px]">
+<p class="body-copy text-neutraltext">
+        Through these opportunities, students are encouraged to discover their strengths, explore new interests, and develop the confidence to participate in an interconnected world.
+      </p>
+</div>
+</div>
+</section>
+
+<!-- ==========================================
+     FOOTER — identical on every page
+     ========================================== -->
+<footer class="w-full bg-deepnavy text-white pt-14 lg:pt-20 pb-10">
+<div class="max-w-[1440px] w-full mx-auto px-5 lg:px-6">
+<div class="grid grid-cols-1 md:grid-cols-3 gap-10 lg:gap-[48px] pb-10 lg:pb-14 border-b border-white/10">
+<div>
+<div class="flex items-center gap-3.5 mb-5">
+<div class="w-11 h-11 rounded-full bg-royal flex items-center justify-center text-white font-bold text-sm border border-beige shadow-xs">
+            CMS
+          </div>
+<div>
+<span class="heading-lora text-xl lg:text-2xl font-bold text-white tracking-wider block">CONCORD <span class="text-skyblue">2026</span></span>
+<span class="text-[11px] text-gray-300 uppercase tracking-widest block font-medium">Station Road Campus, Lucknow</span>
+</div>
+</div>
+<p class="text-[15px] text-gray-300 leading-relaxed">
+          City Montessori School Station Road Campus proudly presents CONCORD 2026, nurturing world unity, leadership, and athletic excellence through international school football.
+        </p>
+</div>
+<div>
+<h4 class="title-sans text-xl font-bold text-beige mb-5 tracking-wide">Contact Details</h4>
+<p class="text-[15px] text-gray-300 leading-relaxed mb-3">
+<strong class="text-white">CMS Station Road Campus</strong><br/>
+          Station Road, Husainganj, Lucknow, UP – 226001, India
+        </p>
+<p class="text-[15px] text-gray-300 leading-relaxed">
+<strong class="text-white">Phone:</strong> +91 (522) 263-7233 / 263-8455<br/>
+<strong class="text-white">Email:</strong> concord@cmseducation.org
+        </p>
+</div>
+<div>
+<h4 class="title-sans text-xl font-bold text-beige mb-5 tracking-wide">Important Links</h4>
+<ul class="space-y-2.5 text-[15px] text-gray-300">
+<li><a class="hover:text-skyblue transition-colors" href="code.html#home">Home</a></li>
+<li><a class="hover:text-skyblue transition-colors" href="code.html#about">About CONCORD 2026</a></li>
+<li><a class="hover:text-skyblue transition-colors" href="code.html#messages">Managing Director's Message</a></li>
+<li><a class="hover:text-skyblue transition-colors" href="code.html#glimpses">Tournament Schedule &amp; Highlights</a></li>
+<li><a class="hover:text-skyblue transition-colors" href="code.html#contact">Venue &amp; Contact Us</a></li>
+</ul>
+</div>
+</div>
+<div class="pt-8 text-center text-sm text-gray-400">
+      Copyright © 2026 CONCORD | Powered by Jai Jagat
+    </div>
+</div>
+</footer>
+
+</body></html>

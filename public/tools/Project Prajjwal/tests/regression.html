@@ -1,0 +1,738 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Converter regression</title>
+<style>
+  :root { color-scheme: light dark; --ok: #1a7f37; --bad: #b91c1c; --muted: #6b7280; }
+  body { font: 14px/1.6 ui-sans-serif, system-ui, sans-serif; margin: 0; padding: 28px; max-width: 980px; }
+  h1 { font-size: 19px; margin: 0 0 4px; }
+  p.lead { color: var(--muted); margin: 0 0 20px; }
+  .drop { border: 1.5px dashed currentColor; color: var(--muted); border-radius: 9px;
+          padding: 22px; text-align: center; cursor: pointer; margin-bottom: 20px; }
+  .case { margin: 18px 0 6px; font-weight: 700; }
+  .r { font-family: ui-monospace, Consolas, monospace; font-size: 12.5px; padding: 2px 0; }
+  .pass { color: var(--ok); } .fail { color: var(--bad); font-weight: 700; }
+  #tally { margin-top: 22px; padding: 12px 14px; border-radius: 8px; font-weight: 700; }
+  .allpass { background: rgba(26,127,55,.12); color: var(--ok); }
+  .anyfail { background: rgba(185,28,28,.12); color: var(--bad); }
+</style>
+</head>
+<body>
+<h1>Converter regression</h1>
+<p class="lead">Runs both samples through <code>converter.js</code> and checks the things that have broken before.
+Open this file in a browser; if the samples cannot be read from disk, drop
+<code>samples/concord-2026.html</code> and <code>samples/portfolio-elena.html</code> onto the box below.</p>
+
+<div class="drop" id="drop">Drop the two sample .html files here</div>
+<div id="out"></div>
+<div id="tally"></div>
+
+<script src="../converter.js"></script>
+<script src="../palette.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  var out = document.getElementById('out');
+  var pass = 0, fail = 0;
+
+  function line(ok, text) {
+    if (ok) pass += 1; else fail += 1;
+    var d = document.createElement('div');
+    d.className = 'r ' + (ok ? 'pass' : 'fail');
+    d.textContent = (ok ? '  ok   ' : '  FAIL ') + text;
+    out.appendChild(d);
+  }
+  function heading(t) {
+    var d = document.createElement('div');
+    d.className = 'case';
+    d.textContent = t;
+    out.appendChild(d);
+  }
+  function is(actual, expected, what) {
+    line(String(actual) === String(expected), what + '  →  ' + actual + (String(actual) === String(expected) ? '' : '   (expected ' + expected + ')'));
+  }
+
+  /* ----------------------------------------------------------- helpers -- */
+
+  function find(node, pred, acc) {
+    acc = acc || [];
+    if (pred(node)) acc.push(node);
+    (node.elements || []).forEach(function (c) { find(c, pred, acc); });
+    return acc;
+  }
+  function widgets(node, type) {
+    return find(node, function (n) { return n.elType === 'widget' && (!type || n.widgetType === type); });
+  }
+  function cols(node) { return find(node, function (n) { return n.elType === 'column'; }); }
+  function rows(node) { return find(node, function (n) { return n.elType === 'section' && n.isInner; }); }
+  function byName(res, part) {
+    return res.sections.filter(function (s) { return !s.skipped && s.filename.indexOf(part) > -1; })[0];
+  }
+  function root(s) { return JSON.parse(s.json).content[0]; }
+  function num(b, k) { return Number(b && b[k]) || 0; }
+
+  /* ------------------------------------------------- checks everything -- */
+
+  function structural(res, label) {
+    var nested = 0, missing = 0, badIds = 0, overflow = [];
+    var seen = {};
+    res.sections.forEach(function (s) {
+      if (s.skipped) return;
+      var n = root(s);
+      rows(n).forEach(function (r) {
+        if (find(r, function (x) { return x !== r && x.elType === 'section'; }).length) nested += 1;
+      });
+      cols(n).forEach(function (c) {
+        if (!c.isInner) return;
+        ['_inline_size', '_inline_size_tablet', '_inline_size_mobile'].forEach(function (k) {
+          if (typeof c.settings[k] !== 'number') missing += 1;
+        });
+      });
+      find(n, function (x) { return !!x.id; }).forEach(function (x) {
+        if (seen[x.id]) badIds += 1;
+        seen[x.id] = 1;
+      });
+      // every row of columns must add up to 100% across the desktop
+      find(n, function (x) {
+        return x.elType === 'section' && x.elements.length > 1 && x.elements[0].elType === 'column';
+      }).forEach(function (sec) {
+        var total = sec.elements.reduce(function (a, c) { return a + (Number(c.settings._inline_size) || 0); }, 0);
+        if (Math.abs(total - 100) > 1.5) overflow.push(s.filename + ' = ' + Math.round(total) + '%');
+      });
+    });
+    heading(label + ' — structure');
+    is(nested, 0, 'inner sections nested inside inner sections');
+    is(missing, 0, 'inner columns missing a device width');
+    is(badIds, 0, 'duplicate element ids');
+    is(overflow.length, 0, 'rows whose desktop widths do not total 100%' + (overflow.length ? ': ' + overflow.join(', ') : ''));
+  }
+
+  function responsive(res, label) {
+    var wideGutter = [], tallMobile = [], pulledOut = [];
+    res.sections.forEach(function (s) {
+      if (s.skipped) return;
+      var n = root(s);
+      var m = n.settings.padding_mobile;
+      if (num(m, 'left') > 24 || num(m, 'right') > 24) wideGutter.push(s.filename);
+      if (num(m, 'top') > 96 || num(m, 'bottom') > 96) tallMobile.push(s.filename);
+      rows(n).forEach(function (r) {
+        var mm = r.settings.margin_mobile;
+        if (num(mm, 'left') < 0 || num(mm, 'right') < 0) pulledOut.push(s.filename);
+      });
+    });
+    heading(label + ' — responsive');
+    is(wideGutter.length, 0, 'sections whose mobile side gutter is over 24px');
+    is(tallMobile.length, 0, 'sections whose mobile vertical padding is over 96px');
+    is(pulledOut.length, 0, 'rows still pulled outwards once the columns stack');
+  }
+
+  /* ------------------------------------------------------ concord 2026 -- */
+
+  function concord(html) {
+    var res = Converter.convert(html, { brandFonts: true, keepImageUrls: false, skipHeader: true });
+    heading('CONCORD 2026 — the four tricky sections');
+    is(res.sections.filter(function (s) { return !s.skipped; }).length, 10, 'templates built');
+    is(Object.keys(res.colors).length, 7, 'brand colours read from tailwind.config');
+
+    var hero = root(byName(res, 'hero'));
+    is(hero.settings.layout, 'full_width', 'hero is full width');
+    is(hero.elements.length, 2, 'hero keeps both the poster and the carousel');
+    is(widgets(hero, 'image-carousel').length, 1, 'hero carousel');
+
+    var why = root(byName(res, 'why-participate'));
+    var card = rows(why)[0].elements[0];
+    is(card.settings._inline_size, 25, 'why-participate card width, desktop');
+    is(card.settings._inline_size_tablet, 50, 'why-participate card width, tablet');
+    is(card.settings._inline_size_mobile, 100, 'why-participate card width, mobile');
+
+    var md = root(byName(res, 'managing-director'));
+    is(md.elements[0].settings._inline_size, 40, 'MD message, left column');
+    is(md.elements[1].settings._inline_size, 60, 'MD message, right column');
+
+    var contact = root(byName(res, 'contact-us'));
+    is(widgets(contact, 'google_maps').length, 1, 'venue map');
+
+    structural(res, 'CONCORD 2026');
+    responsive(res, 'CONCORD 2026');
+  }
+
+  /* ------------------------------------------------- portfolio (Elena) -- */
+
+  function portfolio(html) {
+    var res = Converter.convert(html, { brandFonts: false, keepImageUrls: false, skipHeader: true });
+    heading('Portfolio — the page stylesheet');
+    is(res.sections.filter(function (s) { return !s.skipped; }).length, 8, 'templates built');
+
+    var hero = root(byName(res, 'hero'));
+    is(hero.settings.background_color, '#F7F5F0', 'page background, not the selection: colour');
+    is(hero.elements[0].settings._inline_size, 58.33, 'hero left column from lg:col-span-7');
+    is(hero.elements[1].settings._inline_size, 41.67, 'hero right column from lg:col-span-5');
+    var h1 = widgets(hero, 'heading')[0];
+    is(h1.settings.typography_font_size.size, 76, 'h1 desktop size');
+    is(h1.settings.typography_font_size_mobile.size, 48, 'h1 mobile size');
+    is(h1.settings.typography_font_family, 'Playfair Display', 'h1 family from the stylesheet');
+    is(h1.settings.align, 'left', 'hero stays left aligned');
+    is(rows(hero).length, 2, 'hero keeps the button pair and the key figures as rows');
+    is(rows(hero)[0].elements.length, 2, 'buttons side by side');
+    is(rows(hero)[1].elements.length, 3, 'three key figures');
+    is(widgets(hero, 'button')[1].settings.background_color, 'rgba(0,0,0,0)',
+      'outline button is not given the hover colour');
+
+    var skills = root(byName(res, 'skills'));
+    var eyebrow = widgets(skills, 'text-editor')[0];
+    is(eyebrow.settings.typography_font_size.size, 13, '.eyebrow-label size');
+    is(eyebrow.settings.typography_text_transform, 'uppercase', '.eyebrow-label transform');
+    is(eyebrow.settings.text_color, '#C98E6B', '.eyebrow-label colour');
+    is(eyebrow.settings.align, 'center', 'centred by the wrapper, not by the span');
+    var cardCol = rows(skills)[0].elements[0];
+    is(cardCol.settings.background_color, '#FFFFFF', '.editorial-card background');
+    is(cardCol.settings.border_radius.top, '24', '.editorial-card radius');
+    is(!!cardCol.settings.box_shadow_box_shadow, true, '.editorial-card shadow');
+    is(cardCol.settings.padding.top, '32', 'card padding from p-8');
+    is(skills.settings.padding.top, '120', '.section-py rhythm');
+    is(skills.settings.padding.left, '48', '.custom-scroll-container gutter');
+    is(skills.settings.content_width.size, 1440, '.custom-scroll-container max-width');
+
+    var work = root(byName(res, 'selected-work'));
+    is(rows(work).length, 2, 'four case studies over two rows');
+    var img = widgets(work, 'image')[0];
+    is(img.settings.height.size, 400, 'case-study image height from aspect-[16/10]');
+    is(img.settings['object-fit'], 'cover', 'case-study image fit');
+
+    structural(res, 'Portfolio');
+    responsive(res, 'Portfolio');
+
+    /* ---- Pro mode ---- */
+    var pro = Converter.convert(html, { brandFonts: false, keepImageUrls: false, skipHeader: false, pro: true });
+    heading('Portfolio — Elementor Pro mode');
+    var forms = [];
+    var navs = [];
+    pro.sections.forEach(function (s) {
+      if (s.skipped) return;
+      forms = forms.concat(widgets(root(s), 'form'));
+      navs = navs.concat(widgets(root(s), 'nav-menu'));
+    });
+    is(forms.length, 1, 'contact form becomes a Form widget');
+    is(forms.length ? forms[0].settings.form_fields.length : 0, 3, 'form fields read from the markup');
+    is(forms.length ? forms[0].settings.form_fields[1].field_type : '-', 'email', 'second field is an email field');
+    is(forms.length ? forms[0].settings.form_fields[2].field_type : '-', 'textarea', 'third field is the message');
+    is(forms.length ? forms[0].settings.form_fields[0].field_label : '-', 'Your Name', 'field label from the <label>');
+    is(navs.length, 1, 'header becomes a Nav Menu widget');
+    is(navs.length ? navs[0].settings.dropdown : '-', 'tablet', 'Nav Menu collapses to a burger below desktop');
+
+    var free = Converter.convert(html, { brandFonts: false, keepImageUrls: false, skipHeader: true });
+    var freeForms = 0;
+    free.sections.forEach(function (s) { if (!s.skipped) freeForms += widgets(root(s), 'form').length; });
+    is(freeForms, 0, 'Free mode produces no Pro widgets');
+
+    structural(pro, 'Portfolio (Pro)');
+    responsive(pro, 'Portfolio (Pro)');
+  }
+
+  /* --------------------------------- a page that is not Tailwind at all -- */
+
+  // Built in, so this case is checked even without the sample files.
+  function plainHtml() {
+    var html = [
+      '<!doctype html><html><head><meta charset="utf-8"><style>',
+      'body { background:#FFFDF7; color:#333333; }',
+      'h2 { font-size: 34px; color:#1B3A5C; }',
+      '.wrap { max-width: 1100px; margin: 0 auto; padding: 0 40px; }',
+      '.band { padding-top: 90px; padding-bottom: 90px; }',
+      '.cards { display:grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }',
+      '.pair { display:flex; gap: 32px; }',
+      '.stack { display:flex; flex-direction: column; }',
+      '.card { background:#FFFFFF; border:1px solid #DDD6C8; border-radius:14px; padding:28px; }',
+      '</style></head><body>',
+      '<section class="band"><div class="wrap">',
+      '<h2>Our campuses</h2>',
+      '<div class="cards">',
+      '<div class="card"><h3>Gomti Nagar</h3><p>Branch one of the school.</p></div>',
+      '<div class="card"><h3>Station Road</h3><p>Branch two of the school.</p></div>',
+      '<div class="card"><h3>Aliganj</h3><p>Branch three of the school.</p></div>',
+      '</div></div></section>',
+      '<section class="band"><div class="wrap"><div class="pair">',
+      '<div class="stack"><h3>Left side</h3><p>Some words on the left.</p></div>',
+      '<div class="stack"><h3>Right side</h3><p>Some words on the right.</p></div>',
+      '</div></div></section>',
+      '</body></html>'
+    ].join('\n');
+
+    var res = Converter.convert(html, { brandFonts: false, keepImageUrls: false, skipHeader: true });
+    heading('Plain HTML — layout and styling from the stylesheet only');
+    is(res.sections.length, 2, 'both sections found');
+
+    var a = root(res.sections[0]);
+    is(a.settings.background_color, '#FFFDF7', 'page background from body { }');
+    is(a.settings.padding.top, '90', '.band padding');
+    is(a.settings.padding.left, '40', '.wrap gutter');
+    is(a.settings.content_width.size, 1100, '.wrap max-width');
+    // The heading sits beside the grid, so the grid becomes an inner row
+    // rather than the section's own columns.
+    is(rows(a).length, 1, 'display:grid becomes a row');
+    var card = rows(a)[0].elements[0];
+    is(rows(a)[0].elements.length, 3, 'three columns across');
+    is(card.settings._inline_size, 33.33, 'grid-template-columns: repeat(3, 1fr)');
+    is(card.settings._inline_size_tablet, 50, 'two up on a tablet');
+    is(card.settings._inline_size_mobile, 100, 'stacked on a phone');
+    is(card.settings.background_color, '#FFFFFF', '.card background');
+    is(card.settings.border_radius.top, '14', '.card radius');
+    is(card.settings.padding.top, '28', '.card padding');
+    is(widgets(a, 'heading')[0].settings.typography_font_size.size, 34, 'h2 size from the stylesheet');
+    is(widgets(a, 'heading')[0].settings.title_color, '#1B3A5C', 'h2 colour from the stylesheet');
+
+    var b = root(res.sections[1]);
+    is(b.elements.length, 2, 'display:flex becomes two columns');
+    is(b.elements[0].settings._inline_size, 50, 'even split');
+    is(rows(b).length, 0, 'flex-direction: column does not make a row');
+
+    structural(res, 'Plain HTML');
+    responsive(res, 'Plain HTML');
+  }
+
+  /* ------------------------------- things a hand-written page gets wrong -- */
+
+  function edgeCases() {
+    var html = [
+      '<!doctype html><html><head><meta charset="utf-8"><style>',
+      ':root{--navy:#082e78;--blue:#0878d1;--ink:#10244a}',
+      'body{color:var(--ink);background:#f8fbff}',
+      'section{padding:78px 0}',
+      'h2{color:var(--navy)}',
+      '.bar{background:var(--navy);color:#fff;padding:9px 5%;display:flex;justify-content:space-between}',
+      '.wrap{width:min(1120px,calc(100% - 36px));margin:auto}',
+      '.intro{max-width:700px;color:#60718b}',
+      '.two{display:grid;grid-template-columns:1.1fr .9fr;gap:38px}',
+      '.quote{padding:34px;border-radius:22px;color:white;background:linear-gradient(145deg,var(--navy),var(--blue))}',
+      '.dark{background:var(--navy)}',
+      '.btn{background:linear-gradient(100deg,var(--navy),var(--blue));color:white;padding:12px 19px;border-radius:99px}',
+      '</style></head><body>',
+      '<div class="bar"><div>CITY MONTESSORI SCHOOL</div><div>2-4 November 2026</div></div>',
+      '<section id="a"><div class="wrap two">',
+      '<div><h2>More than a game.</h2><p class="intro">Concord 2026 is the fifth international football tournament hosted in Lucknow this year.</p></div>',
+      '<div class="quote">Where Hearts Unite Through Sport<small>Three days of football and camaraderie.</small></div>',
+      '</div></section>',
+      '<section class="dark" id="b"><div class="wrap"><h2>Meet us in Lucknow.</h2>',
+      '<p class="intro">The campus sits on Station Road and the gates open an hour before kick off.</p>',
+      '<a class="btn" href="#top">Back to Top</a></div></section>',
+      '</body></html>'
+    ].join('\n');
+
+    var res = Converter.convert(html, { brandFonts: false, keepImageUrls: false, skipHeader: true });
+    heading('Hand-written page — the traps');
+
+    is(res.sections.length, 3, 'the loose band between sections is not dropped');
+    var bar = root(res.sections[0]);
+    is(bar.elements.length, 2, 'the top band keeps both of its items');
+    is(bar.settings.padding.left, '72', 'padding: 9px 5% is a share of the page, not 5px');
+
+    var a = root(res.sections[1]);
+    is(a.elements.length, 2, '.intro max-width does not hijack the container');
+    is(widgets(a, 'heading').length, 1, 'the heading survives');
+    var quoted = widgets(a, 'text-editor').filter(function (w) {
+      return /Where Hearts/.test(w.settings.editor);
+    });
+    is(quoted.length, 1, 'text beside a child element is kept');
+    is(a.elements[1].settings.background_background, 'gradient', 'CSS linear-gradient becomes a gradient');
+    is(a.elements[1].settings.background_color, '#082e78', 'gradient first stop through var()');
+
+    var b = root(res.sections[2]);
+    is(b.settings.background_color, '#082e78', 'section background through var()');
+    is(widgets(b, 'heading')[0].settings.title_color, '#FFFFFF', 'navy on navy is flipped to stay readable');
+    is(widgets(b, 'button').length, 1, 'a CSS-styled link becomes a button');
+    is(widgets(b, 'button')[0].settings.background_color, '#082e78', 'button colour from its gradient');
+
+    var withHeader = Converter.convert('<!doctype html><html><body><header><nav><a href="#">One</a><a href="#">Two</a></nav></header><section><p>Body copy that is long enough to count as real content here.</p></section></body></html>',
+      { skipHeader: false });
+    is(withHeader.sections.filter(function (s) { return s.skipped; }).length, 1,
+      'Free mode skips the header even when the option says otherwise');
+
+    // `items-center` and `justify-center` act on different axes depending on
+    // which way the container runs *on desktop*, which is not the same as
+    // which way it runs at the base breakpoint.
+    var axes = Converter.convert([
+      '<!doctype html><html><head><meta charset="utf-8">',
+      '<script src="https://cdn.tailwindcss.com"><\/script></head><body>',
+      '<section id="msg"><div class="max-w-[1200px] mx-auto px-6 flex flex-col lg:flex-row items-center gap-10">',
+      '<div class="w-full lg:w-[40%]"><img src="a.jpg" alt="portrait"/></div>',
+      '<div class="w-full lg:w-[60%] flex flex-col justify-center">',
+      '<h2 class="text-4xl">Message from the Managing Director</h2>',
+      '<p class="text-lg">A paragraph of the message that runs on for a while so it counts.</p>',
+      '<a class="bg-blue-600 text-white rounded px-6 py-3" href="#more">Read More</a>',
+      '</div></div></section>',
+      '<section id="pair"><div class="max-w-[1200px] mx-auto px-6 flex flex-col sm:flex-row items-center justify-center gap-8">',
+      '<a class="bg-blue-600 text-white rounded px-6 py-3" href="#a">Host Campus</a>',
+      '<a class="bg-slate-400 text-white rounded px-6 py-3" href="#b">Event Concept</a>',
+      '</div></section>',
+      '<section id="stack"><div class="max-w-[1200px] mx-auto px-6 flex flex-col items-center">',
+      '<h2 class="text-4xl">Why Be Part of It</h2>',
+      '<p class="text-lg">A centred standfirst that sits under the centred heading here.</p>',
+      '</div></section>',
+      '</body></html>'
+    ].join('\n'), { brandFonts: false, skipHeader: true });
+
+    var msg = root(byName(axes, 'msg'));
+    is(widgets(msg, 'heading')[0].settings.align, 'left',
+      'items-center on a flex-col lg:flex-row row is vertical, so the message stays left');
+    is(widgets(msg, 'text-editor')[0].settings.align, 'left', '  and so does its body copy');
+    is(widgets(msg, 'button')[0].settings.align, 'left', '  and its button');
+
+    var pair = root(byName(axes, 'pair'));
+    is(widgets(pair, 'button')[0].settings.align, 'center',
+      'justify-center on a row does centre, so the button pair is centred');
+
+    var stack = root(byName(axes, 'stack'));
+    is(widgets(stack, 'heading')[0].settings.align, 'center',
+      'items-center on a column that stays a column still centres');
+
+    // CONCORD's own button colours stand in for `.btn-royal` only when the
+    // page has no rule of its own. A page that defines one must win, or every
+    // button on it imports the wrong blue.
+    var btn = Converter.convert([
+      '<!doctype html><html><head><meta charset="utf-8"><style>',
+      '.btn-royal { background-color: #0B5FA8; color: #FFFFFF; padding: 14px 32px; border-radius: 3px; }',
+      '</style></head><body><section id="cta"><div class="wrap">',
+      '<p>A line of copy that is long enough to count as real content here.</p>',
+      '<a class="btn-royal" href="#go">Host Campus</a>',
+      '</div></section></body></html>'
+    ].join('\n'), { brandFonts: false, skipHeader: true });
+    is(widgets(root(byName(btn, 'cta')), 'button')[0].settings.background_color, '#0B5FA8',
+      'a page’s own .btn-royal rule beats the built-in CONCORD colour');
+
+    var noRule = Converter.convert(
+      '<!doctype html><html><body><section id="cta2"><div><p>A line of copy long enough to count as content.</p>' +
+      '<a class="btn-royal" href="#go">Read More</a></div></section></body></html>',
+      { brandFonts: false, skipHeader: true });
+    is(widgets(root(byName(noRule, 'cta2')), 'button')[0].settings.background_color, '#0B57A8',
+      'and the built-in colour still stands in when the page says nothing');
+
+    heading('Icon tiles, and colours the site kit cannot override');
+    var card = Converter.convert([
+      '<!doctype html><html><head><meta charset="utf-8">',
+      '<script src="https://cdn.tailwindcss.com"><\/script></head><body>',
+      '<section id="why"><div class="max-w-[1200px] mx-auto px-6 grid grid-cols-1 lg:grid-cols-3 gap-6">',
+      '<div class="bg-sky-100 p-7 rounded border">',
+      '<div class="w-12 h-12 rounded bg-blue-700 flex items-center justify-center text-white mb-5">',
+      '<svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M18 4H6v2z"/></svg>',
+      '</div>',
+      '<h4 class="text-xl font-bold text-slate-900">Think Critically</h4>',
+      '<p class="text-base text-slate-700">Puzzles and reasoning that strengthen analytical thinking.</p>',
+      '</div>',
+      '<div class="bg-sky-100 p-7 rounded border">',
+      '<div class="w-14 h-14 rounded-full bg-blue-700 flex items-center justify-center text-white mb-5">',
+      '<svg class="w-7 h-7" fill="currentColor" viewBox="0 0 24 24"><path d="M4 4h16v16H4z"/></svg>',
+      '</div>',
+      '<h4 class="text-xl font-bold text-slate-900">Create and Collaborate</h4>',
+      '<p class="text-base text-slate-700">Bring mathematical ideas to life through creative work.</p>',
+      '</div>',
+      '</div></section></body></html>'
+    ].join('\n'), { brandFonts: false, skipHeader: true });
+
+    var why = root(byName(card, 'why'));
+    var icons = widgets(why, 'icon');
+    is(icons.length, 2, 'an icon tile becomes an Icon widget rather than vanishing');
+    is(icons[0].settings.view, 'stacked', 'a tile with a background is drawn stacked');
+    is(icons[0].settings.primary_color, '#1D4ED8', '  with the tile colour as the box');
+    is(icons[0].settings.secondary_color, '#FFFFFF', '  and the tile’s own ink as the glyph');
+    is(icons[0].settings.size.size, 24, '  at the size the svg asked for');
+    is(icons[0].settings.icon_padding.size, 12, '  padded out to the tile’s 48px');
+    is(icons[0].settings.shape, 'square', '  square because the tile is only rounded');
+    is(icons[1].settings.shape, 'circle', 'rounded-full gives a circle instead');
+    line(!!icons[0].settings.selected_icon.value, 'a placeholder glyph is set for swapping');
+    // The tile's own justify-center centres the glyph inside the tile; where
+    // the tile sits is the card's business.
+    is(icons[0].settings.align, 'left',
+      'the tile takes the card’s alignment, not its own centring of the glyph');
+    is(widgets(why, 'heading').length, 2, 'the cards keep their headings');
+
+    // Every colour this tool sets has to survive the site's Global Colours.
+    var unbound = 0, colouredWidgets = 0;
+    [card].forEach(function (r2) {
+      r2.sections.forEach(function (s) {
+        if (s.skipped) return;
+        find(root(s), function (n) { return n.elType === 'widget'; }).forEach(function (n) {
+          var st = n.settings;
+          if (st.title_color || st.text_color || st.button_text_color || st.primary_color) {
+            colouredWidgets += 1;
+            if (st.__globals__) unbound += 1;
+          }
+        });
+      });
+    });
+    line(colouredWidgets > 0, colouredWidgets + ' widgets carry a colour');
+    is(unbound, colouredWidgets,
+      'every one of them declares its global binding empty, so the site kit cannot repaint it');
+
+    heading('A quote or callout keeps its box');
+    var quotes = Converter.convert([
+      '<!doctype html><html><head><meta charset="utf-8">',
+      '<script src="https://cdn.tailwindcss.com"><\/script></head><body>',
+      '<section id="about"><div class="max-w-[1200px] mx-auto px-6">',
+      '<h2 class="text-4xl">About the Event</h2>',
+      '<figure class="m-0 mb-8 border-l-4 border-sky-400 pl-6 lg:pl-8">',
+      '<blockquote class="text-2xl italic">A line of the quotation that the page pulls out.</blockquote>',
+      '</figure>',
+      '<p class="text-lg">An ordinary paragraph with no box around it at all.</p>',
+      '<div class="bg-white rounded border-l-4 border-blue-700 shadow-sm p-6 lg:p-7">',
+      '<p class="text-xl font-bold">The closing line that sits in its own panel.</p>',
+      '</div>',
+      '</div></section></body></html>'
+    ].join('\n'), { brandFonts: false, skipHeader: true });
+
+    var ab = root(byName(quotes, 'about'));
+    var texts = widgets(ab, 'text-editor');
+    var quote = texts.filter(function (t) { return /quotation/.test(t.settings.editor); })[0];
+    var plain = texts.filter(function (t) { return /ordinary paragraph/.test(t.settings.editor); })[0];
+    var panel = texts.filter(function (t) { return /own panel/.test(t.settings.editor); })[0];
+
+    is(quote.settings._border_border, 'solid', 'the pull quote keeps its accent bar');
+    is(quote.settings._border_width.left, '4', '  four pixels of it');
+    is(quote.settings._border_width.top, '0', '  and only on the left');
+    is(quote.settings._border_color, '#38BDF8', '  in the colour the markup asked for');
+    is(quote.settings._padding.left, '32', '  with the indent that goes with it');
+    line(!quote.settings._background_color, '  and no background it never had');
+
+    line(!plain.settings._border_border, 'a paragraph with no box around it gets none');
+
+    is(panel.settings._background_color, '#FFFFFF', 'the callout keeps its white panel');
+    is(panel.settings._border_width.left, '4', '  its left bar');
+    is(panel.settings._border_color, '#1D4ED8', '  in the right colour');
+    line(!!panel.settings._box_shadow_box_shadow, '  its shadow');
+    is(panel.settings._padding.top, '28', '  and its padding');
+
+    // A card is already drawn by its column; the widget inside must not draw
+    // it a second time.
+    var cardText = widgets(why, 'text-editor')[0];
+    line(!cardText.settings._background_color,
+      'a card is drawn once, by its column, not again by the widget inside it');
+
+    heading('Links carry their own colour, not the theme’s');
+    var links = Converter.convert([
+      '<!doctype html><html><head><meta charset="utf-8">',
+      '<script src="https://cdn.tailwindcss.com"><\/script></head><body>',
+      '<section id="cards"><div class="max-w-[1200px] mx-auto px-6">',
+      '<div class="bg-white rounded border p-7">',
+      '<h4 class="text-xl font-bold">Mystery Matrix</h4>',
+      '<p class="text-base">A treasure hunt where students solve clues to reach the end.</p>',
+      '<a class="text-blue-700 font-bold text-[15px]" href="#mystery">Read More</a>',
+      '</div>',
+      '<p class="text-base">Write to <a class="text-blue-700" href="mailto:a@b.org">a@b.org</a> for more.</p>',
+      '<p class="text-base">Or read the <a class="underline text-blue-700" href="#rules">rules</a>.</p>',
+      '</div></section></body></html>'
+    ].join('\n'), { brandFonts: false, skipHeader: true });
+
+    var lt = widgets(root(byName(links, 'cards')), 'text-editor');
+    var readMore = lt.filter(function (t) { return /Read More/.test(t.settings.editor); })[0];
+    line(/style="[^"]*color:#1D4ED8/.test(readMore.settings.editor),
+      'a card’s Read More link carries its colour inline');
+    line(/font-weight:700/.test(readMore.settings.editor), '  and its weight');
+    line(/text-decoration:none/.test(readMore.settings.editor),
+      '  and says it is not underlined, which a theme would otherwise add');
+    is(readMore.settings.text_color, '#1D4ED8', '  the widget is set to match');
+
+    var inline = lt.filter(function (t) { return /Write to/.test(t.settings.editor); })[0];
+    line(/<a href="mailto:a@b.org"[^>]*color:#1D4ED8/.test(inline.settings.editor),
+      'a link inside a sentence is coloured too, and the sentence around it is not');
+    line(/^<p>Write to /.test(inline.settings.editor), '  the rest of the line is untouched');
+
+    var underlined = lt.filter(function (t) { return /rules/.test(t.settings.editor); })[0];
+    line(/text-decoration:underline/.test(underlined.settings.editor),
+      'a link the markup does underline keeps its underline');
+
+    structural(res, 'Hand-written page');
+    responsive(res, 'Hand-written page');
+  }
+
+  /* ------------------------------------------------- palette colour maths -- */
+
+  // The pixel side of the Palette tool needs a real browser, but all of its
+  // judgement lives in these pure functions.
+  function palette() {
+    heading('Palette — colour maths');
+    ['#08285A', '#0B57A8', '#4FA8E8', '#DCEEFB', '#C9AE86', '#F4ECDD', '#2B3445', '#FFFFFF', '#000000']
+      .forEach(function (h) {
+        is(Palette.oklchToHex(Palette.hexToOklch(h)), h, h + ' survives the OKLCH round trip');
+      });
+    is(Palette.contrast('#FFFFFF', '#000000'), 21, 'white on black');
+    line(Palette.contrast('#FFFFFF', '#08285A') > 4.5, 'white on deepnavy is readable');
+    line(Palette.isWarm(Palette.hexToOklch('#C9AE86')), 'beige reads as warm');
+    line(!Palette.isWarm(Palette.hexToOklch('#4FA8E8')), 'skyblue does not');
+
+    heading('Palette — one palette from every page');
+    // The same navy turns up on most pages; a skin tone appears once, in a
+    // photograph, and must not reach the palette.
+    var perPage = [
+      { colours: [{ hex: '#13203F', share: 0.55 }, { hex: '#2E6FB8', share: 0.25 }, { hex: '#C98F5E', share: 0.20 }] },
+      { colours: [{ hex: '#141F3E', share: 0.50 }, { hex: '#3075BC', share: 0.30 }] },
+      { colours: [{ hex: '#12213F', share: 0.60 }, { hex: '#2F72BA', share: 0.22 }, { hex: '#7FB2E2', share: 0.18 }] },
+      { colours: [{ hex: '#8CC63F', share: 0.05 }, { hex: '#13213E', share: 0.70 }] }
+    ].map(function (p) {
+      p.colours.forEach(function (c) {
+        c.oklch = Palette.hexToOklch(c.hex);
+        c.warm = Palette.isWarm(c.oklch);
+      });
+      return p;
+    });
+
+    var brand = Palette.combine(perPage);
+    line(brand.length >= 2, 'a palette came back (' + brand.length + ' colours)');
+    line(brand[0].pages >= 3, 'the colour on every page ranks first (' + brand[0].hex + ', ' + brand[0].pages + ' pages)');
+    line(!brand.some(function (c) { return c.hex === '#C98F5E'; }),
+      'a colour seen on one page only is left out as a photograph');
+    line(!brand.some(function (c) { return c.hex === '#8CC63F'; }),
+      'so is a small one-page accent');
+
+    heading('Palette — matched rank for rank, not hunted role by role');
+    var src = Palette.DEFAULT_PALETTE;
+    var m = Palette.map(src, brand, { drift: 22 });
+    Palette.enforceOrder(src, m.roles);
+    var by = {};
+    m.roles.forEach(function (r) { by[r.role] = r; });
+    m.roles.forEach(function (r) {
+      line(true, '  ' + r.role + '  ' + r.from + ' → ' + r.to + '  (' + r.source + ')');
+    });
+
+    var hexes = {};
+    m.roles.forEach(function (r) { hexes[r.to] = (hexes[r.to] || 0) + 1; });
+    is(Object.keys(hexes).length, m.roles.length, 'every role gets its own colour, none shared');
+    line(m.roles.some(function (r) { return r.source === 'brochure'; }),
+      'the dark end is a brochure colour lifted straight off the page');
+
+    // The brochure here is all navy, so every mapped colour should belong to
+    // that family rather than to the blues the site started with.
+    var brandHue = brand[0].oklch.h;
+    var offFamily = m.roles.filter(function (r) {
+      var h = Palette.hexToOklch(r.to).h;
+      var d = Math.abs(h - brandHue);
+      return Math.min(d, 360 - d) > 40;
+    });
+    is(offFamily.length, 0, 'every role sits in the brochure’s hue family');
+    line(Palette.lightness(by.deepnavy.to) < Palette.lightness(by.royal.to), 'deepnavy stays darker than royal');
+    line(Palette.lightness(by.royal.to) < Palette.lightness(by.skyblue.to), 'royal stays darker than skyblue');
+    line(Palette.lightness(by.skyblue.to) < Palette.lightness(by.lightsky.to), 'skyblue stays darker than lightsky');
+    line(Palette.lightness(by.beige.to) < Palette.lightness(by.lightbeige.to), 'beige stays darker than lightbeige');
+    line(Palette.lightness(by.lightsky.to) >= 85, 'lightsky is still a pale background (L' +
+      Math.round(Palette.lightness(by.lightsky.to)) + ')');
+    line(Palette.lightness(by.lightbeige.to) >= 85, 'lightbeige is still a pale background (L' +
+      Math.round(Palette.lightness(by.lightbeige.to)) + ')');
+    line(Palette.lightness(by.deepnavy.to) <= 40, 'deepnavy is still dark (L' +
+      Math.round(Palette.lightness(by.deepnavy.to)) + ')');
+    line(Palette.hexToOklch(by.neutraltext.to).c < 0.05, 'body text keeps its near-neutral chroma');
+
+    heading('Palette — the dark end really does come from the brochure');
+    var darkest = brand.slice().sort(function (a, b) { return a.oklch.l - b.oklch.l; })[0];
+    var dh = Math.abs(Palette.hexToOklch(by.deepnavy.to).h - darkest.oklch.h);
+    line(Math.min(dh, 360 - dh) < 20, 'deepnavy took the hue of the brochure’s darkest (' + darkest.hex + ')');
+
+    heading('Palette — a brochure with no pale colour at all');
+    var allDark = [
+      { hex: '#101A33', share: 0.5, pages: 4 }, { hex: '#1E4E86', share: 0.3, pages: 4 },
+      { hex: '#2F72BA', share: 0.2, pages: 3 }
+    ].map(function (c) { c.oklch = Palette.hexToOklch(c.hex); c.warm = Palette.isWarm(c.oklch); return c; });
+    var m2 = Palette.map(src, allDark, { drift: 40 });
+    var by2 = {};
+    m2.roles.forEach(function (r) { by2[r.role] = r; });
+    line(Palette.lightness(by2.lightsky.to) >= 85,
+      'the pale background is held pale even at the widest shift (L' +
+      Math.round(Palette.lightness(by2.lightsky.to)) + ')');
+    line(Palette.lightness(by2.lightbeige.to) >= 85, 'and so is the warm one');
+
+    heading('Palette — contrast repair');
+    var weak = src.map(function (r) {
+      var to = r.hex;
+      if (r.role === 'royal') to = '#BFC9D4';
+      if (r.role === 'beige') to = '#6B5A3E';
+      return { role: r.role, where: '', from: r.hex, to: to, source: 'manual' };
+    });
+    var bad = Palette.checks(weak).filter(function (c) { return !c.pass; });
+    line(bad.length >= 2, 'the weak palette fails ' + bad.length + ' pairs');
+    bad.forEach(function (c) {
+      var done = Palette.fixContrast(weak, c);
+      if (!done) { line(false, c.label + ' could not be repaired'); return; }
+      var after = Palette.checks(weak).filter(function (x) { return x.label === c.label; })[0];
+      line(after.pass, c.label + ' repaired to ' + after.ratio + ':1');
+      var dh = Math.abs(Palette.hexToOklch(done.from).h - Palette.hexToOklch(done.to).h);
+      line(dh < 1.5, '  and its hue was left alone');
+    });
+
+    heading('Palette — output blocks');
+    var out = Palette.outputs(m.roles);
+    line(/\$BeigeDark\s+= '#/.test(out.powershell), 'the PowerShell block derives $BeigeDark');
+    line(/\$Royal\s+= '#/.test(out.powershell), 'and names roles the way the generator expects');
+    line(/colors: \{/.test(out.tailwind), 'there is a Tailwind block');
+    is(JSON.parse(out.json).roles.length, 7, 'palette.json carries every role');
+    line(out.findReplace.indexOf('#08285A') === 0, 'find and replace starts from the old hex');
+  }
+
+  /* ------------------------------------------------------------- run -- */
+
+  function runAll(texts) {
+    out.innerHTML = '';
+    pass = 0; fail = 0;
+    try {
+      plainHtml();
+      edgeCases();
+      palette();
+      if (texts.concord) concord(texts.concord); else line(false, 'concord-2026.html was not loaded');
+      if (texts.portfolio) portfolio(texts.portfolio); else line(false, 'portfolio-elena.html was not loaded');
+    } catch (e) {
+      line(false, 'threw: ' + e.message);
+      if (window.console) console.error(e);
+    }
+    var t = document.getElementById('tally');
+    t.className = fail ? 'anyfail' : 'allpass';
+    t.textContent = fail ? (fail + ' failed, ' + pass + ' passed') : ('all ' + pass + ' checks passed');
+  }
+
+  function which(name, text) {
+    return /concord/i.test(name) ? 'concord' : (/portfolio|elena/i.test(name) ? 'portfolio' : null);
+  }
+
+  var texts = {};
+  var drop = document.getElementById('drop');
+  drop.addEventListener('click', function () {
+    var i = document.createElement('input');
+    i.type = 'file'; i.multiple = true; i.accept = '.html,.htm';
+    i.addEventListener('change', function () { take(i.files); });
+    i.click();
+  });
+  ['dragover', 'dragenter'].forEach(function (ev) {
+    drop.addEventListener(ev, function (e) { e.preventDefault(); });
+  });
+  drop.addEventListener('drop', function (e) {
+    e.preventDefault();
+    take(e.dataTransfer.files);
+  });
+
+  function take(files) {
+    var left = files.length;
+    if (!left) return;
+    Array.prototype.forEach.call(files, function (f) {
+      var r = new FileReader();
+      r.onload = function () {
+        var key = which(f.name);
+        if (key) texts[key] = String(r.result);
+        left -= 1;
+        if (left === 0) runAll(texts);
+      };
+      r.readAsText(f);
+    });
+  }
+
+  // Try to read the samples straight off disk. This works when the page is
+  // served, and under `chrome --headless --allow-file-access-from-files`.
+  Promise.all([
+    fetch('../samples/concord-2026.html').then(function (r) { return r.text(); }).catch(function () { return null; }),
+    fetch('../samples/portfolio-elena.html').then(function (r) { return r.text(); }).catch(function () { return null; })
+  ]).then(function (both) {
+    if (both[0]) texts.concord = both[0];
+    if (both[1]) texts.portfolio = both[1];
+    if (texts.concord || texts.portfolio) runAll(texts);
+  });
+})();
+</script>
+</body>
+</html>

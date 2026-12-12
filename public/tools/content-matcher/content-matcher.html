@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Content Matcher</title>
+<meta name="claude:search" content="A free browser tool that compares a reference document (Word, PDF, text or pasted) with text copied from a website page, highlights every word-level difference and lists missing, changed and extra content. Also known as a diff checker or content proofreading tool.">
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1c2430;--mut:#667085;--line:#dde1e8;--red:#c62828;--redbg:#fde4e4;--grn:#1b6e3c;--grnbg:#def3e6;--amb:#8a5a00;--ambbg:#fff1cf;--blue:#174b87;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) button:not(.ghost){color:#0d1624}:root:not([data-theme="light"]){--bg:#14181f;--card:#1d232d;--ink:#e8ebf0;--mut:#9aa4b2;--line:#323b49;--red:#ff8a80;--redbg:#4a2326;--grn:#7fd9a1;--grnbg:#1d3a2a;--amb:#ffd479;--ambbg:#40330f;--blue:#8ab8ee}}
+:root[data-theme="dark"] button:not(.ghost){color:#0d1624}
+:root[data-theme="dark"]{--bg:#14181f;--card:#1d232d;--ink:#e8ebf0;--mut:#9aa4b2;--line:#323b49;--red:#ff8a80;--redbg:#4a2326;--grn:#7fd9a1;--grnbg:#1d3a2a;--amb:#ffd479;--ambbg:#40330f;--blue:#8ab8ee}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1200px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:22px;margin:0 0 4px;color:var(--blue)}
+.sub{color:var(--mut);margin:0 0 16px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:800px){.cols{grid-template-columns:1fr}}
+.box{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px}
+.box h2{font-size:15px;margin:0 0 8px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px;font-size:13px;color:var(--mut)}
+textarea{width:100%;height:240px;resize:vertical;border:1px solid var(--line);border-radius:6px;padding:10px;font:inherit;background:var(--bg);color:var(--ink)}
+button{font:inherit;border:1px solid var(--blue);background:var(--blue);color:#fff;border-radius:6px;padding:7px 14px;cursor:pointer}
+button.ghost{background:transparent;color:var(--blue)}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.bar{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin:14px 0;font-size:14px}
+.bar label{display:flex;gap:6px;align-items:center;cursor:pointer}
+#sum{margin:6px 0 14px;padding:10px 12px;border-radius:8px;font-weight:600;display:none}
+#sum.bad{background:var(--redbg);color:var(--red)}#sum.ok{background:var(--grnbg);color:var(--grn)}
+.view{white-space:pre-wrap;max-height:420px;overflow:auto;border:1px solid var(--line);border-radius:6px;padding:10px;background:var(--bg);font-size:14px}
+mark{border-radius:3px;padding:0 2px;color:inherit}
+mark.d{background:var(--grnbg);color:var(--grn);text-decoration:line-through}
+mark.i{background:var(--redbg);color:var(--red);font-weight:600}
+mark.flash{outline:2px solid var(--red)}
+.gap{color:var(--mut);font-style:italic}
+#res{display:none}
+.list{display:grid;gap:10px;margin-top:14px}
+.card{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--red);border-radius:6px;padding:10px 12px;cursor:pointer}
+.card.miss{border-left-color:var(--amb)}.card.gapc{border-left-color:var(--line);cursor:default;color:var(--mut)}
+.tag{font-size:12px;font-weight:700;color:var(--red)}.card.miss .tag{color:var(--amb)}
+.ln{margin-top:4px;word-break:break-word}.ln b{color:var(--mut);font-weight:600}
+.f{background:var(--grnbg);color:var(--grn);padding:0 4px;border-radius:3px}
+.w{background:var(--redbg);color:var(--red);padding:0 4px;border-radius:3px;font-weight:600}
+.ctx{color:var(--mut);font-size:13px}
+.hint{font-size:13px;color:var(--mut);margin-top:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Content Matcher</h1>
+<p class="sub">Put the reference file on the left and the text copied from the website on the right. Every difference is highlighted and listed below.</p>
+<div class="cols">
+ <div class="box">
+  <h2>Reference (file content)</h2>
+  <div class="row"><input type="file" id="fl" accept=".docx,.pdf,.txt,.md"><span id="fs"></span><button class="ghost" id="clr">Clear saved file</button></div>
+  <textarea id="a" placeholder="Upload a file (docx, pdf, txt) or paste text here. Add the full file once; it is saved in this browser."></textarea>
+ </div>
+ <div class="box">
+  <h2>Website content</h2>
+  <div class="row"><input type="file" id="fl2" accept=".docx,.pdf,.txt,.md"><span id="fs2"></span></div>
+  <textarea id="b" placeholder="Paste the website page text here. For each new page, just replace this box."></textarea>
+ </div>
+</div>
+<div class="bar">
+ <button id="go">Compare</button>
+ <label><input type="checkbox" id="oc"> Ignore upper/lower case</label>
+ <label><input type="checkbox" id="op"> Ignore punctuation (. , ; “ ”)</label>
+</div>
+<div id="sum"></div>
+<div id="res">
+ <div class="cols">
+  <div class="box"><h2>File (the part that matches this page)</h2><div class="view" id="va"></div><div class="hint">Green strikethrough = in the file, but missing or different on the website.</div></div>
+  <div class="box"><h2>Website</h2><div class="view" id="vb"></div><div class="hint">Red = extra or different on the website.</div></div>
+ </div>
+ <h2 style="margin:18px 0 0;font-size:16px">List of differences</h2>
+ <div class="list" id="list"></div>
+</div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const SUP={'ᵗ':'t','ʰ':'h','ˢ':'s','ⁿ':'n','ᵈ':'d','ʳ':'r'};
+const GAP=60;
+function tokenize(text,o){
+  const out=[];
+  text.split(/\r?\n/).forEach(line=>{
+    let first=true;
+    let ws=line.split(/\s+/).filter(Boolean);
+    while(ws.length&&/^[*_#>]+$/.test(ws[0]))ws=ws.slice(1);
+    if(ws.length)ws[0]=ws[0].replace(/^[*_#]+/,'');
+    if(ws.length&&/^(0\d|\d[.)]|\d{1,2}\.?)$/.test(ws[0])&&(ws.length===1||/^(0\d|\d[.)])$/.test(ws[0])))ws=ws.slice(1);
+    ws.forEach(w=>{
+      let k=w.replace(/[ᵗʰˢⁿᵈʳ]/g,c=>SUP[c]).replace(/[‘’‛]/g,"'").replace(/[“”]/g,'"').replace(/[–—−]/g,'-').replace(/[*_`#\u200b]/g,'');
+      k=k.replace(/[()\[\]]/g,'').replace(/:$/,'');
+      if(/^[-•·|<>]*$/.test(k))return;
+      if(o.op)k=k.replace(/[^\p{L}\p{N}₹%+]/gu,'');
+      if(o.oc)k=k.toLowerCase();
+      if(!k)return;
+      out.push({raw:w.replace(/[*_`#\u200b]/g,''),k,nl:first&&out.length>0});first=false;
+    });
+  });
+  return out;
+}
+function anchors(a,b){
+  for(const g of [5,4,3,2]){
+    if(b.length<g)continue;
+    const pos=new Map();
+    for(let i=0;i<=a.length-g;i++){const k=a.slice(i,i+g).join(' ');pos.set(k,pos.has(k)?-1:i)}
+    const m=[];
+    for(let j=0;j<=b.length-g;j++){const p=pos.get(b.slice(j,j+g).join(' '));if(p!==undefined&&p>=0)m.push({p,j})}
+    if(!m.length)continue;
+    m.sort((x,y)=>x.p-y.p);
+    let best=[],cl=[m[0]];
+    for(let i=1;i<m.length;i++){if(m[i].p-m[i-1].p>500){if(cl.length>best.length)best=cl;cl=[]}cl.push(m[i])}
+    if(cl.length>best.length)best=cl;
+    const f=best[0],l=best[best.length-1];
+    return[f.p,l.p+g,f.j,l.j+g];
+  }
+  return null;
+}
+function lcs(a,b){
+  const n=a.length,m=b.length,W=m+1,dp=new Uint16Array((n+1)*W);
+  for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)dp[i*W+j]=a[i]===b[j]?dp[(i+1)*W+j+1]+1:Math.max(dp[(i+1)*W+j],dp[i*W+j+1]);
+  const ops=[];let i=0,j=0;
+  while(i<n&&j<m){
+    if(a[i]===b[j]){ops.push(['=',i,j]);i++;j++}
+    else if(dp[(i+1)*W+j]>=dp[i*W+j+1])ops.push(['-',i++,-1]);
+    else ops.push(['+',-1,j++]);
+  }
+  while(i<n)ops.push(['-',i++,-1]);while(j<m)ops.push(['+',-1,j++]);
+  return ops;
+}
+function compare(){
+  const o={oc:$('oc').checked,op:$('op').checked};
+  const A=tokenize($('a').value,o),B=tokenize($('b').value,o);
+  const sum=$('sum'),res=$('res');
+  if(!A.length||!B.length){sum.style.display='block';sum.className='bad';sum.textContent='Add content on both sides: the file on the left, the website text on the right.';res.style.display='none';return}
+  const an=anchors(A.map(t=>t.k),B.map(t=>t.k));
+  if(!an){sum.style.display='block';sum.className='bad';sum.textContent='The website text did not match any part of the file. Is it the right file and the right page?';res.style.display='none';return}
+  let s=Math.max(0,an[0]-an[2]-(an[2]>0?8:0)),e=Math.min(A.length,an[1]+(B.length-an[3])+(B.length>an[3]?8:0));
+  while(s>0&&!A[s].nl)s--;
+  while(e<A.length&&!A[e].nl)e++;
+  const Aw=A.slice(s,e);
+  if(Aw.length*B.length>40e6){sum.style.display='block';sum.className='bad';sum.textContent='The text is too large. Paste one smaller page at a time.';res.style.display='none';return}
+  const ids=new Map(),id=k=>{if(!ids.has(k))ids.set(k,ids.size);return ids.get(k)};
+  const ops=lcs(Aw.map(t=>id(t.k)),B.map(t=>id(t.k)));
+  while(ops.length&&ops[0][0]==='-')ops.shift();
+  while(ops.length&&ops[ops.length-1][0]==='-')ops.pop();
+  const blocks=[];let cur=null,last=[];
+  ops.forEach(op=>{
+    if(op[0]==='='){cur=null;last.push(B[op[2]].raw);if(last.length>5)last.shift()}
+    else{if(!cur){cur={n:blocks.length,del:[],ins:[],ctx:last.slice(-4).join(' ')};blocks.push(cur)}
+      op[0]==='-'?cur.del.push(op[1]):cur.ins.push(op[2])}
+  });
+  blocks.slice().forEach(b=>{if(b.del.length>GAP&&b.ins.length){blocks.push({n:blocks.length,del:[],ins:b.ins,ctx:b.ctx});b.ins=[]}});
+  const dm={},im={};let ch=0,ms=0,ex=0,gp=0;
+  blocks.forEach(b=>{
+    b.type=b.del.length&&b.ins.length?'ch':b.del.length?(b.del.length>GAP?'gap':'ms'):'ex';
+    if(b.type==='ch')ch++;else if(b.type==='ms')ms++;else if(b.type==='ex')ex++;else gp++;
+    b.del.forEach(i=>dm[i]=b);b.ins.forEach(i=>im[i]=b);
+  });
+  const hide={},note={};
+  blocks.filter(b=>b.type==='gap').forEach(b=>{const f=b.del[0],l=b.del[b.del.length-1];
+    for(let i=f+10;i<=l-5;i++)hide[i]=1;note[f+10]=l-5-(f+10)+1});
+  let ha='',hb='';
+  if(s>0)ha+='<span class="gap">… (earlier part of the file) …</span>\n';
+  Aw.forEach((t,i)=>{
+    if(hide[i]){if(note[i])ha+=`<span class="gap">… ${note[i]} words (another page’s content?) …</span> `;return}
+    const b=dm[i];ha+=(t.nl?'\n':'')+(b&&b.type!=='gap'?`<mark class="d" data-b="${b.n}">${esc(t.raw)}</mark>`:esc(t.raw))+' ';
+  });
+  if(e<A.length)ha+='\n<span class="gap">… (later part of the file) …</span>';
+  B.forEach((t,j)=>{const b=im[j];hb+=(t.nl?'\n':'')+(b?`<mark class="i" data-b="${b.n}">${esc(t.raw)}</mark>`:esc(t.raw))+' '});
+  $('va').innerHTML=ha;$('vb').innerHTML=hb;
+  const clip=(arr,src)=>{const w=arr.map(i=>src[i].raw);return esc(w.length>40?w.slice(0,25).join(' ')+' … ('+w.length+' words) … '+w.slice(-8).join(' '):w.join(' '))};
+  let L='';
+  blocks.forEach(b=>{
+    const ctx=b.ctx?`<div class="ln ctx">Nearby: …${esc(b.ctx)}…</div>`:'';
+    if(b.type==='gap')L+=`<div class="card gapc"><div class="tag" style="color:var(--mut)">LARGE FILE SECTION NOT FOUND</div><div class="ln">${b.del.length} words from the file were not found in the website text, starting with: “${clip(b.del.slice(0,12),Aw)}”. This may belong to another page.</div></div>`;
+    else L+=`<div class="card ${b.type==='ms'?'miss':''}" data-b="${b.n}"><div class="tag">${b.type==='ch'?'DIFFERENT':b.type==='ms'?'IN THE FILE, MISSING ON WEBSITE':'EXTRA ON WEBSITE'}</div>${ctx}`+
+      (b.del.length?`<div class="ln"><b>File:</b> <span class="f">${clip(b.del,Aw)}</span></div>`:'')+
+      (b.ins.length?`<div class="ln"><b>Website:</b> <span class="w">${clip(b.ins,B)}</span></div>`:'')+`</div>`;
+  });
+  $('list').innerHTML=L;
+  sum.style.display='block';
+  const tot=ch+ms+ex;
+  sum.className=tot?'bad':'ok';
+  sum.textContent=tot?`${tot} difference${tot>1?'s':''} found: ${ch} different, ${ms} in the file but missing on the website, ${ex} extra on the website.`+(gp?` (${gp} large file section did not match.)`:''):'No differences found. The content matches the file.'+(gp?` (${gp} large file section is not on this page.)`:'');
+  res.style.display='block';
+  sum.scrollIntoView({behavior:'smooth',block:'start'});
+}
+$('list').addEventListener('click',ev=>{
+  const c=ev.target.closest('.card[data-b]');if(!c)return;
+  const q=`[data-b="${c.dataset.b}"]`;
+  const m=$('vb').querySelector(q)||$('va').querySelector(q);
+  if(m){m.scrollIntoView({block:'center',behavior:'smooth'});m.classList.add('flash');setTimeout(()=>m.classList.remove('flash'),1500)}
+});
+async function readFile(f){
+  const n=f.name.toLowerCase();
+  if(n.endsWith('.docx')){if(typeof mammoth==='undefined')throw new Error('docx reader did not load');return (await mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()})).value}
+  if(n.endsWith('.pdf')){
+    if(typeof pdfjsLib==='undefined')throw new Error('pdf reader did not load');
+    pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    const pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise;let t='';
+    for(let p=1;p<=pdf.numPages;p++){const c=await (await pdf.getPage(p)).getTextContent();t+=c.items.map(i=>i.str+(i.hasEOL?'\n':' ')).join('')+'\n'}
+    return t;
+  }
+  return await f.text();
+}
+function wire(inp,ta,st,save){
+  inp.addEventListener('change',async()=>{
+    const f=inp.files[0];if(!f)return;st.textContent='Reading…';
+    try{ta.value=await readFile(f);st.textContent=f.name;if(save)store()}
+    catch(err){st.textContent='Could not read the file ('+err.message+'). Copy the text and paste it instead.'}
+  });
+}
+function store(){try{localStorage.setItem('cm_ref',$('a').value)}catch(e){}}
+try{const v=localStorage.getItem('cm_ref');if(v){$('a').value=v;$('fs').textContent='Saved reference loaded'}}catch(e){}
+wire($('fl'),$('a'),$('fs'),true);wire($('fl2'),$('b'),$('fs2'),false);
+$('a').addEventListener('input',store);
+$('clr').addEventListener('click',()=>{$('a').value='';$('fs').textContent='';try{localStorage.removeItem('cm_ref')}catch(e){}});
+$('go').addEventListener('click',compare);
+let tm;$('b').addEventListener('paste',()=>{clearTimeout(tm);tm=setTimeout(()=>{if($('a').value.trim())compare()},300)});
+</script>
+</body>
+</html>

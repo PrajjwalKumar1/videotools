@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>CONCORD 2026 – 5th International Football Tournament | CMS Lucknow</title>
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<!-- CMS branding fonts: Lora (main headlines), Open Sans (titles), Carlito (body copy) -->
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;0,700;1,400;1,700&amp;family=Open+Sans:ital,wght@0,400;0,600;0,700;1,400&amp;family=Carlito:ital,wght@0,400;0,700;1,400;1,700&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            royal: '#0B57A8',
+            deepnavy: '#08285A',
+            skyblue: '#4FA8E8',
+            lightsky: '#DCEEFB',
+            beige: '#C9AE86',
+            lightbeige: '#F4ECDD',
+            neutraltext: '#2B3445',
+          },
+          fontFamily: {
+            serif: ['Lora', 'serif'],
+            sans: ['"Open Sans"', 'sans-serif'],
+            body: ['Carlito', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    /* ---- CMS branding typography ----
+       Main headlines .......... Lora Bold
+       Titles / subheads ....... Open Sans Bold
+       Body copy ............... Carlito
+       (colours are unchanged, only the type families follow the brand sheet) */
+    body {
+      font-family: 'Carlito', sans-serif;
+      color: #2B3445;
+      background-color: #FFFFFF;
+      margin: 0;
+      padding: 0;
+      -webkit-font-smoothing: antialiased;
+    }
+    .heading-lora {
+      font-family: 'Lora', serif;
+    }
+    .title-sans {
+      font-family: 'Open Sans', sans-serif;
+    }
+    nav a,
+    .btn-royal,
+    .btn-beige {
+      font-family: 'Open Sans', sans-serif;
+    }
+    .body-copy {
+      font-size: 18px;
+      line-height: 1.7;
+    }
+    .btn-royal {
+      background-color: #0B57A8;
+      color: #FFFFFF;
+      font-weight: 600;
+      font-size: 16px;
+      padding: 14px 32px;
+      border-radius: 3px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      transition: background-color 0.2s ease, transform 0.1s ease;
+    }
+    .btn-royal:hover {
+      background-color: #08285A;
+    }
+    .btn-beige {
+      background-color: #C9AE86;
+      color: #08285A;
+      font-weight: 600;
+      font-size: 16px;
+      padding: 14px 32px;
+      border-radius: 3px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      transition: background-color 0.2s ease, transform 0.1s ease;
+    }
+    .btn-beige:hover {
+      background-color: #ba9d73;
+    }
+
+    /* ---------- Hero carousel ---------- */
+    .hero-slide {
+      position: absolute;
+      inset: 0;
+      margin: 0;
+      opacity: 0;
+      transform: scale(1.03);
+      transition: opacity 0.8s ease, transform 6s ease-out;
+      pointer-events: none;
+    }
+    .hero-slide.is-active {
+      opacity: 1;
+      transform: scale(1);
+      pointer-events: auto;
+    }
+    .hero-arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 20;
+      width: 44px;
+      height: 44px;
+      border-radius: 9999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #08285A;
+      background-color: rgba(255, 255, 255, 0.85);
+      box-shadow: 0 2px 10px rgba(8, 40, 90, 0.25);
+      border: none;
+      cursor: pointer;
+      opacity: 0;
+      transition: opacity 0.25s ease, background-color 0.2s ease;
+    }
+    .group:hover .hero-arrow,
+    .hero-arrow:focus-visible {
+      opacity: 1;
+    }
+    .hero-arrow:hover {
+      background-color: #FFFFFF;
+    }
+    .hero-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 9999px;
+      border: 1.5px solid rgba(255, 255, 255, 0.85);
+      background-color: transparent;
+      padding: 0;
+      cursor: pointer;
+      transition: background-color 0.2s ease, width 0.2s ease;
+    }
+    .hero-dot.is-active {
+      width: 28px;
+      background-color: #FFFFFF;
+    }
+    @media (max-width: 1023px) {
+      .hero-arrow {
+        opacity: 1;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .hero-slide {
+        transition: opacity 0.3s ease;
+        transform: none;
+      }
+      .hero-slide.is-active {
+        transform: none;
+      }
+    }
+  </style>
+</head>
+<body class="w-full max-w-[1920px] mx-auto overflow-x-hidden bg-white">
+<!-- ==========================================
+       SECTION 1: HEADER (White, 80px)
+       Strict 1440px Centered Container
+       ========================================== -->
+<header class="w-full bg-white border-b border-gray-100 sticky top-0 z-50">
+<div class="max-w-[1440px] w-full h-[64px] lg:h-[80px] mx-auto px-5 lg:px-6 flex items-center justify-between">
+<!-- Left: CMS Logo + CONCORD Logo -->
+<div class="flex items-center gap-4 xl:gap-6 min-w-0">
+<div class="flex items-center gap-3 shrink-0">
+<div class="w-10 h-10 lg:w-12 lg:h-12 rounded-full bg-deepnavy flex items-center justify-center text-white font-bold text-xs lg:text-sm border-2 border-beige shadow-sm shrink-0">
+<span class="tracking-tighter">CMS</span>
+</div>
+<div class="hidden sm:flex flex-col min-w-0">
+<span class="font-bold text-deepnavy text-[13px] lg:text-[15px] leading-tight tracking-wide uppercase">City Montessori School</span>
+<span class="text-[11px] lg:text-xs text-royal font-semibold">Station Road Campus, Lucknow</span>
+</div>
+</div>
+<div class="hidden md:block h-8 w-[1px] bg-gray-200 shrink-0"></div>
+<div class="flex items-center gap-2.5 shrink-0">
+<div class="w-9 h-9 lg:w-10 lg:h-10 rounded bg-royal flex items-center justify-center text-white font-serif font-bold text-base lg:text-lg shadow-sm">
+            C
+          </div>
+<div class="flex flex-col">
+<span class="heading-lora text-deepnavy font-bold text-base lg:text-lg leading-none tracking-wider">CONCORD <span class="text-royal">2026</span></span>
+<span class="hidden sm:block text-[11px] text-gray-500 uppercase tracking-widest font-semibold mt-0.5">5th Int'l Football</span>
+</div>
+</div>
+</div>
+<!-- Right: Desktop Navigation -->
+<nav class="hidden xl:flex items-center gap-7 2xl:gap-9">
+<a class="text-royal font-bold text-[15px] 2xl:text-[16px] hover:text-deepnavy transition-colors" href="#home">Home</a>
+<a class="text-neutraltext font-semibold text-[15px] 2xl:text-[16px] hover:text-royal transition-colors" href="#about">About</a>
+<a class="text-neutraltext font-semibold text-[15px] 2xl:text-[16px] hover:text-royal transition-colors" href="#messages">Messages</a>
+<a class="text-neutraltext font-semibold text-[15px] 2xl:text-[16px] hover:text-royal transition-colors" href="#schedule">Schedule</a>
+<a class="text-neutraltext font-semibold text-[15px] 2xl:text-[16px] hover:text-royal transition-colors" href="#registration">Registration</a>
+<a class="text-neutraltext font-semibold text-[15px] 2xl:text-[16px] hover:text-royal transition-colors" href="#glimpses">Glimpses</a>
+<a class="text-neutraltext font-semibold text-[15px] 2xl:text-[16px] hover:text-royal transition-colors" href="#contact">Contact Us</a>
+</nav>
+<!-- Right: Hamburger (below xl) -->
+<button aria-controls="mobileNav" aria-expanded="false" aria-label="Open menu" class="xl:hidden w-11 h-11 -mr-2 flex items-center justify-center text-deepnavy shrink-0" id="navToggle" type="button">
+<svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
+</button>
+</div>
+<!-- Mobile dropdown menu -->
+<nav class="hidden xl:hidden border-t border-gray-100 bg-white px-5 pb-4 pt-2 max-h-[70vh] overflow-y-auto" id="mobileNav">
+<a class="block py-3 border-b border-gray-100 text-royal font-bold text-[16px]" href="#home">Home</a>
+<a class="block py-3 border-b border-gray-100 text-neutraltext font-semibold text-[16px]" href="#about">About</a>
+<a class="block py-3 border-b border-gray-100 text-neutraltext font-semibold text-[16px]" href="#messages">Messages</a>
+<a class="block py-3 border-b border-gray-100 text-neutraltext font-semibold text-[16px]" href="#schedule">Schedule</a>
+<a class="block py-3 border-b border-gray-100 text-neutraltext font-semibold text-[16px]" href="#registration">Registration</a>
+<a class="block py-3 border-b border-gray-100 text-neutraltext font-semibold text-[16px]" href="#glimpses">Glimpses</a>
+<a class="block py-3 text-neutraltext font-semibold text-[16px]" href="#contact">Contact Us</a>
+</nav>
+</header>
+<script>
+    (function () {
+      var toggle = document.getElementById('navToggle');
+      var menu = document.getElementById('mobileNav');
+      if (!toggle || !menu) return;
+
+      function setOpen(open) {
+        menu.classList.toggle('hidden', !open);
+        toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+      }
+
+      toggle.addEventListener('click', function () {
+        setOpen(menu.classList.contains('hidden'));
+      });
+
+      // Close after tapping a link
+      menu.addEventListener('click', function (e) {
+        if (e.target.tagName === 'A') setOpen(false);
+      });
+
+      // Reset when resizing back up to desktop
+      window.addEventListener('resize', function () {
+        if (window.innerWidth >= 1280) setOpen(false);
+      });
+    })();
+  </script>
+<!-- ==========================================
+       SECTION 2: HERO
+       Left  = static event poster/banner (replace src with the real artwork)
+       Right = auto-playing image carousel (arrows + dots, pauses on hover)
+       Stacks vertically below the lg breakpoint.
+       ========================================== -->
+<section class="w-full bg-white" id="home">
+<div class="w-full grid grid-cols-1 lg:grid-cols-2 border-y-4 border-royal">
+<!-- ---------- Left: Static Banner ---------- -->
+<div class="relative w-full h-[380px] sm:h-[520px] lg:h-[680px] overflow-hidden bg-lightsky">
+<!-- TODO: swap this src for the final CONCORD 2026 poster (e.g. images/hero-poster.jpg).
+             Use object-contain instead of object-cover if the poster must not be cropped. -->
+<img alt="CONCORD 2026 – 5th International Football Tournament, CMS Station Road Campus, Lucknow" class="w-full h-full object-cover object-center block" src="https://lh3.googleusercontent.com/aida/AEtjO1X1ng3KjilmeXriQESF7a4Ntom2XoBTPYrp4DZ0gTCLD5Tvm-bKRi1y1oIvWZ2RmbdikMbGNjpDnf-uPTVh1-kl4xL3RppWbDO--DnlhwmSrX-749e6uz6E4H2VZzCwOV-745A5VV9ct0e23zB0LCURF47J4P2UF4hR4NPoi4u76bVDDJ12hj-A6G4qP5a8IQZ8KuJTK0i8a927LKmXy4JMRaflrrNdJ5U_0QxS0kKJsIFe8TLBfbLOFrNa"/>
+</div>
+<!-- ---------- Right: Image Carousel ---------- -->
+<div aria-label="CONCORD tournament gallery" aria-roledescription="carousel" class="group relative w-full h-[380px] sm:h-[520px] lg:h-[680px] overflow-hidden bg-deepnavy lg:border-l-4 border-royal" id="heroCarousel" role="region">
+<!-- Slides: add or remove <figure> blocks freely, the script adapts -->
+<div class="hero-track absolute inset-0">
+<figure aria-label="1 of 4" aria-roledescription="slide" class="hero-slide is-active" role="group">
+<img alt="Stadium packed with supporters at the CONCORD football tournament" class="w-full h-full object-cover object-center block" src="https://lh3.googleusercontent.com/aida/AEtjO1VR2e6sSL-ZdeoOL7Y3WND69if9CsgXRDrLzxNCrz5cfZyO--YCNGKBJOoHPdwwhlwITrmh3-PSL3mM3GnMnzG1VHLDnhpkOllJNcJr9HR5jeAs_mdnM8qBM4iQKfnm80JQwDdtJdISwkPkwlH-juHHGR2aKK2Gl-iQERHz-zVZ3SwwUAbW8MRvlOfY9Nz7oqcVnpk0PXTRjzXk_S_ynWgwZ3uRrsp4t7rbK3pStn7HnxSRrXwmGh9tzLjj"/>
+</figure>
+<figure aria-label="2 of 4" aria-roledescription="slide" class="hero-slide" role="group">
+<img alt="Grand opening ceremony with the parade of participating schools" class="w-full h-full object-cover object-center block" loading="lazy" src="https://lh3.googleusercontent.com/aida/AEtjO1X5mPK1vZFc2miu0OZMfIUBszz1a3Fvh9t3B1CD5zOBYJ7YjZnakLdso0YSpFNEcilFAaiScHoLHIXX921Fn3uc16OftE0Q7pcXjX1SOF1rcAzZTNIO03tlHDaqMpBvxHq24I62vhO3ZkaoUXG6fRyG1cxXOtp1U4wsqiRUEh-McET722gYfQofWge56xv5i0NT84JL1BCHPFaXX5n8gC6Qe9IaTAPzu7LV8TwbUJoRifuHnN-UBf5b2fr7"/>
+</figure>
+<figure aria-label="3 of 4" aria-roledescription="slide" class="hero-slide" role="group">
+<img alt="Youth football team celebrating a tournament victory" class="w-full h-full object-cover object-center block" loading="lazy" src="https://lh3.googleusercontent.com/aida/AEtjO1UFoUFsbW8lNxowCyZXNe4zrswU7bl3yiJ9ypvwjbTiHAatzYLsWJzaCwdzCpIj6Q-9dg-qSHS9KfMXTWExDfIZ04o8ES5lB6sArcuWS9ZNHryaWhio_xcg_Ztuqg1TPFpFlq4Nkun511JjfET8dxIBNegiSQXwXdjR5oBkJo27VuEI-cA2nmkFIwuplZYgSvnzSIutCeITU_f8iNtio7OpQ08k5_BoIIyMNe2J7dNMGMGevxrJrml0bX4"/>
+</figure>
+<figure aria-label="4 of 4" aria-roledescription="slide" class="hero-slide" role="group">
+<img alt="Sport for all: youth, unity and education theme banner" class="w-full h-full object-cover object-center block" loading="lazy" src="https://lh3.googleusercontent.com/aida/AEtjO1V-F8-t6a6T_qvQU6gxB-o7xMsXMxsyXy37BJDkZQW8Gax_RdEoKMJf9vDf_ArmpkRt865gLFIj87eenl0ztPYbm5xVikaw9CrN8Wd9UOKtzcI6cdBDPhLF8o1SNPSUnWSUaKsgcIOF68C3XjQnEOm-DhWSZwYtEsy6i05wBQLEXFKCrtNFBNfPMQyvO097RbPB7uXAkXSWVUCfuu1VwWVo_cip5b1B_GyJ0aqHFUA6Mc7ps7kl4F9HbSxW"/>
+</figure>
+</div>
+<!-- Prev / Next arrows -->
+<button aria-label="Previous slide" class="hero-arrow left-5" data-hero-prev="" type="button">
+<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" viewBox="0 0 24 24"><path d="M15 19l-7-7 7-7"></path></svg>
+</button>
+<button aria-label="Next slide" class="hero-arrow right-5" data-hero-next="" type="button">
+<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"></path></svg>
+</button>
+<!-- Dots -->
+<div class="absolute bottom-6 left-1/2 -translate-x-1/2 flex items-center gap-2.5 z-20" data-hero-dots=""></div>
+</div>
+</div>
+</section>
+<script>
+    (function () {
+      var root = document.getElementById('heroCarousel');
+      if (!root) return;
+
+      var slides = Array.prototype.slice.call(root.querySelectorAll('.hero-slide'));
+      if (slides.length < 2) return;
+
+      var dotsWrap = root.querySelector('[data-hero-dots]');
+      var index = 0;
+      var timer = null;
+      var INTERVAL = 4500;
+      var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      // Build one dot per slide
+      var dots = slides.map(function (_, i) {
+        var dot = document.createElement('button');
+        dot.type = 'button';
+        dot.className = 'hero-dot';
+        dot.setAttribute('aria-label', 'Go to slide ' + (i + 1));
+        dot.addEventListener('click', function () {
+          go(i);
+          restart();
+        });
+        dotsWrap.appendChild(dot);
+        return dot;
+      });
+
+      function go(next) {
+        index = (next + slides.length) % slides.length;
+        slides.forEach(function (slide, i) {
+          slide.classList.toggle('is-active', i === index);
+          slide.setAttribute('aria-hidden', i === index ? 'false' : 'true');
+        });
+        dots.forEach(function (dot, i) {
+          dot.classList.toggle('is-active', i === index);
+          dot.setAttribute('aria-current', i === index ? 'true' : 'false');
+        });
+      }
+
+      function start() {
+        if (reduceMotion || timer) return;
+        timer = window.setInterval(function () { go(index + 1); }, INTERVAL);
+      }
+
+      function stop() {
+        window.clearInterval(timer);
+        timer = null;
+      }
+
+      function restart() {
+        stop();
+        start();
+      }
+
+      root.querySelector('[data-hero-prev]').addEventListener('click', function () {
+        go(index - 1);
+        restart();
+      });
+      root.querySelector('[data-hero-next]').addEventListener('click', function () {
+        go(index + 1);
+        restart();
+      });
+
+      // Pause while the visitor is looking at / interacting with the carousel
+      root.addEventListener('mouseenter', stop);
+      root.addEventListener('mouseleave', start);
+      root.addEventListener('focusin', stop);
+      root.addEventListener('focusout', start);
+      document.addEventListener('visibilitychange', function () {
+        if (document.hidden) { stop(); } else { start(); }
+      });
+
+      // Keyboard support
+      root.addEventListener('keydown', function (e) {
+        if (e.key === 'ArrowLeft') { go(index - 1); restart(); }
+        if (e.key === 'ArrowRight') { go(index + 1); restart(); }
+      });
+
+      // Touch swipe
+      var startX = null;
+      root.addEventListener('touchstart', function (e) {
+        startX = e.touches[0].clientX;
+        stop();
+      }, { passive: true });
+      root.addEventListener('touchend', function (e) {
+        if (startX === null) return;
+        var delta = e.changedTouches[0].clientX - startX;
+        if (Math.abs(delta) > 45) { go(delta < 0 ? index + 1 : index - 1); }
+        startX = null;
+        start();
+      });
+
+      go(0);
+      start();
+    })();
+  </script>
+<!-- ==========================================
+       SECTION 3: MANAGING DIRECTOR MESSAGE
+       Light Sky (#DCEEFB), py-[96px], 1440px container, 40/60 split (48px gap)
+       ========================================== -->
+<section class="w-full bg-lightsky py-14 md:py-20 lg:py-[96px]" id="messages">
+<div class="max-w-[1440px] w-full mx-auto px-5 lg:px-6 flex flex-col lg:flex-row items-center gap-10 lg:gap-[48px]">
+<!-- Left 40% Portrait Photo -->
+<div class="w-full lg:w-[40%] flex justify-center">
+<div class="w-full max-w-[380px] lg:max-w-[500px] aspect-square rounded overflow-hidden shadow-xl border-4 border-white bg-white">
+<img alt="Prof. Geeta Gandhi Kingdon - Managing Director, City Montessori School" class="w-full h-full object-cover object-top block" src="https://cmseducation.org/spardha/wp-content/uploads/sites/34/2026/09/Geeta-Maam.webp"/>
+</div>
+</div>
+<!-- Right 60% Text Block -->
+<div class="w-full lg:w-[60%] flex flex-col justify-center">
+<div class="w-full">
+<h2 class="heading-lora text-2xl sm:text-3xl lg:text-4xl font-bold text-deepnavy mb-5 leading-snug">
+            Message from the <span class="text-royal">CMS Managing Director</span>
+</h2>
+<h4 class="title-sans text-xl lg:text-2xl font-bold text-deepnavy">PROF. GEETA GANDHI KINGDON</h4>
+<p class="text-royal font-semibold text-base lg:text-lg leading-snug mb-6">
+            Managing Director - City Montessori School<br/>
+            Chief Convenor - Concord 2026
+          </p>
+<p class="body-copy text-neutraltext mb-8">
+            Sport has the power to transcend boundaries, nurture qualities like discipline, resilience, and perseverance in the youth, and bring people together. It gives me immense pleasure to welcome all participants to CONCORD 2026 – the 5th International Football Tournament, hosted by City Montessori School Station Road Campus in Lucknow. This inter-school football tournament is a celebration of the unifying power of sport and an opportunity for young footballers from diverse backgrounds to learn from one another, forge lasting friendships, and grow through healthy competition. I extend my warmest wishes to every participating team, coach, and organiser. May this tournament inspire our young players to pursue excellence with humility, compete with integrity, and carry forward the message of unity and peace beyond the playing field.
+          </p>
+<div>
+<a class="btn-royal shadow-md" href="#about">Read More</a>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- ==========================================
+       SECTION 4: INTRODUCTION
+       Light Beige (#F4ECDD), py-[96px], 1440px container, 50/50 split (40px gap)
+       ========================================== -->
+<section class="w-full bg-lightbeige py-14 md:py-20 lg:py-[96px]" id="about">
+<div class="max-w-[1440px] w-full mx-auto px-5 lg:px-6 flex flex-col lg:flex-row items-center gap-10 lg:gap-[40px]">
+<!-- Left 50% Text Block -->
+<div class="w-full lg:w-1/2 flex flex-col justify-center order-2 lg:order-1">
+<div>
+<h2 class="heading-lora text-2xl sm:text-3xl lg:text-4xl font-bold text-deepnavy mb-6 leading-tight">
+<span class="text-royal">CONCORD 2026</span> — 5th International Football Tournament
+          </h2>
+<p class="body-copy text-neutraltext mb-5">
+            Rooted in the CMS philosophy of ‘Jai Jagat’ (Victory to the World) and the timeless ideal of ‘Vasudhaiva Kutumbakam’ (the World Is One Family), CONCORD 2026 brings the universal language of football into the service of a larger purpose: fostering understanding, celebrating diversity, and building bridges between young people across nations.
+          </p>
+<p class="body-copy text-neutraltext">
+            Hosted by City Montessori School Station Road Campus, Lucknow, the 5th edition of this global event is more than just a meeting of teams on the field. It is a coming together of cultures, aspirations, and young minds united by their love for the game. Here, every match offers a lesson, every challenge an opportunity to grow, and every handshake the possibility of a lasting friendship
+          </p>
+</div>
+</div>
+<!-- Right 50% Photo -->
+<div class="w-full lg:w-1/2 flex justify-center order-1 lg:order-2">
+<div class="w-full aspect-[4/3] rounded overflow-hidden shadow-2xl border-4 border-white bg-white">
+<img alt="Youth football team celebrating a tournament victory" class="w-full h-full object-cover block" src="https://lh3.googleusercontent.com/aida/AEtjO1UFoUFsbW8lNxowCyZXNe4zrswU7bl3yiJ9ypvwjbTiHAatzYLsWJzaCwdzCpIj6Q-9dg-qSHS9KfMXTWExDfIZ04o8ES5lB6sArcuWS9ZNHryaWhio_xcg_Ztuqg1TPFpFlq4Nkun511JjfET8dxIBNegiSQXwXdjR5oBkJo27VuEI-cA2nmkFIwuplZYgSvnzSIutCeITU_f8iNtio7OpQ08k5_BoIIyMNe2J7dNMGMGevxrJrml0bX4"/>
+</div>
+</div>
+</div>
+</section>
+<!-- ==========================================
+       SECTION 5: WHY PARTICIPATE
+       White background, py-[96px], 1440px container.
+       Centred heading + 1 intro line.
+       1 row of 5 equal Icon Box cards spanning 1440px (24px gap).
+       Below: Left-aligned participation eligibility with 3 bullets.
+       ========================================== -->
+<section class="w-full bg-white py-14 md:py-20 lg:py-[96px]">
+<div class="max-w-[1440px] w-full mx-auto px-5 lg:px-6">
+<!-- Centred Heading -->
+<div class="text-center max-w-[860px] mx-auto mb-10 lg:mb-16">
+<h2 class="heading-lora text-2xl sm:text-3xl lg:text-4xl font-bold text-deepnavy">
+          Why Participate in <span class="text-royal">Concord 2026</span>?
+        </h2>
+</div>
+<!-- Row of 4 Equal Icon Box Cards spanning full 1440px -->
+<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5 lg:gap-[24px] mb-10 lg:mb-16 items-stretch">
+<!-- Card 1 -->
+<div class="bg-lightsky p-6 lg:p-7 rounded border border-skyblue/30 flex flex-col justify-start h-full text-left shadow-sm hover:shadow-md transition-shadow">
+<div class="w-12 h-12 rounded bg-royal flex items-center justify-center text-white mb-5 flex-shrink-0 shadow-sm">
+<svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.4z"></path></svg>
+</div>
+<h4 class="title-sans font-bold text-deepnavy text-lg lg:text-xl mb-3">A Global Stage for Sporting Excellence</h4>
+<p class="text-[16px] leading-relaxed text-neutraltext">Challenge your abilities, test your skills against talented young footballers, and discover the discipline and dedication that excellence demands.</p>
+</div>
+<!-- Card 2 -->
+<div class="bg-lightsky p-6 lg:p-7 rounded border border-skyblue/30 flex flex-col justify-start h-full text-left shadow-sm hover:shadow-md transition-shadow">
+<div class="w-12 h-12 rounded bg-royal flex items-center justify-center text-white mb-5 flex-shrink-0 shadow-sm">
+<svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm6 12H6v-1.4c0-2 4-3.1 6-3.1s6 1.1 6 3.1V18z"></path></svg>
+</div>
+<h4 class="title-sans font-bold text-deepnavy text-lg lg:text-xl mb-3">The Strength of One Team</h4>
+<p class="text-[16px] leading-relaxed text-neutraltext">Experience how trust, communication, and collective purpose transform individual talents into a shared achievement.</p>
+</div>
+<!-- Card 3 -->
+<div class="bg-lightsky p-6 lg:p-7 rounded border border-skyblue/30 flex flex-col justify-start h-full text-left shadow-sm hover:shadow-md transition-shadow">
+<div class="w-12 h-12 rounded bg-royal flex items-center justify-center text-white mb-5 flex-shrink-0 shadow-sm">
+<svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M19 5h-2V3H7v2H5c-1.1 0-2 .9-2 2v1c0 2.55 1.92 4.63 4.39 4.94.63 1.5 1.98 2.63 3.61 2.96V19H7v2h10v-2h-4v-3.1c1.63-.33 2.98-1.46 3.61-2.96C19.08 12.63 21 10.55 21 8V7c0-1.1-.9-2-2-2zM5 8V7h2v3.82C5.84 10.4 5 9.3 5 8zm14 0c0 1.3-.84 2.4-2 2.82V7h2v1z"></path></svg>
+</div>
+<h4 class="title-sans font-bold text-deepnavy text-lg lg:text-xl mb-3">Values Forged Through Challenge</h4>
+<p class="text-[16px] leading-relaxed text-neutraltext">Learn to meet pressure with composure, setbacks with resilience, and success with humility.</p>
+</div>
+<!-- Card 4 -->
+<div class="bg-lightsky p-6 lg:p-7 rounded border border-skyblue/30 flex flex-col justify-start h-full text-left shadow-sm hover:shadow-md transition-shadow">
+<div class="w-12 h-12 rounded bg-royal flex items-center justify-center text-white mb-5 flex-shrink-0 shadow-sm">
+<svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"></path></svg>
+</div>
+<h4 class="title-sans font-bold text-deepnavy text-lg lg:text-xl mb-3">Friendships Without Frontiers</h4>
+<p class="text-[16px] leading-relaxed text-neutraltext">Connect with peers from diverse backgrounds and discover how respect, fair play, and a shared passion for sports can transcend cultural and national boundaries.</p>
+</div>
+</div>
+<!-- Closing statement + tagline -->
+<div class="max-w-[1000px] mx-auto text-center">
+<p class="body-copy text-neutraltext mb-6 lg:mb-8">
+          At its heart, CONCORD 2026 celebrates a powerful truth: sport is not merely about who wins the match, but about what we learn, whom we inspire, and how we grow together. As young footballers take the field, they carry with them the promise of a world where competition inspires excellence, differences invite understanding, and shared experiences unite humanity.
+        </p>
+<p class="heading-lora text-xl lg:text-2xl font-bold text-royal tracking-wide">
+          Compete. Discover. Grow. Connect.
+        </p>
+</div>
+</div>
+</section>
+<!-- ==========================================
+       SECTION 6: TWO CENTRED BUTTONS
+       Centered pair with equal height & width
+       ========================================== -->
+<section class="w-full bg-white pb-14 md:pb-20 lg:pb-[96px]">
+<div class="max-w-[1440px] w-full mx-auto px-5 lg:px-6 flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-8">
+<a class="btn-royal shadow-md w-full sm:w-auto sm:min-w-[280px] h-[52px]" href="#about">About the Host Campus</a>
+<a class="btn-beige shadow-md w-full sm:w-auto sm:min-w-[280px] h-[52px]" href="#glimpses">Event Concept Note</a>
+</div>
+</section>
+<!-- ==========================================
+       SECTION 7: UN SDG ALIGNMENT – TWO IMAGE CARDS
+       Light Sky (#DCEEFB), py-[96px], 1440px container.
+       Two equal white cards side by side, centred Read More button beneath.
+       ========================================== -->
+<section class="w-full bg-lightsky py-14 md:py-20 lg:py-[96px]">
+<div class="max-w-[1440px] w-full mx-auto px-5 lg:px-6">
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-[40px] items-stretch max-w-[1100px] mx-auto">
+<!-- Card 1 -->
+<div class="bg-white rounded shadow-md border border-skyblue/30 p-6 lg:p-8 flex items-center justify-center">
+<!-- TODO: replace with the "aligned with the following UN SDGs" artwork -->
+<img alt="CONCORD 2026 is aligned with UN Sustainable Development Goals 3, 4, 10 and 16" class="w-full h-auto max-h-[520px] object-contain block" src="https://lh3.googleusercontent.com/aida/AEtjO1V-F8-t6a6T_qvQU6gxB-o7xMsXMxsyXy37BJDkZQW8Gax_RdEoKMJf9vDf_ArmpkRt865gLFIj87eenl0ztPYbm5xVikaw9CrN8Wd9UOKtzcI6cdBDPhLF8o1SNPSUnWSUaKsgcIOF68C3XjQnEOm-DhWSZwYtEsy6i05wBQLEXFKCrtNFBNfPMQyvO097RbPB7uXAkXSWVUCfuu1VwWVo_cip5b1B_GyJ0aqHFUA6Mc7ps7kl4F9HbSxW"/>
+</div>
+<!-- Card 2 -->
+<div class="bg-white rounded shadow-md border border-skyblue/30 p-6 lg:p-8 flex items-center justify-center">
+<!-- TODO: replace with the Sustainable Development Goals wheel artwork -->
+<img alt="United Nations Sustainable Development Goals wheel" class="w-full h-auto max-h-[520px] object-contain block" src="https://lh3.googleusercontent.com/aida/AEtjO1V-F8-t6a6T_qvQU6gxB-o7xMsXMxsyXy37BJDkZQW8Gax_RdEoKMJf9vDf_ArmpkRt865gLFIj87eenl0ztPYbm5xVikaw9CrN8Wd9UOKtzcI6cdBDPhLF8o1SNPSUnWSUaKsgcIOF68C3XjQnEOm-DhWSZwYtEsy6i05wBQLEXFKCrtNFBNfPMQyvO097RbPB7uXAkXSWVUCfuu1VwWVo_cip5b1B_GyJ0aqHFUA6Mc7ps7kl4F9HbSxW"/>
+</div>
+</div>
+<!-- Centred Read More button -->
+<div class="flex justify-center mt-8 lg:mt-12">
+<a class="btn-royal shadow-md" href="#about">Read More</a>
+</div>
+</div>
+</section>
+<!-- ==========================================
+       SECTION 8: OUR INSPIRATION (FOUNDER)
+       Light Beige (#F4ECDD), py-[96px], 1440px container.
+       Centred heading + rule + centred quote.
+       Below: cut-out (transparent PNG) portrait left with caption, text right.
+       No frame / no crop on the portrait — it sits directly on the background.
+       ========================================== -->
+<section class="w-full bg-lightbeige py-14 md:py-20 lg:py-[96px]">
+<div class="max-w-[1440px] w-full mx-auto px-5 lg:px-6">
+<!-- Centred Heading + Rule -->
+<div class="text-center mb-8 lg:mb-10">
+<h2 class="heading-lora text-2xl sm:text-3xl lg:text-4xl font-bold text-deepnavy">
+          Our <span class="text-royal">Inspiration</span>
+</h2>
+<div class="w-24 h-1 bg-royal rounded-full mx-auto mt-5"></div>
+</div>
+<!-- Centred Quote -->
+<blockquote class="heading-lora text-lg sm:text-xl lg:text-[26px] leading-relaxed text-deepnavy italic text-center max-w-[980px] mx-auto mb-10 lg:mb-16">
+        “Sports, in general, have had an important and estimable function in life and will inevitably in the future be regarded as the indispensable factor for intellectual and moral growth.”
+      </blockquote>
+<!-- Portrait + Text -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-[56px] items-center">
+<!-- Left: Cut-out portrait + caption -->
+<div class="flex flex-col items-center text-center">
+<!-- TODO: replace with the transparent-background PNG cut-out of Dr Jagdish Gandhi -->
+<img alt="Dr Jagdish Gandhi, Founder of City Montessori School" class="w-full max-w-[460px] h-auto object-contain block" src="https://lh3.googleusercontent.com/aida/AEtjO1Ux8jGNcMVXW98mluCafHzojiwu690Yc0sNqDqT--vlv_HFPLRpCrOYIJ-m5gxmIQXtHso26jSIMsudAHnz2NImDccPsZVnHEOJeiapxVUA7IwqhZF3OvxY9CM3iDCFfOf48ZKLTcE0iqQxUt3yzKPfc-ab5l9DvUbdGw3RkhJqLW96Ii-wmQGXG52aetRiAoJyLS2RqcvSk4YoP9hGb4ZC89ENXlbY9cw9NxSRqYplfqQnOFYggWRc7LaG"/>
+<div class="mt-7">
+<h4 class="font-bold text-xl lg:text-2xl text-deepnavy">Dr Jagdish Gandhi</h4>
+<p class="text-neutraltext font-medium text-base lg:text-lg mt-1">Founder, City Montessori School</p>
+<p class="text-royal font-semibold text-base mt-1">(10<sup>th</sup> November 1934 to 22<sup>nd</sup> January 2024)</p>
+</div>
+</div>
+<!-- Right: Tribute text -->
+<div class="flex flex-col justify-center">
+<p class="body-copy text-neutraltext mb-6">
+            CONCORD 2026 honours the vision of Dr Jagdish Gandhi, whose lifelong commitment to ‘Jai Jagat’ and ‘Vasudhaiva Kutumbakam’ continues to inspire generations of CMSians.
+          </p>
+<p class="body-copy text-neutraltext">
+            Through the universal language of football, CONCORD carries forward his dream of a world where young people from different nations meet as equals, rise above boundaries, and build friendships built on mutual respect and understanding. Every match played in the spirit of fair play, every hand extended in friendship, and every culture celebrated on the field brings us a step closer to the world he envisioned — a world united not by uniformity, but by our shared humanity.
+          </p>
+</div>
+</div>
+</div>
+</section>
+<!-- ==========================================
+       SECTION 9: MESSAGE FROM THE CONVENOR
+       White background, py-[96px], 1440px container, 40/60 split (48px gap)
+       ========================================== -->
+<section class="w-full bg-white py-14 md:py-20 lg:py-[96px]">
+<div class="max-w-[1440px] w-full mx-auto px-5 lg:px-6 flex flex-col lg:flex-row items-center gap-10 lg:gap-[48px]">
+<!-- Left 40% Portrait Photo -->
+<div class="w-full lg:w-[40%] flex justify-center">
+<div class="w-full max-w-[380px] lg:max-w-[500px] aspect-square rounded overflow-hidden shadow-xl border-4 border-white bg-white">
+<img alt="Ms Junu Thakur Bisht - Convener, CONCORD International Football Tournament 2026" class="w-full h-full object-cover object-top block" src="https://lh3.googleusercontent.com/aida/AEtjO1V7Y2VV36OXqvXK2pzWwT_zdTMukM_tfLApxG8FD7e4DhbFUrR5cfc7j-VpUL0rL4i4UNcQkr5HLG6WC75uiBQJ4-4l9Yk-9XjXJagtpV9hVBm6ZZ2vhLoNViEhhNH4H_vJWAlYs3NnSKZrxPNlJEuQz_u3ozQ0Z3fPTOvmFWy0NJ6MsivOX6zpJrOE1McdVKwYjnV9UzdaGH6leXC_XMEnuEcPFKX8Otuc9sJ5xd7LxG2VRlReELSFTT0"/>
+</div>
+</div>
+<!-- Right 60% Text Block -->
+<div class="w-full lg:w-[60%] flex flex-col justify-center">
+<div class="w-full">
+<h2 class="heading-lora text-2xl sm:text-3xl lg:text-4xl font-bold text-deepnavy mb-5 leading-snug">
+            Message from the <span class="text-royal">Convenor</span>
+</h2>
+<h4 class="title-sans text-xl lg:text-2xl font-bold text-deepnavy">MS JUNU THAKUR BISHT</h4>
+<p class="text-royal font-semibold text-base lg:text-lg leading-snug mb-6">
+            Convener - CONCORD International Football Tournament 2026<br/>
+            Principal - CMS Station Road Campus
+          </p>
+<p class="body-copy text-neutraltext mb-8">
+            It gives me immense pleasure to welcome you to the CONCORD International Football Tournament 2026, to be held from 2nd to 6th November 2026 at City Montessori School Station Road Campus, Lucknow. Football is not just a game of skill and competition, but also a celebration of teamwork, trust, resilience, and discipline. Every successful pass reflects confidence in a teammate, every goal is the result of collective effort, and every match teaches the values of discipline, perseverance, respect, and unity. Through this tournament, we aspire to nurture these qualities in every young footballer while creating friendships that transcend borders.
+          </p>
+<div>
+<a class="btn-royal shadow-md" href="#contact">Read More</a>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- ==========================================
+       SECTION 10: CONTACT US
+       Light Beige (#F4ECDD), py-[96px], 1440px container, 50/50 split (40px gap)
+       ========================================== -->
+<section class="w-full bg-lightbeige py-14 md:py-20 lg:py-[96px]" id="contact">
+<div class="max-w-[1440px] w-full mx-auto px-5 lg:px-6 flex flex-col lg:flex-row items-start gap-12 lg:gap-[40px]">
+<!-- Left 50% Column: Contact Us -->
+<div class="w-full lg:w-1/2">
+<h2 class="heading-lora text-2xl sm:text-3xl lg:text-4xl font-bold text-deepnavy mb-8">
+          Host <span class="text-royal">Campus</span>
+</h2>
+<div class="space-y-7">
+<div>
+<h4 class="title-sans font-bold text-deepnavy text-xl lg:text-2xl mb-1.5">City Montessori School Station Road Campus</h4>
+<p class="body-copy text-neutraltext mt-2">
+              11, Dr Jagdish Gandhi Marg, (previously Station Road),<br/>
+              Near Husainganj Roundabout<br/>
+              Lucknow, Uttar Pradesh 226001, India
+            </p>
+</div>
+<div class="border-t border-gray-300 pt-7">
+<p class="body-copy text-neutraltext leading-relaxed">
+              Contact: <a class="text-royal font-semibold hover:underline" href="tel:+917704803578">+91 77048 03578</a> | <a class="text-royal font-semibold hover:underline" href="tel:+91522636607">+91 522 636607</a> | <a class="text-royal font-semibold hover:underline" href="tel:+915222636424">+91 522 2636424</a>
+</p>
+</div>
+<div class="border-t border-gray-300 pt-7">
+<p class="body-copy text-neutraltext leading-relaxed">
+              Email: <a class="text-royal font-semibold hover:underline" href="mailto:stationroad@cmseducation.org">stationroad@cmseducation.org</a>
+</p>
+</div>
+</div>
+</div>
+<!-- Right 50% Column: Event Venue + Map -->
+<div class="w-full lg:w-1/2">
+<h2 class="heading-lora text-2xl sm:text-3xl lg:text-4xl font-bold text-deepnavy mb-8">
+          Event <span class="text-royal">Venue</span>
+</h2>
+<div class="space-y-7 mb-8">
+<div>
+<h4 class="title-sans font-bold text-deepnavy text-xl lg:text-2xl mb-1.5">World Unity Convention Center (WUCC)</h4>
+<p class="body-copy text-neutraltext mt-2">
+              CMS Kanpur Road Campus, LDA Colony, Lucknow, Uttar Pradesh 226012.
+            </p>
+</div>
+<div class="border-t border-gray-300 pt-7">
+<p class="body-copy text-neutraltext leading-relaxed">
+              Contact: <a class="text-royal font-semibold hover:underline" href="tel:+917704803578">+91 77048 03578</a> | <a class="text-royal font-semibold hover:underline" href="tel:+919026871137">+91 90268 71137</a>
+</p>
+</div>
+<div class="border-t border-gray-300 pt-7">
+<p class="body-copy text-neutraltext leading-relaxed">
+              Email: <a class="text-royal font-semibold hover:underline" href="mailto:stationroad@cmseducation.org">stationroad@cmseducation.org</a>
+</p>
+</div>
+</div>
+<!-- Venue Map -->
+<div class="w-full aspect-[16/9] rounded overflow-hidden border-2 border-white shadow-lg bg-white">
+<iframe allowfullscreen="" class="w-full h-full block border-0" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=World%20Unity%20Convention%20Centre%2C%20CMS%20Kanpur%20Road%20Campus%2C%20LDA%20Colony%2C%20Lucknow%20226012&amp;output=embed" title="Map showing World Unity Convention Center, CMS Kanpur Road Campus, Lucknow"></iframe>
+</div>
+<div class="mt-7">
+<a class="btn-royal text-sm py-3 px-7" href="https://maps.google.com/?q=World+Unity+Convention+Center+CMS+Kanpur+Road+Campus+LDA+Colony+Lucknow" rel="noopener" target="_blank">Get Directions</a>
+</div>
+</div>
+</div>
+</section>
+<!-- ==========================================
+       SECTION 11: FOOTER
+       Deep Navy (#08285A), 1440px container, 2 columns.
+         Left  — logo, campus line, about paragraph, contact details
+         Right — important links, two across so the width is used
+       Thin bottom line: "Copyright © 2026 CONCORD | Powered by Jai Jagat"
+       ========================================== -->
+<footer class="w-full bg-deepnavy text-white pt-14 lg:pt-20 pb-10">
+<div class="max-w-[1440px] w-full mx-auto px-5 lg:px-6">
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-[72px] pb-10 lg:pb-14 border-b border-white/10">
+
+<!-- Col 1: Logo + Paragraph + Contact Details -->
+<div>
+<!-- Square logo with the campus line beside it, so the block stays short. -->
+<div class="flex items-center gap-4 mb-6">
+<div class="w-[84px] h-[84px] shrink-0">
+<img alt="CONCORD 2026 – 5th International Football Tournament" class="w-full h-full object-contain block" src="https://cmseducation.org/concord/wp-content/uploads/sites/43/2026/10/CONCORD-LOGO-TRANSPARENT_converted.webp"/>
+</div>
+<p class="text-[12px] lg:text-[13px] text-gray-300 uppercase tracking-widest font-semibold leading-snug">
+            Station Road Campus,<br/>Lucknow
+          </p>
+</div>
+<p class="text-[15px] text-gray-300 leading-relaxed max-w-[560px]">
+            CONCORD International Football Tournament 2026, organised by City Montessori School, Station Road Campus, Lucknow, brings young footballers together through sport, teamwork, fair play, and international friendship. Inspired by “Jai Jagat” and “Vasudhaiva Kutumbakam”. CONCORD 2026 encourages young people to grow as sporting participants and responsible global citizens.
+          </p>
+</div>
+
+<!-- Col 2: Important Links -->
+<div>
+<h4 class="title-sans text-xl font-bold text-beige mb-5 tracking-wide">Important Links</h4>
+<ul class="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-3.5 text-[15px] text-gray-300">
+<li class="flex items-start gap-3">
+<span class="w-1.5 h-1.5 rounded-full bg-beige mt-2.5 flex-shrink-0"></span>
+<a class="hover:text-skyblue transition-colors" href="https://cmseducation.org/concord/event-concept/">Event Concept</a>
+</li>
+<li class="flex items-start gap-3">
+<span class="w-1.5 h-1.5 rounded-full bg-beige mt-2.5 flex-shrink-0"></span>
+<a class="hover:text-skyblue transition-colors" href="https://cmseducation.org/concord/host-campus/">Host Campus</a>
+</li>
+<li class="flex items-start gap-3">
+<span class="w-1.5 h-1.5 rounded-full bg-beige mt-2.5 flex-shrink-0"></span>
+<a class="hover:text-skyblue transition-colors" href="https://cmseducation.org/concord/rules-regulations/">Rules &amp; Regulations</a>
+</li>
+<li class="flex items-start gap-3">
+<span class="w-1.5 h-1.5 rounded-full bg-beige mt-2.5 flex-shrink-0"></span>
+<a class="hover:text-skyblue transition-colors" href="https://cmseducation.org/concord/evnt-schedule/">Schedule</a>
+</li>
+<li class="flex items-start gap-3">
+<span class="w-1.5 h-1.5 rounded-full bg-beige mt-2.5 flex-shrink-0"></span>
+<a class="hover:text-skyblue transition-colors" href="https://cmseducation.org/concord/photo-gallery/">Glimpses</a>
+</li>
+<li class="flex items-start gap-3">
+<span class="w-1.5 h-1.5 rounded-full bg-beige mt-2.5 flex-shrink-0"></span>
+<a class="hover:text-skyblue transition-colors" href="#Contact">Contact Us</a>
+</li>
+</ul>
+</div>
+
+</div>
+<!-- Thin Bottom Line -->
+<div class="pt-8 text-center text-sm text-gray-400">
+        Copyright © 2026 CONCORD | Powered by Jai Jagat
+      </div>
+</div>
+</footer>
+</body></html>

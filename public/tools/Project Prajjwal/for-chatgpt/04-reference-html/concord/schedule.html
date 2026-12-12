@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+
+<!-- =============================================================
+     SCHEDULE
+     Built on the internal-page template: same header, title bar and
+     footer as every other page. One timeline per day.
+
+     The dot beside each entry is colour-coded by what it is —
+     royal for matches, sky blue for ceremonies and assemblies,
+     beige for meals. Colour only; no labels are added to the page.
+     ============================================================= -->
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Schedule | CONCORD 2026 – 5th International Football Tournament</title>
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<!-- CMS branding fonts: Lora (main headlines), Open Sans (titles), Carlito (body copy) -->
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;0,700;1,400;1,700&amp;family=Open+Sans:ital,wght@0,400;0,600;0,700;1,400&amp;family=Carlito:ital,wght@0,400;0,700;1,400;1,700&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            royal: '#0B57A8',
+            deepnavy: '#08285A',
+            skyblue: '#4FA8E8',
+            lightsky: '#DCEEFB',
+            beige: '#C9AE86',
+            lightbeige: '#F4ECDD',
+            neutraltext: '#2B3445',
+          },
+          fontFamily: {
+            serif: ['Lora', 'serif'],
+            sans: ['"Open Sans"', 'sans-serif'],
+            body: ['Carlito', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    /* ---- CMS branding typography ----
+       Main headlines .......... Lora Bold
+       Titles / subheads ....... Open Sans Bold
+       Body copy ............... Carlito
+       (colours are the CONCORD palette, unchanged) */
+    body {
+      font-family: 'Carlito', sans-serif;
+      color: #2B3445;
+      background-color: #FFFFFF;
+      margin: 0;
+      padding: 0;
+      -webkit-font-smoothing: antialiased;
+    }
+    .heading-lora { font-family: 'Lora', serif; }
+    .title-sans { font-family: 'Open Sans', sans-serif; }
+    nav a { font-family: 'Open Sans', sans-serif; }
+
+    html { scroll-behavior: smooth; scroll-padding-top: 96px; }
+
+    /* ---- Day schedule table ----
+       The coloured stripe on the left of each row says what the entry is:
+       royal for matches, sky blue for ceremonies, beige for meals.
+       Colour only; no labels are added to the page. */
+    .sched {
+      width: 100%;
+      border-collapse: collapse;
+      background-color: #FFFFFF;
+      border: 1px solid #C3D2E2;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    /* Header band in the CMS deep navy, so it holds up on every section colour. */
+    .sched th {
+      font-family: 'Open Sans', sans-serif;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #FFFFFF;
+      background-color: #08285A;
+      text-align: left;
+      padding: 14px 20px;
+    }
+    .sched th + th { border-left: 1px solid rgba(255, 255, 255, 0.22); }
+
+    .sched td {
+      padding: 14px 20px;
+      border-bottom: 1px solid #D8E1EC;
+      vertical-align: top;
+      font-size: 16.5px;
+      line-height: 1.6;
+      color: #2B3445;
+    }
+    /* Vertical rule between the two columns. */
+    .sched td + td { border-left: 1px solid #D8E1EC; }
+    .sched tbody tr:last-child td { border-bottom: 0; }
+    .sched tbody tr:nth-child(even) td { background-color: #F7FAFD; }
+
+    .sched td.t {
+      font-family: 'Open Sans', sans-serif;
+      font-weight: 600;
+      color: #0B57A8;
+      white-space: nowrap;
+      width: 210px;
+      border-left: 3px solid transparent;
+    }
+    .r-match td.t { border-left-color: #0B57A8; }
+    .r-event td.t { border-left-color: #4FA8E8; }
+    .r-meal  td.t { border-left-color: #C9AE86; }
+
+    /* On phones each row becomes a block: time first, then the activity. */
+    @media (max-width: 639px) {
+      .sched { border-radius: 4px; }
+      .sched thead { display: none; }
+      .sched, .sched tbody, .sched tr, .sched td { display: block; width: 100%; }
+      .sched tbody tr {
+        border-bottom: 1px solid #EDF1F6;
+        border-left: 3px solid transparent;
+        padding: 12px 16px;
+      }
+      .sched tbody tr:last-child { border-bottom: 0; }
+      .sched tbody tr:nth-child(even) { background-color: #F7FAFD; }
+      .sched tbody tr:nth-child(even) td { background-color: transparent; }
+      .r-match { border-left-color: #0B57A8; }
+      .r-event { border-left-color: #4FA8E8; }
+      .r-meal  { border-left-color: #C9AE86; }
+      .sched td { border-bottom: 0; padding: 0; }
+      .sched td + td { border-left: 0; }
+      .sched td.t {
+        width: auto;
+        border-left: 0;
+        margin-bottom: 3px;
+        font-size: 13.5px;
+      }
+    }
+  </style>
+</head>
+<body class="w-full max-w-[1920px] mx-auto overflow-x-hidden bg-white">
+
+<!-- ==========================================
+     HEADER — identical on every page
+     ========================================== -->
+<header class="w-full bg-white border-b border-gray-100 sticky top-0 z-50">
+<div class="max-w-[1440px] w-full h-[64px] lg:h-[80px] mx-auto px-5 lg:px-6 flex items-center justify-between">
+<div class="flex items-center gap-4 xl:gap-6 min-w-0">
+<div class="flex items-center gap-3 shrink-0">
+<div class="w-10 h-10 lg:w-12 lg:h-12 rounded-full bg-deepnavy flex items-center justify-center text-white font-bold text-xs lg:text-sm border-2 border-beige shadow-sm shrink-0">
+<span class="tracking-tighter">CMS</span>
+</div>
+<div class="hidden sm:flex flex-col min-w-0">
+<span class="font-bold text-deepnavy text-[13px] lg:text-[15px] leading-tight tracking-wide uppercase">City Montessori School</span>
+<span class="text-[11px] lg:text-xs text-royal font-semibold">Station Road Campus, Lucknow</span>
+</div>
+</div>
+<div class="hidden md:block h-8 w-[1px] bg-gray-200 shrink-0"></div>
+<div class="flex items-center gap-2.5 shrink-0">
+<div class="w-9 h-9 lg:w-10 lg:h-10 rounded bg-royal flex items-center justify-center text-white font-serif font-bold text-base lg:text-lg shadow-sm">
+          C
+        </div>
+<div class="flex flex-col">
+<span class="heading-lora text-deepnavy font-bold text-base lg:text-lg leading-none tracking-wider">CONCORD <span class="text-royal">2026</span></span>
+<span class="hidden sm:block text-[11px] text-gray-500 uppercase tracking-widest font-semibold mt-0.5">5th Int'l Football</span>
+</div>
+</div>
+</div>
+<nav class="hidden xl:flex items-center gap-7 2xl:gap-9">
+<a class="text-neutraltext font-semibold text-[15px] 2xl:text-[16px] hover:text-royal transition-colors" href="code.html#home">Home</a>
+<a class="text-neutraltext font-semibold text-[15px] 2xl:text-[16px] hover:text-royal transition-colors" href="code.html#about">About</a>
+<a class="text-neutraltext font-semibold text-[15px] 2xl:text-[16px] hover:text-royal transition-colors" href="code.html#messages">Messages</a>
+<a class="text-neutraltext font-semibold text-[15px] 2xl:text-[16px] hover:text-royal transition-colors" href="code.html#schedule">Schedule</a>
+<a class="text-neutraltext font-semibold text-[15px] 2xl:text-[16px] hover:text-royal transition-colors" href="code.html#registration">Registration</a>
+<a class="text-neutraltext font-semibold text-[15px] 2xl:text-[16px] hover:text-royal transition-colors" href="code.html#glimpses">Glimpses</a>
+<a class="text-neutraltext font-semibold text-[15px] 2xl:text-[16px] hover:text-royal transition-colors" href="code.html#contact">Contact Us</a>
+</nav>
+<button aria-controls="mobileNav" aria-expanded="false" aria-label="Open menu" class="xl:hidden w-11 h-11 -mr-2 flex items-center justify-center text-deepnavy shrink-0" id="navToggle" type="button">
+<svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
+</button>
+</div>
+<nav class="hidden xl:hidden border-t border-gray-100 bg-white px-5 pb-4 pt-2 max-h-[70vh] overflow-y-auto" id="mobileNav">
+<a class="block py-3 border-b border-gray-100 text-neutraltext font-semibold text-[16px]" href="code.html#home">Home</a>
+<a class="block py-3 border-b border-gray-100 text-neutraltext font-semibold text-[16px]" href="code.html#about">About</a>
+<a class="block py-3 border-b border-gray-100 text-neutraltext font-semibold text-[16px]" href="code.html#messages">Messages</a>
+<a class="block py-3 border-b border-gray-100 text-neutraltext font-semibold text-[16px]" href="code.html#schedule">Schedule</a>
+<a class="block py-3 border-b border-gray-100 text-neutraltext font-semibold text-[16px]" href="code.html#registration">Registration</a>
+<a class="block py-3 border-b border-gray-100 text-neutraltext font-semibold text-[16px]" href="code.html#glimpses">Glimpses</a>
+<a class="block py-3 text-neutraltext font-semibold text-[16px]" href="code.html#contact">Contact Us</a>
+</nav>
+</header>
+<script>
+    (function () {
+      var toggle = document.getElementById('navToggle');
+      var menu = document.getElementById('mobileNav');
+      if (!toggle || !menu) return;
+      function setOpen(open) {
+        menu.classList.toggle('hidden', !open);
+        toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+      }
+      toggle.addEventListener('click', function () { setOpen(menu.classList.contains('hidden')); });
+      menu.addEventListener('click', function (e) { if (e.target.tagName === 'A') setOpen(false); });
+      window.addEventListener('resize', function () { if (window.innerWidth >= 1280) setOpen(false); });
+    })();
+  </script>
+
+<!-- ==========================================
+     PAGE TITLE BAR — REUSABLE
+     Only the <h1> changes per page.
+     ========================================== -->
+<section class="w-full bg-deepnavy relative overflow-hidden">
+<div aria-hidden="true" class="absolute -right-24 -top-24 w-[420px] h-[420px] rounded-full bg-royal/30 blur-2xl"></div>
+<div aria-hidden="true" class="absolute inset-x-0 bottom-0 h-1 bg-beige"></div>
+<div class="relative max-w-[1440px] w-full mx-auto px-5 lg:px-6 py-12 md:py-16 lg:py-[72px]">
+<h1 class="heading-lora text-3xl sm:text-4xl lg:text-5xl font-bold text-white tracking-wide">
+        SCHEDULE
+      </h1>
+<div class="w-24 h-1 bg-beige rounded-full mt-5"></div>
+</div>
+</section>
+<!-- ==========================================
+     THE SCHEDULE
+     One section per day: heading in the left rail, timeline right.
+     Same editorial layout as the Event Concept page.
+     ========================================== -->
+<!-- DAY 1 -->
+<section class="w-full bg-white py-14 md:py-20 lg:py-[80px]">
+<div class="max-w-[1440px] w-full mx-auto px-5 lg:px-6">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14">
+<div class="lg:col-span-4">
+<div class="lg:sticky lg:top-28">
+<h2 class="heading-lora text-xl sm:text-2xl lg:text-[32px] font-bold text-deepnavy leading-snug">
+          FIRST DAY – MONDAY, 2ND NOVEMBER 2026
+        </h2>
+<div class="w-20 h-1 bg-royal rounded-full mt-5"></div>
+</div>
+</div>
+<div class="lg:col-span-8">
+<table class="sched">
+<thead>
+<tr><th>TIMINGS</th><th>EVENT / ACTIVITY</th></tr>
+</thead>
+<tbody>
+<tr class="r-meal"><td class="t">07:00 am – 07:45 am</td><td>Breakfast</td></tr>
+<tr class="r-event"><td class="t">09:00 am – 01:00 pm</td><td>Registration (All participants are requested to get themselves registered within the above mentioned timings)</td></tr>
+<tr class="r-meal"><td class="t">01:00 pm – 01:30 pm</td><td>Lunch</td></tr>
+<tr class="r-event"><td class="t">01:30 pm – 03:00 pm</td><td>Press Conference</td></tr>
+<tr class="r-event"><td class="t">03:00 pm – 03:15 pm</td><td>Group Photograph of National and International Participants</td></tr>
+<tr class="r-event"><td class="t">05:00 pm – 08:00 pm</td><td>Inauguration of 5th CONCORD INTERNATIONAL-2026, Introduction of Teams, Grand Cultural Evening</td></tr>
+<tr class="r-meal"><td class="t">08:30 pm – 09:30 pm</td><td>Welcome Dinner</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</section>
+
+<!-- DAY 2 -->
+<section class="w-full bg-lightsky py-14 md:py-20 lg:py-[80px]">
+<div class="max-w-[1440px] w-full mx-auto px-5 lg:px-6">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14">
+<div class="lg:col-span-4">
+<div class="lg:sticky lg:top-28">
+<h2 class="heading-lora text-xl sm:text-2xl lg:text-[32px] font-bold text-deepnavy leading-snug">
+          SECOND DAY – TUESDAY, 3RD NOVEMBER 2026
+        </h2>
+<div class="w-20 h-1 bg-royal rounded-full mt-5"></div>
+</div>
+</div>
+<div class="lg:col-span-8">
+<table class="sched">
+<thead>
+<tr><th>TIMINGS</th><th>EVENT / ACTIVITY</th></tr>
+</thead>
+<tbody>
+<tr class="r-event"><td class="t">07:00 am – 07:15 am</td><td>Board the Bus for CMS Chowk Stadium and Jai Jagat Stadium</td></tr>
+<tr class="r-meal"><td class="t">07:00 am – 07:45 am</td><td>Breakfast</td></tr>
+<tr class="r-event"><td class="t">07:45 am – 08:30 am</td><td>Morning Assembly in Auditorium</td></tr>
+<tr class="r-match"><td class="t">08:00 am – 10:00 am</td><td>Chowk Stadium – 2 Matches, and Jai Jagat Stadium – 1 Match</td></tr>
+<tr class="r-match"><td class="t">10:00 am – 12:00 noon</td><td>Chowk Stadium – 2 Matches, and Jai Jagat Stadium – 1 Match</td></tr>
+<tr class="r-match"><td class="t">12:00 noon – 02:00 pm</td><td>Chowk Stadium – 2 Matches, and Jai Jagat Stadium – 1 Match</td></tr>
+<tr class="r-match"><td class="t">02:00 pm – 04:00 pm</td><td>Chowk Stadium – 2 Matches, and Jai Jagat Stadium – 1 Match</td></tr>
+<tr class="r-meal"><td class="t">02:00 pm – 03:00 pm</td><td>Lunch</td></tr>
+<tr class="r-meal"><td class="t">05:00 pm – 06:00 pm</td><td>High Tea</td></tr>
+<tr class="r-meal"><td class="t">09:00 pm – 10:00 pm</td><td>Dinner</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</section>
+
+<!-- DAY 3 -->
+<section class="w-full bg-white py-14 md:py-20 lg:py-[80px]">
+<div class="max-w-[1440px] w-full mx-auto px-5 lg:px-6">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14">
+<div class="lg:col-span-4">
+<div class="lg:sticky lg:top-28">
+<h2 class="heading-lora text-xl sm:text-2xl lg:text-[32px] font-bold text-deepnavy leading-snug">
+          THIRD DAY – WEDNESDAY, 4TH NOVEMBER 2026
+        </h2>
+<div class="w-20 h-1 bg-royal rounded-full mt-5"></div>
+</div>
+</div>
+<div class="lg:col-span-8">
+<table class="sched">
+<thead>
+<tr><th>TIMINGS</th><th>EVENT / ACTIVITY</th></tr>
+</thead>
+<tbody>
+<tr class="r-event"><td class="t">07:00 am – 07:15 am</td><td>Board the Bus for CMS Chowk Stadium and Jai Jagat Stadium</td></tr>
+<tr class="r-meal"><td class="t">07:00 am – 07:45 am</td><td>Breakfast</td></tr>
+<tr class="r-event"><td class="t">07:45 am – 08:30 am</td><td>Morning Assembly in Auditorium</td></tr>
+<tr class="r-match"><td class="t">08:00 am – 10:00 am</td><td>Chowk Stadium – 2 Matches, and Jai Jagat Stadium – 1 Match</td></tr>
+<tr class="r-match"><td class="t">10:00 am – 12:00 noon</td><td>Chowk Stadium – 2 Matches, and Jai Jagat Stadium – 1 Match</td></tr>
+<tr class="r-match"><td class="t">12:00 noon – 02:00 pm</td><td>Chowk Stadium – 2 Matches, and Jai Jagat Stadium – 1 Match</td></tr>
+<tr class="r-match"><td class="t">02:00 pm – 04:00 pm</td><td>Chowk Stadium – 2 Matches, and Jai Jagat Stadium – 1 Match</td></tr>
+<tr class="r-meal"><td class="t">02:00 pm – 03:00 pm</td><td>Lunch</td></tr>
+<tr class="r-meal"><td class="t">05:00 pm – 06:00 pm</td><td>High Tea</td></tr>
+<tr class="r-meal"><td class="t">09:00 pm – 10:00 pm</td><td>Dinner</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</section>
+
+<!-- DAY 4 -->
+<section class="w-full bg-lightsky py-14 md:py-20 lg:py-[80px]">
+<div class="max-w-[1440px] w-full mx-auto px-5 lg:px-6">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14">
+<div class="lg:col-span-4">
+<div class="lg:sticky lg:top-28">
+<h2 class="heading-lora text-xl sm:text-2xl lg:text-[32px] font-bold text-deepnavy leading-snug">
+          FOURTH DAY, THURSDAY 5TH NOVEMBER 2026
+        </h2>
+<div class="w-20 h-1 bg-royal rounded-full mt-5"></div>
+</div>
+</div>
+<div class="lg:col-span-8">
+<table class="sched">
+<thead>
+<tr><th>TIMINGS</th><th>EVENT / ACTIVITY</th></tr>
+</thead>
+<tbody>
+<tr class="r-event"><td class="t">07:00 am – 07:15 am</td><td>Board the Bus for CMS Chowk Stadium and Jai Jagat Stadium</td></tr>
+<tr class="r-meal"><td class="t">07:00 am – 07:45 am</td><td>Breakfast</td></tr>
+<tr class="r-event"><td class="t">07:45 am – 08:30 am</td><td>Morning Assembly in Auditorium</td></tr>
+<tr class="r-match"><td class="t">08:00 am – 10:00 am</td><td>Chowk Stadium – 2 Matches, and Jai Jagat Stadium – 1 Match</td></tr>
+<tr class="r-match"><td class="t">10:00 am – 12:00 noon</td><td>Chowk Stadium – 2 Matches, and Jai Jagat Stadium – 1 Match</td></tr>
+<tr class="r-match"><td class="t">12:00 noon – 02:00 pm</td><td>Chowk Stadium – 2 Matches, and Jai Jagat Stadium – 1 Match</td></tr>
+<tr class="r-match"><td class="t">02:00 pm – 04:00 pm</td><td>Chowk Stadium – 2 Matches, and Jai Jagat Stadium – 1 Match</td></tr>
+<tr class="r-meal"><td class="t">02:00 pm – 03:00 pm</td><td>Lunch</td></tr>
+<tr class="r-meal"><td class="t">05:00 pm – 06:00 pm</td><td>High Tea</td></tr>
+<tr class="r-meal"><td class="t">09:00 pm – 10:00 pm</td><td>Dinner</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</section>
+
+<!-- DAY 5 -->
+<section class="w-full bg-lightbeige py-14 md:py-20 lg:py-[80px]">
+<div class="max-w-[1440px] w-full mx-auto px-5 lg:px-6">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14">
+<div class="lg:col-span-4">
+<div class="lg:sticky lg:top-28">
+<h2 class="heading-lora text-xl sm:text-2xl lg:text-[32px] font-bold text-deepnavy leading-snug">
+          FIFTH DAY, FRIDAY 6TH NOVEMBER 2026
+        </h2>
+<div class="w-20 h-1 bg-royal rounded-full mt-5"></div>
+</div>
+</div>
+<div class="lg:col-span-8">
+<table class="sched">
+<thead>
+<tr><th>TIMINGS</th><th>EVENT / ACTIVITY</th></tr>
+</thead>
+<tbody>
+<tr class="r-meal"><td class="t">07:00 am – 07:45 am</td><td>Breakfast</td></tr>
+<tr class="r-event"><td class="t">07:45 am – 08:00 am</td><td>Board the Bus for Chowk Stadium and Jai Jagat Stadium</td></tr>
+<tr class="r-match"><td class="t">08:00 am – 10:00 am</td><td>Semi Final Matches in Chowk Stadium</td></tr>
+<tr class="r-match"><td class="t">10:00 am – 12:00 noon</td><td>Final Match in Jai Jagat Park—GIRLS</td></tr>
+<tr class="r-match"><td class="t">12:00 noon – 02:00 pm</td><td>Final Match in Chowk Stadium—BOYS</td></tr>
+<tr class="r-meal"><td class="t">01:00 pm – 02:00 pm</td><td>Lunch</td></tr>
+<tr class="r-event"><td class="t">04:00 pm</td><td>Prize Distribution Ceremony</td></tr>
+<tr class="r-meal"><td class="t">05:30 pm – 06:30 pm</td><td>High Tea</td></tr>
+<tr class="r-meal"><td class="t">09:00 pm – 10:00 pm</td><td>Farewell Dinner</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</section>
+
+
+<!-- ==========================================
+     FOOTER — identical on every page
+     ========================================== -->
+<footer class="w-full bg-deepnavy text-white pt-14 lg:pt-20 pb-10">
+<div class="max-w-[1440px] w-full mx-auto px-5 lg:px-6">
+<div class="grid grid-cols-1 md:grid-cols-3 gap-10 lg:gap-[48px] pb-10 lg:pb-14 border-b border-white/10">
+<div>
+<div class="flex items-center gap-3.5 mb-5">
+<div class="w-11 h-11 rounded-full bg-royal flex items-center justify-center text-white font-bold text-sm border border-beige shadow-xs">
+            CMS
+          </div>
+<div>
+<span class="heading-lora text-xl lg:text-2xl font-bold text-white tracking-wider block">CONCORD <span class="text-skyblue">2026</span></span>
+<span class="text-[11px] text-gray-300 uppercase tracking-widest block font-medium">Station Road Campus, Lucknow</span>
+</div>
+</div>
+<p class="text-[15px] text-gray-300 leading-relaxed">
+          City Montessori School Station Road Campus proudly presents CONCORD 2026, nurturing world unity, leadership, and athletic excellence through international school football.
+        </p>
+</div>
+<div>
+<h4 class="title-sans text-xl font-bold text-beige mb-5 tracking-wide">Contact Details</h4>
+<p class="text-[15px] text-gray-300 leading-relaxed mb-3">
+<strong class="text-white">CMS Station Road Campus</strong><br/>
+          Station Road, Husainganj, Lucknow, UP – 226001, India
+        </p>
+<p class="text-[15px] text-gray-300 leading-relaxed">
+<strong class="text-white">Phone:</strong> +91 (522) 263-7233 / 263-8455<br/>
+<strong class="text-white">Email:</strong> concord@cmseducation.org
+        </p>
+</div>
+<div>
+<h4 class="title-sans text-xl font-bold text-beige mb-5 tracking-wide">Important Links</h4>
+<ul class="space-y-2.5 text-[15px] text-gray-300">
+<li><a class="hover:text-skyblue transition-colors" href="code.html#home">Home</a></li>
+<li><a class="hover:text-skyblue transition-colors" href="code.html#about">About CONCORD 2026</a></li>
+<li><a class="hover:text-skyblue transition-colors" href="code.html#messages">Managing Director's Message</a></li>
+<li><a class="hover:text-skyblue transition-colors" href="code.html#glimpses">Tournament Schedule &amp; Highlights</a></li>
+<li><a class="hover:text-skyblue transition-colors" href="code.html#contact">Venue &amp; Contact Us</a></li>
+</ul>
+</div>
+</div>
+<div class="pt-8 text-center text-sm text-gray-400">
+      Copyright © 2026 CONCORD | Powered by Jai Jagat
+    </div>
+</div>
+</footer>
+
+</body></html>

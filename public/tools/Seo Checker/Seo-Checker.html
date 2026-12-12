@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SEO Checker — Yoast-style analyzer</title>
+<style>
+  :root{
+    --bg:#f4f6f8;
+    --panel:#ffffff;
+    --ink:#17202a;
+    --muted:#667085;
+    --line:#e3e8ee;
+    --red:#c0392b;
+    --red-bg:#fdecea;
+    --orange:#b45309;
+    --orange-bg:#fff4e2;
+    --green:#1e7d3c;
+    --green-bg:#e8f6ec;
+    --blue:#2059a8;
+    --blue-ink:#ffffff;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font:15px/1.55 -apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    padding:24px 16px 64px;
+  }
+  .wrap{max-width:1180px;margin:0 auto}
+  header.top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+  header.top h1{font-size:22px;margin:0 0 2px;letter-spacing:-.2px}
+  header.top p{margin:0;color:var(--muted);font-size:13px}
+  .badge{font-size:11px;letter-spacing:.4px;text-transform:uppercase;color:var(--muted);border:1px solid var(--line);background:#fff;border-radius:99px;padding:4px 10px}
+  .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+  @media (max-width:900px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px}
+  .card h2{font-size:14px;margin:0 0 14px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted)}
+  label.field{display:block;margin-bottom:12px}
+  label.field span{display:block;font-size:12px;font-weight:600;margin-bottom:5px;color:#344054}
+  label.field small{display:block;color:var(--muted);font-size:11.5px;margin-top:4px;font-weight:400}
+  input[type=text],input[type=url],textarea{
+    width:100%;border:1px solid #cfd8e3;border-radius:8px;padding:9px 11px;
+    font:inherit;font-size:13.5px;color:var(--ink);background:#fff;outline:none;
+  }
+  input:focus,textarea:focus{border-color:#3b82f6;box-shadow:0 0 0 3px rgba(59,130,246,.15)}
+  textarea{min-height:180px;resize:vertical;font-family:ui-monospace,Consolas,monospace;font-size:12.5px;line-height:1.5}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  @media (max-width:520px){.row{grid-template-columns:1fr}}
+  .actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:4px}
+  button{
+    font:inherit;font-size:13px;font-weight:600;border-radius:8px;padding:9px 16px;cursor:pointer;
+    border:1px solid transparent;background:var(--blue);color:var(--blue-ink);
+  }
+  button:hover{filter:brightness(1.07)}
+  button.ghost{background:#fff;color:#344054;border-color:#cfd8e3}
+  button.ghost:hover{background:#f8fafc;filter:none}
+  .counters[hidden]{display:none}
+  .counters{display:flex;gap:14px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px dashed var(--line);font-size:12px;color:var(--muted)}
+  .counters b{color:var(--ink)}
+
+  /* results */
+  .score{display:flex;align-items:center;gap:16px;margin-bottom:16px}
+  .ring{--p:0;--c:var(--red);width:72px;height:72px;border-radius:50%;flex:0 0 auto;
+    background:conic-gradient(var(--c) calc(var(--p)*1%),#eef1f5 0);
+    display:grid;place-items:center;position:relative}
+  .ring::after{content:"";position:absolute;inset:7px;background:#fff;border-radius:50%}
+  .ring span{position:relative;z-index:1;font-weight:700;font-size:17px}
+  .score h3{margin:0;font-size:16px}
+  .score p{margin:2px 0 0;color:var(--muted);font-size:12.5px}
+  .group{margin-top:14px}
+  .group h4{margin:0 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);display:flex;gap:6px;align-items:center;cursor:pointer;user-select:none}
+  .group h4 .count{font-weight:400;text-transform:none;letter-spacing:0}
+  .group h4 .chev{transition:transform .15s}
+  .group.closed .chev{transform:rotate(-90deg)}
+  .group.closed ul{display:none}
+  ul.checks{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+  ul.checks li{display:flex;gap:9px;padding:6px 0;border-bottom:1px solid #f2f5f8}
+  ul.checks li:last-child{border-bottom:0}
+  .dot{width:9px;height:9px;border-radius:50%;margin-top:6px;flex:0 0 auto}
+  .dot.problem{background:var(--red)}
+  .dot.improvement{background:#e8a33d}
+  .dot.good{background:#43a047}
+  .check-title{font-weight:600;font-size:13px}
+  .msg{color:#475467;font-size:12.5px;margin-top:1px}
+  .empty{color:var(--muted);font-size:13px;padding:20px 0}
+  .hint{color:var(--muted);font-size:11.5px;margin-top:12px;line-height:1.5}
+  .history{margin-top:16px;font-size:12px;color:var(--muted)}
+  .history button{padding:4px 10px;font-size:11px;margin-left:6px}
+  .history code{background:#f2f5f8;border-radius:4px;padding:1px 5px;margin:0 3px;color:#344054}
+  .kbd{font-family:ui-monospace,Consolas,monospace;font-size:11px;background:#f2f5f8;padding:1px 5px;border-radius:4px}
+  .site-footer{max-width:1100px;margin:26px auto 0;padding:14px 20px 0;border-top:1px solid var(--line);text-align:center;font-size:12px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>SEO Checker</h1>
+      <p>Paste a page or article, enter the focus keyphrase, and get Yoast-style checks. Runs fully offline in your browser.</p>
+    </div>
+    <span class="badge">Offline · No upload</span>
+  </header>
+
+  <div class="grid">
+    <section class="card" aria-label="Input">
+      <h2>Input</h2>
+
+      <div class="row">
+        <label class="field">
+          <span>Focus keyphrase</span>
+          <input id="keyphrase" type="text" placeholder="e.g. on page seo" autocomplete="off">
+          <small>1 to 4 words works best.</small>
+        </label>
+        <label class="field">
+          <span>Slug</span>
+          <input id="slug" type="text" placeholder="e.g. on-page-seo-guide" autocomplete="off">
+        </label>
+      </div>
+
+      <label class="field">
+        <span>Synonyms <small style="display:inline">(optional, comma separated)</small></span>
+        <input id="synonyms" type="text" placeholder="e.g. on-page optimization, page seo" autocomplete="off">
+      </label>
+
+      <label class="field">
+        <span>Title</span>
+        <input id="pageTitle" type="text" placeholder="Main page title (this is the H1)" autocomplete="off">
+        <small>The main title of the page. It is treated as the H1 heading. A blog title is usually the H1.</small>
+      </label>
+
+      <label class="field">
+        <span>SEO title</span>
+        <input id="seoTitle" type="text" placeholder="Title shown in Google results" autocomplete="off">
+      </label>
+
+      <label class="field">
+        <span>Meta description</span>
+        <textarea id="metaDesc" rows="3" style="min-height:70px;font-family:inherit;font-size:13.5px" placeholder="Description shown in Google results (about 120–156 characters)"></textarea>
+      </label>
+
+      <label class="field">
+        <span>Site URL <small style="display:inline">(optional, to tell internal links apart)</small></span>
+        <input id="siteUrl" type="text" placeholder="e.g. https://example.com" autocomplete="off">
+      </label>
+
+      <label class="field">
+        <span>Page content (HTML or plain text)</span>
+        <textarea id="content" placeholder="Paste the full article HTML, or just the text. Headings like <h2> and links like <a href=&quot;/page&quot;> are read automatically."></textarea>
+        <small>Tip: paste page source (Ctrl+U) to check title, meta, headings, images and links together.</small>
+      </label>
+
+      <div class="actions">
+        <button id="analyze">Analyze</button>
+        <button id="sample" class="ghost">Load example</button>
+        <button id="clear" class="ghost">Clear</button>
+      </div>
+
+      <div class="counters" id="counters" hidden>
+        <div>Words: <b id="cWords">0</b></div>
+        <div>Keyphrase: <b id="cHits">0</b>×</div>
+        <div>Density: <b id="cDensity">0%</b></div>
+        <div>H1/H2/H3: <b id="cHeads">0/0/0</b></div>
+        <div>Links in/out: <b id="cLinks">0/0</b></div>
+      </div>
+
+      <div class="hint">Your text stays in this browser. Nothing is sent to a server.</div>
+      <div class="history" id="history" hidden></div>
+    </section>
+
+    <section class="card" aria-label="Analysis results">
+      <h2>Analysis results</h2>
+      <div id="results">
+        <p class="empty">Enter a keyphrase and content, then press Analyze.</p>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var STORE_KEY = "seoChecker.usedKeyphrases.v1";
+  var $ = function (id) { return document.getElementById(id); };
+
+  /* ---------- text helpers ---------- */
+
+  function normalize(text) {
+    return String(text || "")
+      .toLowerCase()
+      .replace(/[\u2018\u2019\u201c\u201d]/g, "")
+      .replace(/[_\-–—]+/g, " ")
+      .replace(/<[^>]*>/g, " ")
+      .replace(/[^\p{L}\p{N}\s]+/gu, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function words(text) {
+    var t = normalize(text);
+    return t ? t.split(" ").filter(Boolean).length : 0;
+  }
+
+  function escapeRe(s) {
+    return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  }
+
+  // Count occurrences of a term in normalized text, with letter/number boundaries.
+  function countTerm(text, term) {
+    var t = normalize(text);
+    var q = normalize(term);
+    if (!q || !t) return 0;
+    var re = new RegExp("(?<![\\p{L}\\p{N}])" + escapeRe(q) + "(?![\\p{L}\\p{N}])", "gu");
+    var m = t.match(re);
+    return m ? m.length : 0;
+  }
+
+  function hasTerm(text, term) {
+    return countTerm(text, term) > 0;
+  }
+
+  function pct(n) {
+    return Math.round(n * 10) / 10;
+  }
+
+  /* ---------- parsing ---------- */
+
+  function parseContent(raw) {
+    var src = String(raw || "");
+    var looksLikeHtml = /<([a-z][a-z0-9]*)\b[^>]*>/i.test(src);
+    var doc;
+
+    if (looksLikeHtml) {
+      doc = new DOMParser().parseFromString(src, "text/html");
+    } else {
+      // Plain text: detect markdown headings, headings by line, and bare URLs as links.
+      var urlRe = /(https?:\/\/[^\s<]+|www\.[^\s<]+)/gi;
+      function linkify(text) {
+        return String(text).replace(urlRe, function (u) {
+          var href = /^https?:\/\//i.test(u) ? u : "https://" + u;
+          return '<a href="' + href.replace(/"/g, "&quot;") + '">' + u + '</a>';
+        });
+      }
+      var lines = String(src).split(/\n/);
+      // First pass: split into blocks separated by blank lines.
+      var blocks = [];
+      var cur = [];
+      lines.forEach(function (ln) {
+        if (ln.trim() === "") {
+          if (cur.length) { blocks.push(cur.join("\n")); cur = []; }
+        } else {
+          cur.push(ln);
+        }
+      });
+      if (cur.length) blocks.push(cur.join("\n"));
+      if (!blocks.length) blocks = [src];
+
+      var htmlParts = [];
+      blocks.forEach(function (block, bi) {
+        var trimmed = block.trim();
+        if (!trimmed) return;
+        // Markdown headings
+        var md = trimmed.match(/^(#{1,3})\s+(.+)$/);
+        if (md) {
+          var level = md[1].length;
+          var tag = level === 1 ? "h1" : (level === 2 ? "h2" : "h3");
+          htmlParts.push("<" + tag + ">" + linkify(md[2].trim().replace(/&/g, "&amp;").replace(/</g, "&lt;")) + "</" + tag + ">");
+          return;
+        }
+        // Heading heuristic: a single short line, standalone block, not ending in sentence punctuation,
+        // only when there is more than one block in the document.
+        var singleLine = trimmed.indexOf("\n") === -1;
+        var isHeading = singleLine && blocks.length > 1 &&
+          trimmed.length > 0 && trimmed.length <= 100 &&
+          !/[.,;:!?]$/.test(trimmed) &&
+          !/^https?:\/\//i.test(trimmed);
+        if (isHeading) {
+          htmlParts.push("<h2>" + linkify(trimmed.replace(/&/g, "&amp;").replace(/</g, "&lt;")) + "</h2>");
+          return;
+        }
+        // Paragraph: join lines with spaces
+        var paraText = trimmed.replace(/\n+/g, " ").replace(/&/g, "&amp;").replace(/</g, "&lt;");
+        htmlParts.push("<p>" + linkify(paraText) + "</p>");
+      });
+      doc = new DOMParser().parseFromString("<body>" + htmlParts.join("") + "</body>", "text/html");
+    }
+
+    var body = doc.body || doc;
+    // remove noise
+    body.querySelectorAll("script,style,noscript,svg,iframe,template").forEach(function (n) { n.remove(); });
+
+    var h1 = [].slice.call(body.querySelectorAll("h1"));
+    var h2 = [].slice.call(body.querySelectorAll("h2"));
+    var h3 = [].slice.call(body.querySelectorAll("h3"));
+    var paragraphsEls = [].slice.call(body.querySelectorAll("p"));
+    var paragraphs = paragraphsEls
+      .map(function (p) { return p.textContent.replace(/\s+/g, " ").trim(); })
+      .filter(function (t) { return t.length > 0; });
+
+    var links = [].slice.call(body.querySelectorAll("a[href]")).map(function (a) {
+      return {
+        href: (a.getAttribute("href") || "").trim(),
+        text: a.textContent.replace(/\s+/g, " ").trim()
+      };
+    }).filter(function (l) {
+      return l.href && !/^(mailto:|tel:|javascript:)/i.test(l.href);
+    });
+
+    var images = [].slice.call(body.querySelectorAll("img")).map(function (img) {
+      return {
+        src: img.getAttribute("src") || "",
+        alt: img.getAttribute("alt")
+      };
+    });
+
+    var fullText = body.textContent.replace(/\s+/g, " ").trim();
+    var title = (doc.querySelector("title") && doc.querySelector("title").textContent.trim()) || "";
+    var metaEl = doc.querySelector('meta[name="description"]');
+    var meta = metaEl ? (metaEl.getAttribute("content") || "").trim() : "";
+
+    return {
+      title: title,
+      meta: meta,
+      h1: h1, h2: h2, h3: h3,
+      paragraphs: paragraphs,
+      links: links,
+      images: images,
+      text: fullText
+    };
+  }
+
+  function isInternal(href, siteUrl) {
+    var h = href.toLowerCase();
+    if (h.charAt(0) === "#" || h.indexOf("mailto:") === 0 || h.indexOf("tel:") === 0) return true;
+    if (h.indexOf("//") === 0) h = h.replace(/^\/\//, "http://");
+    if (/^https?:\/\//.test(h)) {
+      var base = String(siteUrl || "").trim();
+      if (!base) return false;
+      try {
+        var b = new URL(/^https?:\/\//.test(base) ? base : "https://" + base);
+        var u = new URL(h);
+        return u.host.replace(/^www\./, "") === b.host.replace(/^www\./, "");
+      } catch (e) {
+        return false;
+      }
+    }
+    return true; // relative link
+  }
+
+  /* ---------- used keyphrase memory ---------- */
+
+  function loadHistory() {
+    try {
+      var raw = localStorage.getItem(STORE_KEY);
+      var arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) { return []; }
+  }
+
+  function saveHistory(list) {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(list.slice(0, 100))); } catch (e) {}
+  }
+
+  function renderHistory() {
+    var el = $("history");
+    var list = loadHistory();
+    if (!list.length) { el.hidden = true; el.innerHTML = ""; return; }
+    el.hidden = false;
+    el.innerHTML = "Recently used keyphrases: " +
+      list.slice(0, 6).map(function (k) { return "<code>" + k.replace(/</g, "&lt;") + "</code>"; }).join(" ") +
+      ' <button type="button" class="ghost" id="clearHistory">Clear history</button>';
+    var btn = $("clearHistory");
+    if (btn) btn.addEventListener("click", function () {
+      saveHistory([]); renderHistory();
+    });
+  }
+
+  /* ---------- title width (approx. 20px Arial) ---------- */
+
+  function measureWidth(text) {
+    try {
+      var c = measureWidth.canvas || (measureWidth.canvas = document.createElement("canvas"));
+      var ctx = c.getContext("2d");
+      ctx.font = "600 20px Arial, sans-serif";
+      return Math.round(ctx.measureText(String(text || "")).width);
+    } catch (e) {
+      return String(text || "").length * 10;
+    }
+  }
+
+  /* ---------- checks ---------- */
+
+  function analyze() {
+    var keyphrase = $("keyphrase").value.trim();
+    var synonyms = $("synonyms").value.split(",")
+      .map(function (s) { return s.trim(); })
+      .filter(Boolean);
+    var slug = $("slug").value.trim();
+    var pageTitle = $("pageTitle").value.trim();
+    var seoTitle = $("seoTitle").value.trim();
+    var metaDesc = $("metaDesc").value.trim();
+    var siteUrl = $("siteUrl").value.trim();
+    var raw = $("content").value;
+
+    var page = parseContent(raw);
+
+    if (pageTitle) {
+      page.h1 = [{ textContent: pageTitle }];
+    }
+    if (!seoTitle) seoTitle = pageTitle || page.title;
+    if (!metaDesc) metaDesc = page.meta;
+
+    var results = [];
+    function add(title, status, msg) {
+      results.push({ title: title, status: status, msg: msg });
+    }
+
+    var kpWords = words(keyphrase);
+    var kpDone = keyphrase.length > 0;
+    var allText = page.text;
+    var totalWords = words(allText);
+    var hits = kpDone ? countTerm(allText, keyphrase) : 0;
+    var density = totalWords ? (hits / totalWords) * 100 : 0;
+
+    function matchAny(text) {
+      if (!kpDone) return false;
+      if (hasTerm(text, keyphrase)) return true;
+      return synonyms.some(function (s) { return hasTerm(text, s); });
+    }
+
+    /* 1. Keyphrase length */
+    if (!kpDone) {
+      add("Keyphrase length", "problem", "No focus keyphrase was set for this page. Set a keyphrase to calculate the SEO score.");
+    } else if (kpWords > 4) {
+      add("Keyphrase length", "problem", "The keyphrase has " + kpWords + " words. Use a shorter keyphrase of 1 to 4 words.");
+    } else {
+      add("Keyphrase length", "good", "Good job! The keyphrase has " + kpWords + (kpWords === 1 ? " word." : " words."));
+    }
+
+    /* 2. Keyphrase density */
+    if (!kpDone) {
+      add("Keyphrase density", "problem", "Please add both a keyphrase and some text containing the keyphrase.");
+    } else if (!totalWords) {
+      add("Keyphrase density", "problem", "There is no text on this page. Add your article content.");
+    } else if (density < 0.5) {
+      add("Keyphrase density", "problem", "The keyphrase appears " + hits + " time(s): density is " + pct(density) + "%. Use the keyphrase more often. Aim for 0.5% to 3%.");
+    } else if (density > 3) {
+      add("Keyphrase density", "problem", "The keyphrase appears " + hits + " time(s): density is " + pct(density) + "%, which is too high. Aim for 0.5% to 3%.");
+    } else {
+      add("Keyphrase density", "good", "Good job! The keyphrase appears " + hits + " time(s): density is " + pct(density) + "%.");
+    }
+
+    /* 3. Keyphrase in introduction */
+    var intro = page.paragraphs[0] || "";
+    if (!kpDone || !intro) {
+      add("Keyphrase in introduction", "problem", "Please add both a keyphrase and an introduction containing the keyphrase.");
+    } else if (!matchAny(intro)) {
+      add("Keyphrase in introduction", "improvement", "Your first paragraph does not contain the keyphrase. Add it once, early and naturally.");
+    } else {
+      add("Keyphrase in introduction", "good", "Good job! The keyphrase is in the first paragraph.");
+    }
+
+    /* 4. Keyphrase in SEO title */
+    var titleWidth = measureWidth(seoTitle);
+    if (!kpDone || !seoTitle) {
+      add("Keyphrase in SEO title", "problem", "Please add both a keyphrase and an SEO title beginning with the keyphrase.");
+    } else if (normalize(seoTitle).indexOf(normalize(keyphrase)) === 0) {
+      add("Keyphrase in SEO title", "good", "Good job! The keyphrase is at the start of the SEO title.");
+    } else if (matchAny(seoTitle)) {
+      add("Keyphrase in SEO title", "improvement", "The keyphrase is in the SEO title, but not at the start. Move it to the beginning.");
+    } else {
+      add("Keyphrase in SEO title", "problem", "The SEO title does not contain the keyphrase. Add it, ideally at the beginning.");
+    }
+
+    /* 5. SEO title width */
+    if (!seoTitle) {
+      add("SEO title width", "problem", "No SEO title was set. Add a title of about 40 to 60 characters.");
+    } else if (titleWidth > 600) {
+      add("SEO title width", "problem", "The SEO title is about " + titleWidth + "px wide. Google cuts long titles. Shorten it to 600px or less.");
+    } else if (titleWidth < 400) {
+      add("SEO title width", "improvement", "The SEO title is about " + titleWidth + "px wide. You can use more space, up to about 600px.");
+    } else {
+      add("SEO title width", "good", "Good job! The SEO title fits well (about " + titleWidth + "px).");
+    }
+
+    /* 6. Meta description length */
+    if (!metaDesc) {
+      add("Meta description length", "problem", "No meta description has been specified. Search engines will display copy from the page instead. Make sure to write one!");
+    } else if (metaDesc.length > 156) {
+      add("Meta description length", "problem", "The meta description is " + metaDesc.length + " characters long. Keep it at 156 characters or less.");
+    } else if (metaDesc.length < 120) {
+      add("Meta description length", "improvement", "The meta description is " + metaDesc.length + " characters long. Add some more text, up to about 156 characters.");
+    } else {
+      add("Meta description length", "good", "Good job! The meta description is " + metaDesc.length + " characters long.");
+    }
+
+    /* 7. Keyphrase in meta description */
+    if (!kpDone || !metaDesc) {
+      add("Keyphrase in meta description", "problem", "Please add both a keyphrase and a meta description containing the keyphrase.");
+    } else if (matchAny(metaDesc)) {
+      add("Keyphrase in meta description", "good", "Good job! The meta description contains the keyphrase.");
+    } else {
+      add("Keyphrase in meta description", "improvement", "The meta description does not contain the keyphrase. Add it once.");
+    }
+
+    /* 8. Keyphrase in slug */
+    var slugText = slug.replace(/^.*\//, "");
+    if (!kpDone || !slugText) {
+      add("Keyphrase in slug", "problem", "Please add both a keyphrase and a slug containing the keyphrase.");
+    } else if (matchAny(slugText)) {
+      add("Keyphrase in slug", "good", "Good job! The slug contains the keyphrase.");
+    } else {
+      add("Keyphrase in slug", "improvement", "The slug does not contain the keyphrase. Add it, for example: /" + normalize(keyphrase).split(" ").slice(0, 4).join("-") + "/");
+    }
+
+    /* 9. Keyphrase in subheadings */
+    var subheads = page.h2.concat(page.h3);
+    var subWithKp = subheads.filter(function (h) { return matchAny(h.textContent); }).length;
+    if (!kpDone || !subheads.length) {
+      add("Keyphrase in subheading", "problem", "Please add both a keyphrase and some text with H2 or H3 subheadings to receive relevant feedback.");
+    } else if (subWithKp === 0) {
+      add("Keyphrase in subheading", "problem", "None of your " + subheads.length + " subheadings contain the keyphrase. Add it to at least one H2 or H3.");
+    } else {
+      add("Keyphrase in subheading", "good", "Good job! " + subWithKp + " of " + subheads.length + " subheadings contain the keyphrase.");
+    }
+
+    /* 10. Keyphrase in image alt */
+    var images = page.images;
+    var altFilled = images.filter(function (im) { return (im.alt || "").trim().length > 0; });
+    var altWithKp = images.filter(function (im) { return im.alt && matchAny(im.alt); });
+    if (!images.length) {
+      add("Keyphrase in image alt attributes", "problem", "This page does not have images. Add some images with alt attributes that include the keyphrase.");
+    } else if (!kpDone) {
+      add("Keyphrase in image alt attributes", "problem", "Please add a keyphrase and images with alt attributes that include it.");
+    } else if (!altWithKp.length) {
+      add("Keyphrase in image alt attributes", "improvement", "No image alt text contains the keyphrase. Add it to at least one image alt text.");
+    } else {
+      add("Keyphrase in image alt attributes", "good", "Good job! " + altWithKp.length + " image alt text(s) contain the keyphrase.");
+    }
+
+    /* 11. Images / alt coverage */
+    if (!images.length) {
+      add("Images", "problem", "No images appear on this page. Add at least one image.");
+    } else if (!altFilled.length) {
+      add("Images", "problem", "Your images have no alt text. Add alt text to every image.");
+    } else if (altFilled.length < images.length) {
+      add("Images", "improvement", (images.length - altFilled.length) + " of " + images.length + " images have no alt text. Add alt text to all images.");
+    } else {
+      add("Images", "good", "Good job! All " + images.length + " image(s) have alt text.");
+    }
+
+    /* 12. Links */
+    var internal = page.links.filter(function (l) { return isInternal(l.href, siteUrl); });
+    var outbound = page.links.filter(function (l) { return !isInternal(l.href, siteUrl); });
+
+    if (!outbound.length) {
+      add("Outbound links", "problem", "No outbound links appear in this page. Add some!");
+    } else {
+      add("Outbound links", "good", "Good job! This page has " + outbound.length + " outbound link(s).");
+    }
+
+    if (!internal.length) {
+      add("Internal links", "problem", "No internal links appear in this page, make sure to add some!");
+    } else {
+      add("Internal links", "good", "Good job! This page has " + internal.length + " internal link(s).");
+    }
+
+    /* 13. Competing links */
+    if (!kpDone) {
+      add("Competing links", "improvement", "Add a keyphrase to check the anchor texts of your links.");
+    } else {
+      var competing = page.links.filter(function (l) { return l.text && hasTerm(l.text, keyphrase); });
+      if (competing.length) {
+        add("Competing links", "problem", competing.length + " link(s) use the keyphrase as anchor text. Link to this page with that text instead, or change the anchor text.");
+      } else {
+        add("Competing links", "good", "Good job! No links use the keyphrase or a synonym as their anchor text.");
+      }
+    }
+
+    /* 14. Single title (H1) */
+    if (page.h1.length === 1) {
+      add("Single title", "good", "Good job! You don't have multiple H1 headings.");
+    } else if (page.h1.length === 0) {
+      add("Single title", "problem", "This page has no H1 heading. Add exactly one H1 with the main topic.");
+    } else {
+      add("Single title", "problem", "This page has " + page.h1.length + " H1 headings. Keep just one.");
+    }
+
+    /* 15. Keyphrase in H1 (extra, Yoast style) */
+    if (kpDone && page.h1.length === 1) {
+      if (matchAny(page.h1[0].textContent)) {
+        add("Keyphrase in H1", "good", "Good job! The H1 contains the keyphrase.");
+      } else {
+        add("Keyphrase in H1", "improvement", "The H1 does not contain the keyphrase. Add it to the main heading.");
+      }
+    }
+
+    /* 16. Text length */
+    if (totalWords >= 300) {
+      add("Text length", "good", "Good job! The text contains " + totalWords + " words.");
+    } else if (totalWords >= 150) {
+      add("Text length", "improvement", "The text contains " + totalWords + " words. Aim for at least 300 words.");
+    } else {
+      add("Text length", "problem", "The text contains only " + totalWords + " words. Add more useful content, at least 300 words.");
+    }
+
+    /* 17. Previously used keyphrase */
+    var history = loadHistory();
+    if (!kpDone) {
+      add("Previously used keyphrase", "problem", "No focus keyphrase was set for this page. Please add a focus keyphrase you haven't used before on other content.");
+    } else if (history.indexOf(normalize(keyphrase)) !== -1) {
+      add("Previously used keyphrase", "problem", "You have used this keyphrase before. Use a different keyphrase so pages do not compete with each other.");
+    } else {
+      add("Previously used keyphrase", "good", "Good job! You have not used this keyphrase on other content.");
+    }
+
+    /* store keyphrase */
+    if (kpDone) {
+      var norm = normalize(keyphrase);
+      var list = history.filter(function (k) { return k !== norm; });
+      list.unshift(norm);
+      saveHistory(list);
+      renderHistory();
+    }
+
+    render(page, results, { totalWords: totalWords, hits: hits, density: density, internal: internal.length, outbound: outbound.length, seoTitle: seoTitle, metaDesc: metaDesc });
+  }
+
+  /* ---------- render ---------- */
+
+  function render(page, results, stats) {
+    var problems = results.filter(function (r) { return r.status === "problem"; });
+    var improvements = results.filter(function (r) { return r.status === "improvement"; });
+    var goods = results.filter(function (r) { return r.status === "good"; });
+
+    var total = results.length || 1;
+    // Yoast-like weighting: good 9, improvement 6, problem 3
+    var points = goods.length * 9 + improvements.length * 6 + problems.length * 3;
+    var score = Math.round((points / (total * 9)) * 100);
+    var label, color;
+    if (score >= 80) { label = "Good SEO"; color = "#43a047"; }
+    else if (score >= 50) { label = "Needs improvement"; color = "#e8a33d"; }
+    else { label = "Not good"; color = "#c0392b"; }
+
+    var out = "";
+    out += '<div class="score">' +
+      '<div class="ring" style="--p:' + score + ';--c:' + color + '"><span>' + score + '</span></div>' +
+      '<div><h3>' + label + '</h3><p>' + problems.length + " problems, " + improvements.length +
+      " improvements, " + goods.length + " good results.</p></div></div>";
+
+    out += group("Problems", problems, problems.length ? "closed" : "");
+    out += group("Improvements", improvements, "");
+    out += group("Good results", goods, "");
+
+    if (stats) {
+      $("counters").hidden = false;
+      $("cWords").textContent = stats.totalWords;
+      $("cHits").textContent = stats.hits;
+      $("cDensity").textContent = pct(stats.density) + "%";
+      $("cHeads").textContent = page.h1.length + "/" + page.h2.length + "/" + page.h3.length;
+      $("cLinks").textContent = stats.internal + "/" + stats.outbound;
+    }
+
+    var box = $("results");
+    box.innerHTML = out;
+
+    // collapsible groups
+    [].slice.call(box.querySelectorAll(".group h4")).forEach(function (h) {
+      h.addEventListener("click", function () {
+        var g = h.parentNode;
+        if (g.classList.contains("closed")) g.classList.remove("closed");
+        else g.classList.add("closed");
+      });
+    });
+  }
+
+  function group(name, items, extraClass) {
+    if (!items.length) {
+      return '<div class="group ' + extraClass + '"><h4>' + name + ' <span class="count">(0)</span></h4>' +
+        '<ul class="checks"><li><span class="msg">None.</span></li></ul></div>';
+    }
+    var rows = items.map(function (r) {
+      return '<li><span class="dot ' + r.status + '"></span><div>' +
+        '<div class="check-title">' + r.title + '</div>' +
+        '<div class="msg">' + r.msg + '</div></div></li>';
+    }).join("");
+    return '<div class="group ' + extraClass + '"><h4><span class="chev">▾</span> ' + name +
+      ' <span class="count">(' + items.length + ')</span></h4><ul class="checks">' + rows + '</ul></div>';
+  }
+
+  /* ---------- example ---------- */
+
+  var SAMPLE = {
+    keyphrase: "on page seo",
+    synonyms: "on-page optimization, page seo",
+    slug: "on-page-seo-guide",
+    siteUrl: "https://example.com",
+    pageTitle: "On page SEO: a simple guide",
+    seoTitle: "On page SEO: a simple guide for beginners",
+    metaDesc: "Learn on page SEO step by step: keyphrases, titles, headings, internal links and image alt text. A simple guide for bloggers and writers.",
+    content: [
+      '<article>',
+      '<h1>On page SEO: a simple guide</h1>',
+      '<p>On page SEO is the work you do inside a page to help it rank. It covers the keyphrase, the title, the headings, the links and the images. You do not need a big budget or a plugin subscription to do it well. This guide shows each step in a simple way, with examples you can copy for your own blog.</p>',
+      '<h2>How to choose the on page SEO keyphrase</h2>',
+      '<p>Pick one main keyphrase for the page. Ask what a reader would type into Google to find this exact answer. Then use that keyphrase in the title, the first paragraph and at least one subheading. Do not repeat it too often. A density of 0.5% to 3% is enough. Write for the reader first, then check the numbers. If a sentence sounds strange, rewrite it instead of adding the keyphrase again.</p>',
+      '<p>Long pages can target one main keyphrase and a few related words. Put those related words in synonyms, so the tool accepts them too. This keeps the text natural and still tells search engines what the page is about. A clear topic beats a long list of repeated words on every page you publish.</p>',
+      '<h2>Write clear headings</h2>',
+      '<p>Use one H1 and add H2 and H3 headings for each section. Good headings help readers and search engines understand the page. Keep each heading short. Put the keyphrase in one or two headings only, and make the other headings describe the section in plain words. A reader who scans only the headings should still follow the story of the page.</p>',
+      '<h3>Links and images</h3>',
+      '<p>Add one or two internal links to related pages, and one outbound link to a trusted source. Use anchor text that says where the link goes. Add images with alt text that describes the picture, and include the keyphrase in at least one alt text where it fits. These small steps make the page easier to use and easier to understand.</p>',
+      '<img src="/images/on-page-seo.png" alt="On page SEO checklist for bloggers">',
+      '<p>Check your work with the <a href="/seo-checklist">SEO checklist</a>. You can also read the <a href="https://developers.google.com/search/docs">Google Search documentation</a> for more detail. Run the on page SEO checks again after each edit, and fix the problems in the order they appear. Small fixes, done one at a time, give the best result.</p>',
+      '<h2>Meta description and slug</h2>',
+      '<p>The slug is the last part of the page address. Keep it short, use lower case letters and hyphens, and put the keyphrase in it. The meta description is the short text under the title in Google. Write about 120 to 156 characters, include the keyphrase once, and say what the reader gets from the page. These two fields are small, but they decide if a reader clicks your result or the next one.</p>',
+      '</article>'
+    ].join("")
+  };
+
+  /* ---------- wiring ---------- */
+
+  function run() {
+    if (!$("keyphrase").value.trim()) {
+      $("keyphrase").focus();
+    }
+    analyze();
+  }
+
+  $("analyze").addEventListener("click", run);
+
+  $("sample").addEventListener("click", function () {
+    $("keyphrase").value = SAMPLE.keyphrase;
+    $("synonyms").value = SAMPLE.synonyms;
+    $("slug").value = SAMPLE.slug;
+    $("siteUrl").value = SAMPLE.siteUrl;
+    $("pageTitle").value = SAMPLE.pageTitle;
+    $("seoTitle").value = SAMPLE.seoTitle;
+    $("metaDesc").value = SAMPLE.metaDesc;
+    $("content").value = SAMPLE.content;
+    analyze();
+  });
+
+  $("clear").addEventListener("click", function () {
+    ["keyphrase", "synonyms", "slug", "siteUrl", "pageTitle", "seoTitle", "metaDesc", "content"].forEach(function (id) {
+      $(id).value = "";
+    });
+    $("counters").hidden = true;
+    $("results").innerHTML = '<p class="empty">Enter a keyphrase and content, then press Analyze.</p>';
+  });
+
+  // Ctrl+Enter runs the analysis
+  document.addEventListener("keydown", function (e) {
+    if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); analyze(); }
+  });
+
+  renderHistory();
+})();
+</script>
+<footer class="site-footer">by Yuvraj Yadav</footer>
+</body>
+</html>

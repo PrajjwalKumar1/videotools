@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart Content Matcher</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <h1>Smart Content Matcher</h1>
+    <p class="sub">Compare website text with the reference file.</p>
+  </div>
+  <div class="top-actions">
+    <div class="segmented" role="group" aria-label="Check mode">
+      <button type="button" data-mode="fast" class="seg">Fast check (no AI)</button>
+      <button type="button" data-mode="smart" class="seg active">Smart check (AI)</button>
+    </div>
+    <button type="button" id="btn-settings" class="btn">Settings</button>
+  </div>
+</header>
+
+<main>
+  <section class="inputs">
+    <div class="panel">
+      <div class="panel-head">
+        <h2>1. Reference file</h2>
+        <span id="ref-status" class="hint">No reference yet</span>
+      </div>
+      <label class="file-drop">
+        <input type="file" id="file-input" accept=".docx,.pdf,.txt,.md,text/plain">
+        <span>Choose a .docx, .pdf or .txt file</span>
+      </label>
+      <textarea id="ref-text" rows="8" placeholder="or paste the reference text here. It is saved on this computer."></textarea>
+      <div class="row">
+        <span id="ref-count" class="hint"></span>
+        <button type="button" id="btn-clear-ref" class="btn small">Clear reference</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <h2>2. Website page text</h2>
+        <span id="web-count" class="hint"></span>
+      </div>
+      <label class="field-label" for="page-label">Page label (optional)</label>
+      <input id="page-label" type="text" placeholder="Home, Guidelines...">
+      <textarea id="web-text" rows="8" placeholder="Paste the text copied from the website page. The check starts on paste."></textarea>
+      <div class="row">
+        <span id="web-status" class="hint">Comparison starts when you paste.</span>
+        <button type="button" id="btn-compare" class="btn primary">Compare now</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="progress-wrap" class="progress-wrap" hidden>
+    <div class="progress-line">
+      <span id="progress-text">Checking...</span>
+      <button id="btn-cancel" class="btn small" type="button">Cancel</button>
+    </div>
+    <div class="bar"><div id="progress-bar" class="bar-fill"></div></div>
+  </section>
+
+  <section id="summary" class="summary" hidden></section>
+  <section id="notices" class="notices" hidden></section>
+
+  <section id="results" class="results" hidden>
+    <div class="results-head">
+      <h2>Side-by-side</h2>
+      <div class="row">
+        <button id="btn-copy" class="btn small" type="button">Copy issue list</button>
+        <button id="btn-csv" class="btn small" type="button">Download CSV</button>
+      </div>
+    </div>
+    <div class="side">
+      <div class="side-col">
+        <h3>Reference file <span class="legend green">green = file text</span></h3>
+        <div id="file-view" class="text-view"></div>
+      </div>
+      <div class="side-col">
+        <h3>Website <span class="legend red">red = website text</span></h3>
+        <div id="web-view" class="text-view"></div>
+      </div>
+    </div>
+
+    <h2 id="issues-title">Issues</h2>
+    <div id="issue-list" class="issue-list"></div>
+
+    <div id="grey-wrap" hidden>
+      <h2>Possible differences (check manually)</h2>
+      <p class="hint">The AI check did not explain these word differences.</p>
+      <ul id="grey-list" class="grey-list"></ul>
+    </div>
+  </section>
+</main>
+
+<dialog id="settings-dialog" class="dialog">
+  <form id="settings-form">
+    <h2>Settings</h2>
+
+    <label class="field-label" for="set-provider">First provider</label>
+    <select id="set-provider">
+      <option value="gemini">Google Gemini (free tier)</option>
+      <option value="groq">Groq (free tier)</option>
+    </select>
+
+    <fieldset>
+      <legend>Google Gemini</legend>
+      <label class="field-label" for="set-gemini-key">API key</label>
+      <input id="set-gemini-key" type="password" autocomplete="off" placeholder="Paste the key from aistudio.google.com/apikey">
+      <label class="field-label" for="set-gemini-model">Model id</label>
+      <input id="set-gemini-model" type="text" placeholder="gemini-3.5-flash-lite">
+      <p class="hint">Model ids change. Check the model list in Google AI Studio.</p>
+    </fieldset>
+
+    <fieldset>
+      <legend>Groq (backup)</legend>
+      <label class="field-label" for="set-groq-key">API key</label>
+      <input id="set-groq-key" type="password" autocomplete="off" placeholder="Paste the key from console.groq.com/keys">
+      <label class="field-label" for="set-groq-model">Model id</label>
+      <input id="set-groq-model" type="text" placeholder="openai/gpt-oss-120b">
+    </fieldset>
+
+    <label class="field-label" for="set-strictness">Strictness</label>
+    <select id="set-strictness">
+      <option value="normal">Normal: show all issues</option>
+      <option value="strict">Strict: hide low-severity wording notes</option>
+    </select>
+
+    <p id="key-state" class="hint saved">No key saved yet.</p>
+    <p class="hint">A key is saved in this browser when you type it. You do not need to paste it again, even after a reload. Do not check unpublished or confidential material on a free tier: the provider may use the text to improve its models.</p>
+
+    <div class="dialog-actions">
+      <button type="button" id="btn-test-ai" class="btn">Test AI</button>
+      <span class="grow"></span>
+      <button type="button" id="btn-forget-keys" class="btn small">Forget saved keys</button>
+      <button type="button" id="btn-settings-cancel" class="btn">Close</button>
+      <button type="submit" class="btn primary">Save</button>
+    </div>
+    <p id="test-result" class="hint"></p>
+  </form>
+</dialog>
+
+<script src="https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
+<script src="js/normalize.js"></script>
+<script src="js/locate.js"></script>
+<script src="js/diff.js"></script>
+<script src="js/store.js"></script>
+<script src="js/ai.js"></script>
+<script src="js/ingest.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

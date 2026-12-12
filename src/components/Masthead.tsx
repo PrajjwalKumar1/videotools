@@ -30,7 +30,13 @@ export default function Masthead() {
             >
               {l.name}
             </Link>
-          ))}
+                      ))}
+          <a
+            href="/tools/"
+            className="border-b border-transparent pb-px text-ink-muted transition-colors hover:text-ink"
+          >
+            All tools
+          </a>
         </nav>
       </div>
     </header>

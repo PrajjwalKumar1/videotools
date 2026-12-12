@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+
+<!-- =============================================================
+     SAM INTERNATIONAL 2026 — BASE TEMPLATE
+
+     Every page copies this file and replaces only the block marked
+     "PAGE CONTENT GOES HERE". The header, the footer, the palette and
+     the fonts are identical on every page and should not be edited
+     page by page.
+
+     Converter rules this shell obeys (see HTML-BRIEF in the Matheletics
+     folder for the full list):
+       - flat CSS selectors only: one tag or one class, no descendant,
+         no combinator, no pseudo-class, no @media carrying design
+       - a painted box holds exactly ONE child, or is a cell in a grid
+         of two or more cells
+       - no <ul>/<li> for styled cards — listWidget() strips every class
+       - no clamp() / vw: px, rem, em or % only
+       - headings are one colour; the accent goes in the eyebrow line
+         above, which is its own widget and keeps its own colour
+       - layout proportions come from the Tailwind grid classes; the
+         stylesheet never declares tracks for those containers
+       - no `sticky` / `fixed` in a class except on the page header,
+         which Free mode skips anyway
+     ============================================================= -->
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>The 4th SAM INTERNATIONAL | Sports Arts Music | CMS Lucknow</title>
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<!-- CMS branding fonts: Lora (main headlines), Open Sans (titles), Carlito (body copy) -->
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;0,700;1,400;1,700&amp;family=Open+Sans:ital,wght@0,400;0,600;0,700;1,400&amp;family=Carlito:ital,wght@0,400;0,700;1,400;1,700&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            deepnavy: '#07194B',
+            royal: '#13437E',
+            cyan: '#2FE3FD',
+            pink: '#F52987',
+            gold: '#F2B50A',
+            lightsky: '#E4F7FD',
+            lightgrey: '#EEF1F5',
+            neutraltext: '#2B3445',
+          },
+          fontFamily: {
+            serif: ['Lora', 'serif'],
+            sans: ['"Open Sans"', 'sans-serif'],
+            body: ['Carlito', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    /* ---- CMS branding typography ----
+       Main headlines .......... Lora Bold
+       Titles / subheads ....... Open Sans Bold
+       Body copy ............... Carlito
+       Palette sampled from the event banner — see PALETTE.md */
+    body {
+      font-family: 'Carlito', sans-serif;
+      color: #2B3445;
+      background-color: #FFFFFF;
+      margin: 0;
+      padding: 0;
+      -webkit-font-smoothing: antialiased;
+    }
+    html { scroll-behavior: smooth; scroll-padding-top: 96px; }
+
+    .heading-lora { font-family: 'Lora', serif; }
+    .title-sans { font-family: 'Open Sans', sans-serif; }
+    nav a, nav button, .btn-royal, .btn-gold { font-family: 'Open Sans', sans-serif; }
+
+    .body-copy { font-size: 18px; line-height: 1.75; }
+    .lead-copy { font-size: 21px; line-height: 1.65; }
+
+    /* Figures already present in the copy, lifted visually only. */
+    .figure-hi { color: #13437E; font-weight: 700; }
+    .figure-hi-dark { color: #2FE3FD; font-weight: 700; }
+    /* The part of a supplied line that reads as a name or a title. */
+    .lead-in { font-family: 'Open Sans', sans-serif; font-weight: 700; color: #07194B; }
+
+    /* ---------- Desktop dropdown menus ----------
+       Mockup only. In WordPress the header and its menus come from the theme,
+       because Elementor Free has no Nav Menu widget and no Theme Builder. */
+    .nav-item > .nav-panel { display: none; }
+    .nav-item:hover > .nav-panel,
+    .nav-item:focus-within > .nav-panel { display: block; }
+
+    /* White on royal is 9.8:1. Cyan is never a button fill — it is too light
+       to carry white text; it is an accent on navy. */
+    .btn-royal {
+      background-color: #13437E; color: #FFFFFF; font-weight: 600; font-size: 16px;
+      padding: 14px 32px; border-radius: 3px; display: inline-flex;
+      align-items: center; justify-content: center; text-decoration: none;
+      transition: background-color 0.2s ease;
+    }
+    .btn-royal:hover { background-color: #07194B; }
+    .btn-gold {
+      background-color: #F2B50A; color: #07194B; font-weight: 600; font-size: 16px;
+      padding: 14px 32px; border-radius: 3px; display: inline-flex;
+      align-items: center; justify-content: center; text-decoration: none;
+      transition: background-color 0.2s ease;
+    }
+    .btn-gold:hover { background-color: #DCA408; }
+
+    /* ---------- Page title bar ---------- */
+    .sam-title{background:#07194B;padding:64px 24px}
+    .sam-container{width:100%;max-width:1200px;margin:0 auto}
+    .sam-eyebrow{font-family:'Open Sans',sans-serif;color:#2FE3FD;font-size:13px;font-weight:700;letter-spacing:2px;text-transform:uppercase;margin:0 0 14px}
+    .sam-h1{font-family:'Lora',serif;color:#FFFFFF;font-size:48px;line-height:1.15;font-weight:700;margin:0}
+    .sam-title-line{width:72px;height:3px;background:#2FE3FD;margin-top:24px}
+
+    /* ---------- Section shells ---------- */
+    .sam-section{padding:72px 24px}
+    .sam-bg-white{background:#FFFFFF}
+    .sam-bg-sky{background:#E4F7FD}
+    .sam-bg-grey{background:#EEF1F5}
+    .sam-bg-navy{background:#07194B}
+    .sam-h2{font-family:'Lora',serif;color:#07194B;font-size:36px;line-height:1.2;font-weight:700;margin:0}
+    .sam-h2-light{font-family:'Lora',serif;color:#FFFFFF;font-size:36px;line-height:1.2;font-weight:700;margin:0}
+    .sam-rule{width:64px;height:3px;background:#13437E;margin:18px 0 38px}
+    .sam-rule-light{width:64px;height:3px;background:#2FE3FD;margin:18px 0 38px}
+    .sam-para{font-family:'Carlito',sans-serif;color:#2B3445;font-size:18px;line-height:1.75;margin:0 0 22px}
+    .sam-para-light{font-family:'Carlito',sans-serif;color:#E8EEF6;font-size:18px;line-height:1.75;margin:0 0 22px}
+
+    /* ---------- Cards. Each one is a grid cell, so its background and
+         border land on the Elementor column. ---------- */
+    .sam-card{background:#FFFFFF;border:1px solid #13437E;padding:24px 26px}
+    .sam-card-sports{background:#FFFFFF;border:1px solid #F52987;padding:24px 26px}
+    .sam-card-arts{background:#FFFFFF;border:1px solid #2FE3FD;padding:24px 26px}
+    .sam-card-music{background:#FFFFFF;border:1px solid #F2B50A;padding:24px 26px}
+    .sam-card-no{font-family:'Lora',serif;color:#9FC2E4;font-size:30px;font-weight:700;line-height:1;margin:0 0 14px}
+    .sam-card-title{font-family:'Open Sans',sans-serif;color:#07194B;font-size:19px;font-weight:700;line-height:1.35;margin:0 0 10px}
+    .sam-card-text{font-family:'Carlito',sans-serif;color:#2B3445;font-size:17px;line-height:1.7;margin:0}
+
+    .sam-link{color:#13437E;font-weight:700;text-decoration:none}
+
+    @media(max-width:767px){
+      .sam-title{padding:46px 20px}
+      .sam-h1{font-size:33px}
+      .sam-section{padding:46px 20px}
+      .sam-h2,.sam-h2-light{font-size:28px}
+      .sam-para,.sam-para-light{font-size:17px}
+      .sam-card,.sam-card-sports,.sam-card-arts,.sam-card-music{padding:20px 22px}
+    }
+  </style>
+</head>
+<body class="w-full max-w-[1920px] mx-auto overflow-x-hidden bg-white">
+
+<!-- ==========================================
+     HEADER — identical on every page.
+     Elementor Free has no Nav Menu widget, so the real header comes from
+     the WordPress theme. This is the design reference.
+     ========================================== -->
+<header class="w-full bg-white border-b border-gray-100 sticky top-0 z-50">
+<div class="max-w-[1440px] w-full h-[64px] lg:h-[80px] mx-auto px-5 lg:px-6 flex items-center justify-between">
+<div class="flex items-center gap-4 xl:gap-5 min-w-0">
+<div class="flex items-center gap-3 shrink-0">
+<div class="w-10 h-10 lg:w-12 lg:h-12 rounded-full bg-deepnavy flex items-center justify-center text-white font-bold text-xs lg:text-sm border-2 border-cyan shadow-sm shrink-0">
+<span class="tracking-tighter">CMS</span>
+</div>
+<div class="hidden sm:flex xl:hidden 2xl:flex flex-col min-w-0">
+<span class="font-bold text-deepnavy text-[13px] lg:text-[15px] leading-tight tracking-wide uppercase">City Montessori School</span>
+<span class="text-[11px] lg:text-xs text-royal font-semibold">Asharfabad &amp; Ayodhya Road Campuses</span>
+</div>
+</div>
+<div class="hidden md:block xl:hidden 2xl:block h-8 w-[1px] bg-gray-200 shrink-0"></div>
+<div class="flex items-center gap-2.5 shrink-0">
+<div class="w-9 h-9 lg:w-10 lg:h-10 rounded bg-royal flex items-center justify-center text-white font-serif font-bold text-base lg:text-lg shadow-sm">
+          S
+        </div>
+<div class="flex flex-col">
+<span class="heading-lora text-deepnavy font-bold text-base lg:text-lg leading-none tracking-wider">SAM <span class="text-royal">2026</span></span>
+<span class="hidden sm:block text-[10px] text-gray-500 uppercase tracking-wider font-semibold mt-1">Sports Arts Music</span>
+</div>
+</div>
+</div>
+<!-- TODO: the nav is a starting point — finalise it once the page list is settled -->
+<nav aria-label="Main" class="hidden xl:flex items-center gap-5 2xl:gap-7">
+<a aria-label="Home" class="text-royal hover:text-deepnavy transition-colors flex items-center" href="code.html#home">
+<svg class="w-[22px] h-[22px]" fill="currentColor" viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"></path></svg>
+</a>
+<div class="nav-item relative">
+<a class="text-neutraltext font-semibold text-[14px] 2xl:text-[15px] hover:text-royal transition-colors flex items-center gap-1" href="code.html#about">About
+<svg class="w-3.5 h-3.5 opacity-70" fill="currentColor" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5z"></path></svg>
+</a>
+<div class="nav-panel absolute left-0 top-full pt-4">
+<div class="bg-white border border-gray-100 rounded shadow-xl min-w-[230px] py-2">
+<a class="block px-5 py-2.5 text-[14px] text-neutraltext font-semibold hover:bg-lightsky hover:text-royal transition-colors" href="#event-concept">Event Concept</a>
+<a class="block px-5 py-2.5 text-[14px] text-neutraltext font-semibold hover:bg-lightsky hover:text-royal transition-colors" href="#host-campus">Host Campus</a>
+</div>
+</div>
+</div>
+<a class="text-neutraltext font-semibold text-[14px] 2xl:text-[15px] hover:text-royal transition-colors" href="code.html#messages">Messages</a>
+<div class="nav-item relative">
+<a class="text-neutraltext font-semibold text-[14px] 2xl:text-[15px] hover:text-royal transition-colors flex items-center gap-1" href="#event-details">Event Details
+<svg class="w-3.5 h-3.5 opacity-70" fill="currentColor" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5z"></path></svg>
+</a>
+<div class="nav-panel absolute left-0 top-full pt-4">
+<div class="bg-white border border-gray-100 rounded shadow-xl min-w-[230px] py-2">
+<a class="block px-5 py-2.5 text-[14px] text-neutraltext font-semibold hover:bg-lightsky hover:text-royal transition-colors" href="#schedule">Schedule</a>
+<a class="block px-5 py-2.5 text-[14px] text-neutraltext font-semibold hover:bg-lightsky hover:text-royal transition-colors" href="#rules">Rules &amp; Regulations</a>
+</div>
+</div>
+</div>
+<a class="text-neutraltext font-semibold text-[14px] 2xl:text-[15px] hover:text-royal transition-colors" href="code.html#events">Events</a>
+<a class="text-neutraltext font-semibold text-[14px] 2xl:text-[15px] hover:text-royal transition-colors" href="#glimpses">Glimpses</a>
+<a class="text-neutraltext font-semibold text-[14px] 2xl:text-[15px] hover:text-royal transition-colors" href="code.html#contact">Contact Us</a>
+</nav>
+<button aria-controls="mobileNav" aria-expanded="false" aria-label="Open menu" class="xl:hidden w-11 h-11 -mr-2 flex items-center justify-center text-deepnavy shrink-0" id="navToggle" type="button">
+<svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
+</button>
+</div>
+<nav aria-label="Main" class="hidden xl:hidden border-t border-gray-100 bg-white px-5 pb-4 pt-2 max-h-[70vh] overflow-y-auto" id="mobileNav">
+<a class="block py-3 border-b border-gray-100 text-royal font-bold text-[16px]" href="code.html#home">Home</a>
+<div class="border-b border-gray-100">
+<button aria-expanded="false" class="w-full flex items-center justify-between py-3 text-neutraltext font-semibold text-[16px] text-left" data-mob-toggle="" type="button">About
+<svg class="w-4 h-4 opacity-70 transition-transform" fill="currentColor" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5z"></path></svg>
+</button>
+<div class="hidden pb-2 pl-4" data-mob-panel="">
+<a class="block py-2 text-[15px] text-neutraltext" href="#event-concept">Event Concept</a>
+<a class="block py-2 text-[15px] text-neutraltext" href="#host-campus">Host Campus</a>
+</div>
+</div>
+<a class="block py-3 border-b border-gray-100 text-neutraltext font-semibold text-[16px]" href="code.html#messages">Messages</a>
+<div class="border-b border-gray-100">
+<button aria-expanded="false" class="w-full flex items-center justify-between py-3 text-neutraltext font-semibold text-[16px] text-left" data-mob-toggle="" type="button">Event Details
+<svg class="w-4 h-4 opacity-70 transition-transform" fill="currentColor" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5z"></path></svg>
+</button>
+<div class="hidden pb-2 pl-4" data-mob-panel="">
+<a class="block py-2 text-[15px] text-neutraltext" href="#schedule">Schedule</a>
+<a class="block py-2 text-[15px] text-neutraltext" href="#rules">Rules &amp; Regulations</a>
+</div>
+</div>
+<a class="block py-3 border-b border-gray-100 text-neutraltext font-semibold text-[16px]" href="code.html#events">Events</a>
+<a class="block py-3 border-b border-gray-100 text-neutraltext font-semibold text-[16px]" href="#glimpses">Glimpses</a>
+<a class="block py-3 text-neutraltext font-semibold text-[16px]" href="code.html#contact">Contact Us</a>
+</nav>
+</header>
+<script>
+    (function () {
+      var toggle = document.getElementById('navToggle');
+      var menu = document.getElementById('mobileNav');
+      if (!toggle || !menu) return;
+      function setOpen(open) {
+        menu.classList.toggle('hidden', !open);
+        toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+      }
+      toggle.addEventListener('click', function () { setOpen(menu.classList.contains('hidden')); });
+      menu.querySelectorAll('[data-mob-toggle]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var panel = btn.parentNode.querySelector('[data-mob-panel]');
+          var open = panel.classList.contains('hidden');
+          panel.classList.toggle('hidden', !open);
+          btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+          var caret = btn.querySelector('svg');
+          if (caret) caret.style.transform = open ? 'rotate(180deg)' : '';
+        });
+      });
+      menu.addEventListener('click', function (e) { if (e.target.tagName === 'A') setOpen(false); });
+      window.addEventListener('resize', function () { if (window.innerWidth >= 1280) setOpen(false); });
+    })();
+  </script>
+
+<!-- ==========================================
+     SECTION 1: Page Title
+     Internal pages keep this bar. The home page replaces it with the hero.
+     ========================================== -->
+<section class="sam-title" style="background-image:url('images/pattern-sam-light.svg');background-repeat:repeat">
+  <div class="sam-container">
+    <p class="sam-eyebrow">Sports Arts Music</p>
+    <h1 class="sam-h1">The 4th SAM INTERNATIONAL</h1>
+    <div class="sam-title-line"></div>
+  </div>
+</section>
+
+<!-- ==========================================
+     SECTION 2: PAGE CONTENT GOES HERE
+     Swatch strip below is a placeholder so the palette can be checked —
+     delete it when real content arrives.
+     ========================================== -->
+<section class="sam-section sam-bg-white">
+  <div class="sam-container">
+    <h2 class="sam-h2">Palette check</h2>
+    <div class="sam-rule"></div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5 lg:gap-6">
+      <div class="sam-card-sports">
+        <p class="sam-card-title">Sports</p>
+        <p class="sam-card-text">pink #F52987 — sampled from (SPORTS on the banner.</p>
+      </div>
+      <div class="sam-card-arts">
+        <p class="sam-card-title">Arts</p>
+        <p class="sam-card-text">cyan #2FE3FD — the SAM wordmark, the tagline and the date pill.</p>
+      </div>
+      <div class="sam-card-music">
+        <p class="sam-card-title">Music</p>
+        <p class="sam-card-text">gold #F2B50A — MUSIC) and the Organised by pill border.</p>
+      </div>
+      <div class="sam-card">
+        <p class="sam-card-title">Primary</p>
+        <p class="sam-card-text">royal #13437E — buttons and links. White on it is 9.8:1.</p>
+      </div>
+    </div>
+    <div class="mt-9 flex flex-col sm:flex-row gap-4 sm:gap-6">
+      <a class="btn-royal shadow-md w-full sm:w-auto sm:min-w-[240px]" href="#">Primary button</a>
+      <a class="btn-gold shadow-md w-full sm:w-auto sm:min-w-[240px]" href="#">Secondary button</a>
+    </div>
+  </div>
+</section>
+
+<!-- ==========================================
+     SECTION 3: Dark band sample — delete with the swatch strip above
+     ========================================== -->
+<section class="sam-section sam-bg-navy" style="background-image:url('images/pattern-sam-light.svg');background-repeat:repeat">
+  <div class="sam-container">
+    <p class="sam-eyebrow">United with Creativity</p>
+    <h2 class="sam-h2-light">20th to 23rd December 2026</h2>
+    <div class="sam-rule-light"></div>
+    <p class="sam-para-light">Organised by CMS Asharfabad Campus &amp; CMS Ayodhya Road Campus. WUCC, Kanpur Road.</p>
+  </div>
+</section>
+
+<!-- ==========================================
+     FOOTER — identical on every page
+     ========================================== -->
+<footer class="w-full bg-deepnavy text-white pt-14 lg:pt-20 pb-10" style="background-image:url('images/pattern-sam-light.svg');background-repeat:repeat">
+<div class="max-w-[1440px] w-full mx-auto px-5 lg:px-6">
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-[72px] pb-10 lg:pb-14 border-b border-white/10">
+
+<!-- Col 1: Logo + about paragraph (paragraph to be supplied) -->
+<div>
+<div class="w-[96px] h-[96px] shrink-0 mb-6">
+<img alt="" class="w-full h-full object-contain block" src="images/sam-logo.png"/>
+</div>
+<p class="text-[15px] text-gray-300 leading-relaxed max-w-[560px]">
+          <!-- TODO: footer paragraph — supply the wording -->
+          The 4th SAM INTERNATIONAL — Sports, Arts and Music — organised by CMS Asharfabad Campus &amp; CMS Ayodhya Road Campus, Lucknow, from 20th to 23rd December 2026 at WUCC, Kanpur Road.
+        </p>
+</div>
+
+<!-- Col 2: Important Links -->
+<div>
+<h4 class="title-sans text-xl font-bold text-cyan mb-5 tracking-wide">Important Links</h4>
+<ul class="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-3.5 text-[15px] text-gray-300">
+<li class="flex items-start gap-3">
+<span class="w-1.5 h-1.5 rounded-full bg-cyan mt-2.5 flex-shrink-0"></span>
+<a class="hover:text-cyan transition-colors" href="code.html#home">Home</a>
+</li>
+<li class="flex items-start gap-3">
+<span class="w-1.5 h-1.5 rounded-full bg-cyan mt-2.5 flex-shrink-0"></span>
+<a class="hover:text-cyan transition-colors" href="#event-concept">Event Concept</a>
+</li>
+<li class="flex items-start gap-3">
+<span class="w-1.5 h-1.5 rounded-full bg-cyan mt-2.5 flex-shrink-0"></span>
+<a class="hover:text-cyan transition-colors" href="#host-campus">Host Campus</a>
+</li>
+<li class="flex items-start gap-3">
+<span class="w-1.5 h-1.5 rounded-full bg-cyan mt-2.5 flex-shrink-0"></span>
+<a class="hover:text-cyan transition-colors" href="code.html#messages">Messages</a>
+</li>
+<li class="flex items-start gap-3">
+<span class="w-1.5 h-1.5 rounded-full bg-cyan mt-2.5 flex-shrink-0"></span>
+<a class="hover:text-cyan transition-colors" href="#rules">Rules &amp; Regulations</a>
+</li>
+<li class="flex items-start gap-3">
+<span class="w-1.5 h-1.5 rounded-full bg-cyan mt-2.5 flex-shrink-0"></span>
+<a class="hover:text-cyan transition-colors" href="#schedule">Schedule</a>
+</li>
+<li class="flex items-start gap-3">
+<span class="w-1.5 h-1.5 rounded-full bg-cyan mt-2.5 flex-shrink-0"></span>
+<a class="hover:text-cyan transition-colors" href="code.html#events">Events</a>
+</li>
+<li class="flex items-start gap-3">
+<span class="w-1.5 h-1.5 rounded-full bg-cyan mt-2.5 flex-shrink-0"></span>
+<a class="hover:text-cyan transition-colors" href="code.html#contact">Contact Us</a>
+</li>
+</ul>
+</div>
+
+</div>
+<div class="pt-8 text-center text-sm text-gray-400">
+      Copyright © 2026 SAM INTERNATIONAL | Powered by Jai Jagat
+    </div>
+</div>
+</footer>
+
+</body></html>

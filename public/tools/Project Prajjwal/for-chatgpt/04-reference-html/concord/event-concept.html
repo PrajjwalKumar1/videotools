@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Event Concept | CONCORD 2026 – 5th International Football Tournament</title>
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<!-- CMS branding fonts: Lora (main headlines), Open Sans (titles), Carlito (body copy) -->
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;0,700;1,400;1,700&amp;family=Open+Sans:ital,wght@0,400;0,600;0,700;1,400&amp;family=Carlito:ital,wght@0,400;0,700;1,400;1,700&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            royal: '#0B57A8',
+            deepnavy: '#08285A',
+            skyblue: '#4FA8E8',
+            lightsky: '#DCEEFB',
+            beige: '#C9AE86',
+            lightbeige: '#F4ECDD',
+            neutraltext: '#2B3445',
+          },
+          fontFamily: {
+            serif: ['Lora', 'serif'],
+            sans: ['"Open Sans"', 'sans-serif'],
+            body: ['Carlito', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    /* ---- CMS branding typography ----
+       Main headlines .......... Lora Bold
+       Titles / subheads ....... Open Sans Bold
+       Body copy ............... Carlito
+       (colours are the CONCORD palette, unchanged) */
+    body {
+      font-family: 'Carlito', sans-serif;
+      color: #2B3445;
+      background-color: #FFFFFF;
+      margin: 0;
+      padding: 0;
+      -webkit-font-smoothing: antialiased;
+    }
+    .heading-lora { font-family: 'Lora', serif; }
+    .title-sans { font-family: 'Open Sans', sans-serif; }
+    nav a, .btn-royal, .btn-beige { font-family: 'Open Sans', sans-serif; }
+
+    .body-copy { font-size: 18px; line-height: 1.75; }
+    .lead-copy { font-size: 21px; line-height: 1.65; }
+
+    /* Key figures already present in the copy, lifted visually only.
+       The words are unchanged — this is emphasis, not new text. */
+    .figure-hi { color: #0B57A8; font-weight: 700; }
+
+    /* Citation markers, lifted and tinted. They jump to the References block. */
+    .cite {
+      font-size: 0.72em; vertical-align: super; line-height: 0;
+      color: #0B57A8; font-weight: 700; text-decoration: none;
+    }
+    .cite:hover { text-decoration: underline; }
+    #references li:target .ref-text {
+      background-color: #DCEEFB;
+      box-shadow: 0 0 0 4px #DCEEFB;
+      border-radius: 2px;
+    }
+
+    html { scroll-behavior: smooth; scroll-padding-top: 96px; }
+
+    .btn-royal {
+      background-color: #0B57A8; color: #FFFFFF; font-weight: 600; font-size: 16px;
+      padding: 14px 32px; border-radius: 3px; display: inline-flex;
+      align-items: center; justify-content: center; text-decoration: none;
+      transition: background-color 0.2s ease;
+    }
+    .btn-royal:hover { background-color: #08285A; }
+    .btn-beige {
+      background-color: #C9AE86; color: #08285A; font-weight: 600; font-size: 16px;
+      padding: 14px 32px; border-radius: 3px; display: inline-flex;
+      align-items: center; justify-content: center; text-decoration: none;
+      transition: background-color 0.2s ease;
+    }
+    .btn-beige:hover { background-color: #ba9d73; }
+  </style>
+</head>
+<body class="w-full max-w-[1920px] mx-auto overflow-x-hidden bg-white">
+
+<!-- ==========================================
+     HEADER — identical on every page
+     ========================================== -->
+<header class="w-full bg-white border-b border-gray-100 sticky top-0 z-50">
+<div class="max-w-[1440px] w-full h-[64px] lg:h-[80px] mx-auto px-5 lg:px-6 flex items-center justify-between">
+<div class="flex items-center gap-4 xl:gap-6 min-w-0">
+<div class="flex items-center gap-3 shrink-0">
+<div class="w-10 h-10 lg:w-12 lg:h-12 rounded-full bg-deepnavy flex items-center justify-center text-white font-bold text-xs lg:text-sm border-2 border-beige shadow-sm shrink-0">
+<span class="tracking-tighter">CMS</span>
+</div>
+<div class="hidden sm:flex flex-col min-w-0">
+<span class="font-bold text-deepnavy text-[13px] lg:text-[15px] leading-tight tracking-wide uppercase">City Montessori School</span>
+<span class="text-[11px] lg:text-xs text-royal font-semibold">Station Road Campus, Lucknow</span>
+</div>
+</div>
+<div class="hidden md:block h-8 w-[1px] bg-gray-200 shrink-0"></div>
+<div class="flex items-center gap-2.5 shrink-0">
+<div class="w-9 h-9 lg:w-10 lg:h-10 rounded bg-royal flex items-center justify-center text-white font-serif font-bold text-base lg:text-lg shadow-sm">
+          C
+        </div>
+<div class="flex flex-col">
+<span class="heading-lora text-deepnavy font-bold text-base lg:text-lg leading-none tracking-wider">CONCORD <span class="text-royal">2026</span></span>
+<span class="hidden sm:block text-[11px] text-gray-500 uppercase tracking-widest font-semibold mt-0.5">5th Int'l Football</span>
+</div>
+</div>
+</div>
+<nav class="hidden xl:flex items-center gap-7 2xl:gap-9">
+<a class="text-neutraltext font-semibold text-[15px] 2xl:text-[16px] hover:text-royal transition-colors" href="code.html#home">Home</a>
+<a class="text-neutraltext font-semibold text-[15px] 2xl:text-[16px] hover:text-royal transition-colors" href="code.html#about">About</a>
+<a class="text-neutraltext font-semibold text-[15px] 2xl:text-[16px] hover:text-royal transition-colors" href="code.html#messages">Messages</a>
+<a class="text-neutraltext font-semibold text-[15px] 2xl:text-[16px] hover:text-royal transition-colors" href="code.html#schedule">Schedule</a>
+<a class="text-neutraltext font-semibold text-[15px] 2xl:text-[16px] hover:text-royal transition-colors" href="code.html#registration">Registration</a>
+<a class="text-neutraltext font-semibold text-[15px] 2xl:text-[16px] hover:text-royal transition-colors" href="code.html#glimpses">Glimpses</a>
+<a class="text-neutraltext font-semibold text-[15px] 2xl:text-[16px] hover:text-royal transition-colors" href="code.html#contact">Contact Us</a>
+</nav>
+<button aria-controls="mobileNav" aria-expanded="false" aria-label="Open menu" class="xl:hidden w-11 h-11 -mr-2 flex items-center justify-center text-deepnavy shrink-0" id="navToggle" type="button">
+<svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
+</button>
+</div>
+<nav class="hidden xl:hidden border-t border-gray-100 bg-white px-5 pb-4 pt-2 max-h-[70vh] overflow-y-auto" id="mobileNav">
+<a class="block py-3 border-b border-gray-100 text-neutraltext font-semibold text-[16px]" href="code.html#home">Home</a>
+<a class="block py-3 border-b border-gray-100 text-neutraltext font-semibold text-[16px]" href="code.html#about">About</a>
+<a class="block py-3 border-b border-gray-100 text-neutraltext font-semibold text-[16px]" href="code.html#messages">Messages</a>
+<a class="block py-3 border-b border-gray-100 text-neutraltext font-semibold text-[16px]" href="code.html#schedule">Schedule</a>
+<a class="block py-3 border-b border-gray-100 text-neutraltext font-semibold text-[16px]" href="code.html#registration">Registration</a>
+<a class="block py-3 border-b border-gray-100 text-neutraltext font-semibold text-[16px]" href="code.html#glimpses">Glimpses</a>
+<a class="block py-3 text-neutraltext font-semibold text-[16px]" href="code.html#contact">Contact Us</a>
+</nav>
+</header>
+<script>
+    (function () {
+      var toggle = document.getElementById('navToggle');
+      var menu = document.getElementById('mobileNav');
+      if (!toggle || !menu) return;
+      function setOpen(open) {
+        menu.classList.toggle('hidden', !open);
+        toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+      }
+      toggle.addEventListener('click', function () { setOpen(menu.classList.contains('hidden')); });
+      menu.addEventListener('click', function (e) { if (e.target.tagName === 'A') setOpen(false); });
+      window.addEventListener('resize', function () { if (window.innerWidth >= 1280) setOpen(false); });
+    })();
+  </script>
+
+<!-- ==========================================
+     PAGE TITLE BAR — REUSABLE
+     Copy this whole block onto every internal page.
+     Only the <h1> changes per page.
+     ========================================== -->
+<section class="w-full bg-deepnavy relative overflow-hidden">
+<div aria-hidden="true" class="absolute -right-24 -top-24 w-[420px] h-[420px] rounded-full bg-royal/30 blur-2xl"></div>
+<div aria-hidden="true" class="absolute inset-x-0 bottom-0 h-1 bg-beige"></div>
+<div class="relative max-w-[1440px] w-full mx-auto px-5 lg:px-6 py-12 md:py-16 lg:py-[72px]">
+<h1 class="heading-lora text-3xl sm:text-4xl lg:text-5xl font-bold text-white tracking-wide">
+        Event Concept
+      </h1>
+<div class="w-24 h-1 bg-beige rounded-full mt-5"></div>
+</div>
+</section>
+
+<!-- ==========================================
+     SECTION 1: OPENING
+     Two-column standfirst, then the two square photographs side by side.
+     Both images are 1:1, so the row is built around that ratio.
+     White.
+     ========================================== -->
+<section class="w-full bg-white py-14 md:py-20 lg:py-[88px]">
+<div class="max-w-[1440px] w-full mx-auto px-5 lg:px-6">
+<div class="w-16 h-1 bg-royal rounded-full mb-8"></div>
+<!-- Standfirst left, supporting paragraph right -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14">
+<div class="lg:col-span-6">
+<p class="lead-copy text-deepnavy">
+          Sport offers young people a powerful setting in which to test their abilities, build confidence, and learn through experience. Football, in particular, demands quick thinking, coordinated action, discipline, and the ability to respond constructively to challenges. These lessons extend beyond the field, helping young people develop skills that are valuable in education, relationships, and future careers.
+        </p>
+</div>
+<div class="lg:col-span-6 lg:pt-1">
+<p class="body-copy text-neutraltext">
+          With this understanding, City Montessori School (CMS) presents CONCORD 2026 – the 5th International Football Tournament, hosted by CMS Station Road Campus, Lucknow. The tournament brings together young footballers to compete at an international level, celebrate their passion for the game, and experience the value of sporting excellence in an environment shaped by respect and fair play.
+        </p>
+</div>
+</div>
+<!-- Two square photographs -->
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-6 lg:gap-8 mt-12 lg:mt-16">
+<div class="w-full aspect-square rounded overflow-hidden border-4 border-white shadow-xl bg-gray-100">
+<img alt="CONCORD International Football Tournament — players in action" class="w-full h-full object-cover object-center block" src="images/DSC03525.jpg"/>
+</div>
+<div class="w-full aspect-square rounded overflow-hidden border-4 border-white shadow-xl bg-gray-100">
+<img alt="CONCORD International Football Tournament — teams at the ground" class="w-full h-full object-cover object-center block" src="images/DSC_6924.jpg"/>
+</div>
+</div>
+</div>
+</section>
+
+<!-- ==========================================
+     SECTION 3: WHY SPORTS?
+     Editorial two-column: heading rail left, body right.
+     Light Sky (#DCEEFB)
+     ========================================== -->
+<section class="w-full bg-lightsky py-14 md:py-20 lg:py-[88px]" id="why-sports">
+<div class="max-w-[1440px] w-full mx-auto px-5 lg:px-6">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14">
+<!-- Heading rail -->
+<div class="lg:col-span-4">
+<div class="lg:sticky lg:top-28">
+<h2 class="heading-lora text-2xl sm:text-3xl lg:text-[40px] font-bold text-deepnavy leading-tight">
+            Why <span class="text-royal">Sports?</span>
+</h2>
+<div class="w-20 h-1 bg-royal rounded-full mt-5"></div>
+</div>
+</div>
+<!-- Body -->
+<div class="lg:col-span-8 space-y-6 max-w-[860px]">
+<p class="body-copy text-neutraltext">
+          Sport is an integral part of holistic education. Regular participation supports physical fitness, coordination, and overall well-being, while competitive sport can strengthen concentration, emotional resilience, decision-making, and self-discipline. It also offers pathways to professional careers in athletics, coaching, sports management, and other areas of the sporting ecosystem.
+        </p>
+<p class="body-copy text-neutraltext">
+          Uttar Pradesh’s sporting achievements reflect the growing opportunities available to athletes. In February 2024, the Chief Minister, Hon’ble Shri Yogi Adityanath stated that athletes from Uttar Pradesh have won <span class="figure-hi">approximately 25% of India’s medals</span> at the Asian Games over the last one decade. A report published in February 2025 further noted that Uttar Pradesh sports professionals have won <span class="figure-hi">68 medals</span> across the Olympics, Paralympics, Asian Games, and Commonwealth Games since 2018. These reported achievements underscore the potential of sporting talent when supported by training, infrastructure, and opportunities to compete. <a class="cite" href="#ref-1">[1]</a><a class="cite" href="#ref-2">[2]</a>
+</p>
+<p class="body-copy text-neutraltext">
+          Efforts to introduce sport at the school level are also expanding. The Football for Schools programme, introduced through collaboration between the Government of India, the All India Football Federation (AIFF), and FIFA, envisaged reaching <span class="figure-hi">more than 1.5 lakh schools</span> across India. The initiative uses football to encourage physical activity and support children’s broader development through participation in the game. <a class="cite" href="#ref-3">[3]</a>
+</p>
+<p class="body-copy text-neutraltext">
+          CONCORD 2026 builds on this wider recognition of sport’s educational and developmental value, giving young players an opportunity to put their training into practice, challenge themselves, and experience the demands and rewards of competitive football.
+        </p>
+</div>
+</div>
+</div>
+</section>
+
+<!-- ==========================================
+     SECTION 4: THE VISION BEHIND CONCORD
+     Dark navy band — the page's one emphatic moment.
+     ========================================== -->
+<section class="w-full bg-deepnavy relative overflow-hidden py-14 md:py-20 lg:py-[88px]" id="vision">
+<div aria-hidden="true" class="absolute -left-32 -bottom-32 w-[460px] h-[460px] rounded-full bg-royal/25 blur-2xl"></div>
+<div class="relative max-w-[1440px] w-full mx-auto px-5 lg:px-6">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14">
+<div class="lg:col-span-4">
+<div class="lg:sticky lg:top-28">
+<h2 class="heading-lora text-2xl sm:text-3xl lg:text-[40px] font-bold text-white leading-tight">
+            The Vision Behind <span class="text-skyblue">Concord</span>
+</h2>
+<div class="w-20 h-1 bg-beige rounded-full mt-5"></div>
+</div>
+</div>
+<div class="lg:col-span-8 space-y-6 max-w-[860px]">
+<p class="body-copy text-gray-200">
+          Founded on the educational vision of the late Dr Jagdish Gandhi, City Montessori School believes that education must prepare young people not only for personal success but also for responsible participation in a shared world.
+        </p>
+<p class="body-copy text-gray-200">
+          This vision is expressed through the ideals of Jai Jagat — Victory to the World — and Vasudhaiva Kutumbakam — the World Is One Family. These principles encourage students to look beyond narrow divisions and recognise their responsibility towards humanity.
+        </p>
+<p class="body-copy text-gray-200">
+          CONCORD translates this philosophy into the sporting arena. By bringing together participants from different backgrounds, the tournament creates opportunities to practise respect, uphold the rules of the game, and appreciate the dignity of every competitor. It reflects the belief that the lessons of sport are most meaningful when excellence is pursued with integrity and success is accompanied by humility.
+        </p>
+</div>
+</div>
+</div>
+</section>
+
+<!-- ==========================================
+     SECTION 5: OBJECTIVE
+     Six numbered cards, three across. Light Beige (#F4ECDD)
+     ========================================== -->
+<section class="w-full bg-lightbeige py-14 md:py-20 lg:py-[88px]" id="objective">
+<div class="max-w-[1440px] w-full mx-auto px-5 lg:px-6">
+<div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-5 mb-10 lg:mb-14">
+<div>
+<h2 class="heading-lora text-2xl sm:text-3xl lg:text-[40px] font-bold text-deepnavy leading-tight">
+<span class="text-royal">Objective</span>
+</h2>
+<div class="w-20 h-1 bg-royal rounded-full mt-5"></div>
+</div>
+<p class="body-copy text-neutraltext lg:text-right lg:pb-1">CONCORD 2026 aims to:</p>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5 lg:gap-6 items-stretch">
+<!-- 01 -->
+<div class="bg-white rounded border border-beige/50 shadow-sm hover:shadow-md transition-shadow p-6 lg:p-7 flex flex-col">
+<span class="heading-lora text-royal/25 text-4xl font-bold leading-none mb-4">01</span>
+<p class="text-[17px] leading-relaxed text-neutraltext">Promote physical fitness, football skills, and sporting excellence among students.</p>
+</div>
+<!-- 02 -->
+<div class="bg-white rounded border border-beige/50 shadow-sm hover:shadow-md transition-shadow p-6 lg:p-7 flex flex-col">
+<span class="heading-lora text-royal/25 text-4xl font-bold leading-none mb-4">02</span>
+<p class="text-[17px] leading-relaxed text-neutraltext">Develop discipline, leadership, resilience, and sound decision-making.</p>
+</div>
+<!-- 03 -->
+<div class="bg-white rounded border border-beige/50 shadow-sm hover:shadow-md transition-shadow p-6 lg:p-7 flex flex-col">
+<span class="heading-lora text-royal/25 text-4xl font-bold leading-none mb-4">03</span>
+<p class="text-[17px] leading-relaxed text-neutraltext">Encourage integrity, respect for opponents, and adherence to fair play.</p>
+</div>
+<!-- 04 -->
+<div class="bg-white rounded border border-beige/50 shadow-sm hover:shadow-md transition-shadow p-6 lg:p-7 flex flex-col">
+<span class="heading-lora text-royal/25 text-4xl font-bold leading-none mb-4">04</span>
+<p class="text-[17px] leading-relaxed text-neutraltext">Provide opportunities for boys and girls to participate in competitive football.</p>
+</div>
+<!-- 05 -->
+<div class="bg-white rounded border border-beige/50 shadow-sm hover:shadow-md transition-shadow p-6 lg:p-7 flex flex-col">
+<span class="heading-lora text-royal/25 text-4xl font-bold leading-none mb-4">05</span>
+<p class="text-[17px] leading-relaxed text-neutraltext">Enable cultural interaction and meaningful engagement among young people from diverse backgrounds.</p>
+</div>
+<!-- 06 -->
+<div class="bg-white rounded border border-beige/50 shadow-sm hover:shadow-md transition-shadow p-6 lg:p-7 flex flex-col">
+<span class="heading-lora text-royal/25 text-4xl font-bold leading-none mb-4">06</span>
+<p class="text-[17px] leading-relaxed text-neutraltext">Encourage students to become responsible individuals who contribute positively to their communities and the wider world.</p>
+</div>
+</div>
+</div>
+</section>
+
+<!-- ==========================================
+     SECTION 6: ABOUT CONCORD 2026
+     Three paragraphs as three bordered panels across the width. White.
+     ========================================== -->
+<section class="w-full bg-white py-14 md:py-20 lg:py-[88px]" id="about-tournament">
+<div class="max-w-[1440px] w-full mx-auto px-5 lg:px-6">
+<div class="max-w-[880px] mb-10 lg:mb-14">
+<h2 class="heading-lora text-2xl sm:text-3xl lg:text-[40px] font-bold text-deepnavy leading-tight">
+        About <span class="text-royal">Concord International Football Tournament 2026</span>
+</h2>
+<div class="w-20 h-1 bg-royal rounded-full mt-5"></div>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
+<div class="border-t-2 border-royal pt-6">
+<p class="body-copy text-neutraltext">
+          Organised by CMS Station Road Campus, Lucknow, CONCORD International Football Tournament 2026 offers young footballers a platform to demonstrate their abilities, measure their progress, and learn from the experience of international competition.
+        </p>
+</div>
+<div class="border-t-2 border-skyblue pt-6">
+<p class="body-copy text-neutraltext">
+          The tournament places the game at the centre of the experience, giving participants opportunities to apply their skills, make decisions under pressure, and work towards shared goals. Matches also provide a setting in which players can observe different approaches to the game, learn from their opponents, and develop a deeper appreciation of football.
+        </p>
+</div>
+<div class="border-t-2 border-beige pt-6">
+<p class="body-copy text-neutraltext">
+          For coaches and accompanying educators, CONCORD offers an opportunity to support young athletes as they navigate the demands of competition. For students, it is a chance to gain experience, build confidence, and return home with new insights into the game and their own potential.
+        </p>
+</div>
+</div>
+</div>
+</section>
+
+<!-- ==========================================
+     SECTION 7: BUILDING GLOBAL CITIZENS THROUGH SPORT
+     Five skill cards, then the closing paragraph in a royal panel.
+     Light Sky (#DCEEFB)
+     ========================================== -->
+<section class="w-full bg-lightsky py-14 md:py-20 lg:py-[88px]" id="global-citizens">
+<div class="max-w-[1440px] w-full mx-auto px-5 lg:px-6">
+<div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-5 mb-10 lg:mb-14">
+<div>
+<h2 class="heading-lora text-2xl sm:text-3xl lg:text-[40px] font-bold text-deepnavy leading-tight">
+          Building Global Citizens <span class="text-royal">Through Sport</span>
+</h2>
+<div class="w-20 h-1 bg-royal rounded-full mt-5"></div>
+</div>
+<p class="body-copy text-neutraltext lg:max-w-[480px] lg:text-right">
+        Beyond technical ability, participation in football can nurture a range of transferable life skills:
+      </p>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-5 lg:gap-6 items-stretch">
+<!-- Card 1 -->
+<div class="bg-white p-6 lg:p-7 rounded border border-skyblue/30 shadow-sm hover:shadow-md transition-shadow flex flex-col">
+<div class="w-12 h-12 rounded bg-royal flex items-center justify-center text-white mb-5 flex-shrink-0 shadow-sm">
+<svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm6 12H6v-1.4c0-2 4-3.1 6-3.1s6 1.1 6 3.1V18z"></path></svg>
+</div>
+<h3 class="title-sans font-bold text-deepnavy text-[17px] lg:text-lg mb-2 leading-snug">Teamwork and Collaboration</h3>
+<p class="text-[15.5px] leading-relaxed text-neutraltext">Coordinating individual contributions to achieve a common objective.</p>
+</div>
+<!-- Card 2 -->
+<div class="bg-white p-6 lg:p-7 rounded border border-skyblue/30 shadow-sm hover:shadow-md transition-shadow flex flex-col">
+<div class="w-12 h-12 rounded bg-royal flex items-center justify-center text-white mb-5 flex-shrink-0 shadow-sm">
+<svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2L4 6v6c0 5.05 3.41 9.76 8 10.92 4.59-1.16 8-5.87 8-10.92V6l-8-4zm0 5a2.5 2.5 0 110 5 2.5 2.5 0 010-5zm0 11.2c-1.67 0-3.14-.82-4.05-2.08.02-1.33 2.7-2.06 4.05-2.06s4.03.73 4.05 2.06A5.02 5.02 0 0112 18.2z"></path></svg>
+</div>
+<h3 class="title-sans font-bold text-deepnavy text-[17px] lg:text-lg mb-2 leading-snug">Leadership and Responsibility</h3>
+<p class="text-[15.5px] leading-relaxed text-neutraltext">Taking initiative, making decisions, and supporting others under pressure.</p>
+</div>
+<!-- Card 3 -->
+<div class="bg-white p-6 lg:p-7 rounded border border-skyblue/30 shadow-sm hover:shadow-md transition-shadow flex flex-col">
+<div class="w-12 h-12 rounded bg-royal flex items-center justify-center text-white mb-5 flex-shrink-0 shadow-sm">
+<svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M13.5 5.5c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zM9.8 8.9L7 23h2.1l1.8-8 2.1 2v6h2v-7.5l-2.1-2 .6-3C14.8 12 16.8 13 19 13v-2c-1.9 0-3.5-1-4.3-2.4l-1-1.6c-.4-.6-1-1-1.7-1-.3 0-.5.1-.8.1L6 8.3V13h2V9.6l1.8-.7z"></path></svg>
+</div>
+<h3 class="title-sans font-bold text-deepnavy text-[17px] lg:text-lg mb-2 leading-snug">Resilience and Perseverance</h3>
+<p class="text-[15.5px] leading-relaxed text-neutraltext">Responding to setbacks constructively and continuing to work towards improvement.</p>
+</div>
+<!-- Card 4 -->
+<div class="bg-white p-6 lg:p-7 rounded border border-skyblue/30 shadow-sm hover:shadow-md transition-shadow flex flex-col">
+<div class="w-12 h-12 rounded bg-royal flex items-center justify-center text-white mb-5 flex-shrink-0 shadow-sm">
+<svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-1.2 15.5l-3.6-3.6 1.4-1.4 2.2 2.2 5-5 1.4 1.4-6.4 6.4z"></path></svg>
+</div>
+<h3 class="title-sans font-bold text-deepnavy text-[17px] lg:text-lg mb-2 leading-snug">Integrity and Fair Play</h3>
+<p class="text-[15.5px] leading-relaxed text-neutraltext">Respecting rules, accepting decisions, and competing with honesty.</p>
+</div>
+<!-- Card 5 -->
+<div class="bg-white p-6 lg:p-7 rounded border border-skyblue/30 shadow-sm hover:shadow-md transition-shadow flex flex-col">
+<div class="w-12 h-12 rounded bg-royal flex items-center justify-center text-white mb-5 flex-shrink-0 shadow-sm">
+<svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.4z"></path></svg>
+</div>
+<h3 class="title-sans font-bold text-deepnavy text-[17px] lg:text-lg mb-2 leading-snug">Respect for Diversity</h3>
+<p class="text-[15.5px] leading-relaxed text-neutraltext">Recognising the value of different perspectives and treating every participant with dignity.</p>
+</div>
+</div>
+<!-- Closing statement -->
+<div class="mt-10 lg:mt-12 bg-white rounded border-l-4 border-royal shadow-sm p-7 lg:p-9">
+<p class="body-copy text-neutraltext">
+        These qualities reflect the broader educational value of sport. At CONCORD 2026, the pursuit of excellence on the field goes hand in hand with the development of character — helping young people become more capable, confident, and considerate in the way they approach challenges and engage with others.
+      </p>
+</div>
+</div>
+</section>
+
+<!-- ==========================================
+     SECTION 8: REFERENCES — REUSABLE
+     Quiet block above the footer. The [n] markers in the body link here.
+     ========================================== -->
+<section class="w-full bg-lightbeige py-10 md:py-12 lg:py-14" id="references">
+<div class="max-w-[1440px] w-full mx-auto px-5 lg:px-6">
+<h2 class="title-sans text-[13px] font-bold text-deepnavy uppercase tracking-[0.22em] mb-6">References:</h2>
+<ol class="grid grid-cols-1 lg:grid-cols-3 gap-5 lg:gap-8">
+<li class="flex items-start gap-3 border-t border-beige/60 pt-4" id="ref-1">
+<span class="title-sans text-royal font-bold text-sm shrink-0">[1]</span>
+<span class="ref-text text-[15px] leading-relaxed text-neutraltext">The Times of India, 24 February 2024. UP’s sports culture changed in 10 years, got 25% of India’s Asian Games medals: CM Yogi Adityanath</span>
+</li>
+<li class="flex items-start gap-3 border-t border-beige/60 pt-4" id="ref-2">
+<span class="title-sans text-royal font-bold text-sm shrink-0">[2]</span>
+<span class="ref-text text-[15px] leading-relaxed text-neutraltext">The Times of India, 21 February 2025. UP making strides in developing sports culture</span>
+</li>
+<li class="flex items-start gap-3 border-t border-beige/60 pt-4" id="ref-3">
+<span class="title-sans text-royal font-bold text-sm shrink-0">[3]</span>
+<span class="ref-text text-[15px] leading-relaxed text-neutraltext">All India Football Federation. Football for Schools programme</span>
+</li>
+</ol>
+</div>
+</section>
+
+<!-- ==========================================
+     FOOTER — identical on every page
+     ========================================== -->
+<footer class="w-full bg-deepnavy text-white pt-14 lg:pt-20 pb-10">
+<div class="max-w-[1440px] w-full mx-auto px-5 lg:px-6">
+<div class="grid grid-cols-1 md:grid-cols-3 gap-10 lg:gap-[48px] pb-10 lg:pb-14 border-b border-white/10">
+<div>
+<div class="flex items-center gap-3.5 mb-5">
+<div class="w-11 h-11 rounded-full bg-royal flex items-center justify-center text-white font-bold text-sm border border-beige shadow-xs">
+            CMS
+          </div>
+<div>
+<span class="heading-lora text-xl lg:text-2xl font-bold text-white tracking-wider block">CONCORD <span class="text-skyblue">2026</span></span>
+<span class="text-[11px] text-gray-300 uppercase tracking-widest block font-medium">Station Road Campus, Lucknow</span>
+</div>
+</div>
+<p class="text-[15px] text-gray-300 leading-relaxed">
+          City Montessori School Station Road Campus proudly presents CONCORD 2026, nurturing world unity, leadership, and athletic excellence through international school football.
+        </p>
+</div>
+<div>
+<h4 class="title-sans text-xl font-bold text-beige mb-5 tracking-wide">Contact Details</h4>
+<p class="text-[15px] text-gray-300 leading-relaxed mb-3">
+<strong class="text-white">CMS Station Road Campus</strong><br/>
+          Station Road, Husainganj, Lucknow, UP – 226001, India
+        </p>
+<p class="text-[15px] text-gray-300 leading-relaxed">
+<strong class="text-white">Phone:</strong> +91 (522) 263-7233 / 263-8455<br/>
+<strong class="text-white">Email:</strong> concord@cmseducation.org
+        </p>
+</div>
+<div>
+<h4 class="title-sans text-xl font-bold text-beige mb-5 tracking-wide">Important Links</h4>
+<ul class="space-y-2.5 text-[15px] text-gray-300">
+<li><a class="hover:text-skyblue transition-colors" href="code.html#home">Home</a></li>
+<li><a class="hover:text-skyblue transition-colors" href="code.html#about">About CONCORD 2026</a></li>
+<li><a class="hover:text-skyblue transition-colors" href="code.html#messages">Managing Director's Message</a></li>
+<li><a class="hover:text-skyblue transition-colors" href="code.html#glimpses">Tournament Schedule &amp; Highlights</a></li>
+<li><a class="hover:text-skyblue transition-colors" href="code.html#contact">Venue &amp; Contact Us</a></li>
+</ul>
+</div>
+</div>
+<div class="pt-8 text-center text-sm text-gray-400">
+      Copyright © 2026 CONCORD | Powered by Jai Jagat
+    </div>
+</div>
+</footer>
+
+</body></html>

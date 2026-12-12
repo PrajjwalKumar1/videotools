@@ -14,6 +14,25 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     "/api/**/*": ["./node_modules/ffmpeg-static/ffmpeg*"],
   },
+  // The toolbox hub lives in public/tools. Serve it at /tools and /tools/.
+  async rewrites() {
+    return [
+      { source: "/tools", destination: "/tools/index.html" },
+      { source: "/tools/", destination: "/tools/index.html" },
+    ];
+  },
+  // Old links from before the tools moved under /tools still work.
+  async redirects() {
+    const tools = ["content-matcher", "Mastersheet", "Project Prajjwal", "Seo Checker"];
+    return [
+      { source: "/index.html", destination: "/tools", permanent: false },
+      ...tools.map((tool) => ({
+        source: `/${encodeURIComponent(tool)}/:path*`,
+        destination: `/tools/${tool}/:path*`,
+        permanent: false,
+      })),
+    ];
+  },
 };
 
 export default nextConfig;

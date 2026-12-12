@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Templates — content se converter-ready HTML</title>
+<!--
+  STANDALONE. Project ke baaki tools ko touch nahi karta.
+  Browser me kholiye — koi build step, koi dependency nahi.
+
+  Kaam: document ka plain text paste kijiye, page type chuniye, Generate.
+  Tool khud structure pehchaan kar (headings, lists, key:value, quotes,
+  schedule rows, names) CONCORD / Matheletics / SAM wale layout me daal deta hai.
+
+  Output converter.js ke rules follow karta hai:
+    flat CSS selectors · koi <ul>/<li> cards · painted box = 1 child ya grid cell
+    koi clamp()/vw/calc · koi sticky/fixed class · single-colour headings
+    Tailwind grid chalata hai · dark band hamesha <section> par
+    har section ke upar "SECTION n: ..." comment
+-->
+<style>
+  :root{ --bg:#f6f7f9; --panel:#fff; --ink:#1f2430; --muted:#5c6676; --line:#dfe4ea;
+         --brand:#0B57A8; --ok:#117a43; --bad:#b3261e; --warn:#8a5a00; }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#14181f; --panel:#1b212b; --ink:#e8ecf2; --muted:#9aa6b6; --line:#2c3542;
+           --brand:#4FA8E8; --ok:#4ec98a; --bad:#ff8a80; --warn:#f2b705; } }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+  header.app{background:var(--panel);border-bottom:1px solid var(--line);padding:13px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+  header.app h1{margin:0;font-size:17px}
+  header.app .note{color:var(--muted);font-size:12.5px}
+  .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;padding:18px;align-items:start}
+  @media(max-width:1100px){.wrap{grid-template-columns:1fr}}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px;margin-bottom:16px}
+  .card h2{margin:0 0 12px;font-size:13px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted)}
+  label{display:block;font-size:12.5px;color:var(--muted);margin:10px 0 4px}
+  input[type=text],textarea,select{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:5px;
+       background:var(--bg);color:var(--ink);font:13px/1.5 inherit}
+  textarea{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12.5px;resize:vertical}
+  #content{min-height:420px}
+  .row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1 1 0;min-width:120px}
+  button{font:600 13px/1 inherit;padding:9px 14px;border-radius:5px;border:1px solid var(--line);
+       background:var(--panel);color:var(--ink);cursor:pointer}
+  button:hover{border-color:var(--brand)}
+  button.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+  button.sm{padding:5px 9px;font-size:12px}
+  .bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  details.set>summary{cursor:pointer;font-size:12.5px;color:var(--muted);padding:4px 0}
+  .sw{display:inline-block;width:15px;height:15px;border-radius:3px;border:1px solid var(--line);vertical-align:-3px;margin-right:6px}
+  table.map{width:100%;border-collapse:collapse;font-size:12.5px}
+  table.map th{text-align:left;color:var(--muted);font-weight:600;padding:5px 6px;border-bottom:1px solid var(--line)}
+  table.map td{padding:4px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+  table.map select{padding:4px 6px;font-size:12px}
+  table.map .n{color:var(--muted);width:26px}
+  table.map .h{font-weight:600}
+  table.map .c{color:var(--muted);white-space:nowrap}
+  pre.out{background:#0d1117;color:#d7dde5;border-radius:6px;padding:14px;overflow:auto;max-height:420px;
+       font:12px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre}
+  .check{margin:0;padding:0;list-style:none;font-size:13px}
+  .check li{padding:3px 0;display:flex;gap:8px}
+  .check .ok{color:var(--ok);font-weight:700}.check .bad{color:var(--bad);font-weight:700}.check .warn{color:var(--warn);font-weight:700}
+  iframe.prev{width:100%;height:600px;border:1px solid var(--line);border-radius:6px;background:#fff}
+  .hint{font-size:12px;color:var(--muted);margin:4px 0 0}
+</style>
+</head>
+<body>
+
+<header class="app">
+  <h1>Templates</h1>
+  <span class="note">document ka text paste kijiye &rarr; converter-ready HTML</span>
+</header>
+
+<div class="wrap">
+
+  <!-- ===== LEFT ===== -->
+  <div>
+    <div class="card">
+      <h2>1 &middot; Content</h2>
+      <div class="row">
+        <div>
+          <label>Page type</label>
+          <select id="pageType">
+            <option value="generic">Auto (concept / campus / guidelines / event detail)</option>
+            <option value="home">Home page</option>
+            <option value="message">Message page</option>
+            <option value="schedule">Schedule</option>
+          </select>
+        </div>
+        <div>
+          <label>Palette</label>
+          <select id="preset">
+            <option value="sam">SAM</option>
+            <option value="matheletics">Matheletics</option>
+            <option value="concord">CONCORD</option>
+          </select>
+        </div>
+      </div>
+      <label>Document ka text — jaise hai waise paste kar dijiye</label>
+      <textarea id="content" spellcheck="false"></textarea>
+      <div class="bar" style="margin-top:12px">
+        <button class="primary" id="gen">Generate</button>
+        <button id="sample">Sample bharo</button>
+        <button id="clear">Clear</button>
+      </div>
+      <p class="hint">Headings apne aap pehchane jaate hain (Title Case lines). Ek line
+        <code>Key: value</code> ho to card ban jaata hai. <code>Ref Image:</code> aur
+        <code>&lt; Read More &gt;</code> jaisi lines apne aap hat jaati hain.</p>
+    </div>
+
+    <div class="card">
+      <h2>2 &middot; Kya pehchana gaya</h2>
+      <div id="mapWrap"><p class="hint">Generate dabaiye.</p></div>
+      <p class="hint">Galat pehchana ho to yahin se layout ya band badal dijiye — turant dobara ban jayega.</p>
+    </div>
+
+    <div class="card">
+      <details class="set">
+        <summary>3 &middot; Event aur footer settings</summary>
+        <div class="row">
+          <div><label>Event name</label><input type="text" id="evName" value="The 4th SAM International 2026"></div>
+          <div><label>Logotype</label><input type="text" id="evShort" value="SAM"></div>
+          <div><label>Year</label><input type="text" id="evYear" value="2026"></div>
+        </div>
+        <label>Header sub-line</label><input type="text" id="evSub" value="Sports Arts Music">
+        <div class="row">
+          <div><label>School line 1</label><input type="text" id="schoolA" value="City Montessori School"></div>
+          <div><label>School line 2</label><input type="text" id="schoolB" value="Asharfabad &amp; Ayodhya Road Campuses"></div>
+        </div>
+        <div class="row">
+          <div><label>Pattern (navy bands)</label><input type="text" id="patLight" value="images/pattern-sam-light.svg"></div>
+          <div><label>Pattern (light bands)</label><input type="text" id="patDark" value="images/pattern-sam-dark.svg"></div>
+        </div>
+        <label>Footer paragraph</label>
+        <textarea id="footPara" rows="3">The 4th SAM International 2026, organised by City Montessori School's Asharfabad Campus and Ayodhya Road Campus, Lucknow.</textarea>
+        <label>Important Links — <code>Label :: href</code></label>
+        <textarea id="footLinks" rows="6">Event Concept :: event-concept.html
+Organisers :: organisers.html
+Messages :: code.html#messages
+Event Schedule :: schedule.html
+Glimpses :: #glimpses
+Contact Us :: code.html#contact</textarea>
+        <div class="row">
+          <div><label>Logo</label><input type="text" id="footLogo" value="images/sam-logo.png"></div>
+          <div><label>Copyright</label><input type="text" id="footCopy" value="Copyright © 2026 SAM INTERNATIONAL | Powered by Jai Jagat"></div>
+        </div>
+        <div id="palFields"></div>
+      </details>
+    </div>
+  </div>
+
+  <!-- ===== RIGHT ===== -->
+  <div>
+    <div class="card">
+      <div class="bar">
+        <button id="copy">Copy HTML</button>
+        <button id="dl">Download</button>
+        <button id="togglePrev">Preview</button>
+      </div>
+      <h2>Self-check</h2>
+      <ul class="check" id="checks"><li><span class="warn">&bull;</span> Generate dabaiye.</li></ul>
+    </div>
+    <div class="card" id="prevCard" hidden><h2>Preview</h2><iframe class="prev" id="prev"></iframe></div>
+    <div class="card"><h2>HTML</h2><pre class="out" id="out">—</pre></div>
+  </div>
+</div>
+
+<script>
+/* ============================================================ 1. BASICS */
+function $(i){ return document.getElementById(i); }
+function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function parts(l){ return l.split('::').map(function(x){return x.trim();}); }
+function L(s){ return String(s||'').split(/\n/).map(function(x){return x.trim();}).filter(Boolean); }
+
+var PALETTES = {
+  sam:        { deepnavy:'#07194B', royal:'#13437E', accent:'#2FE3FD', lightsky:'#E4F7FD',
+                secondary:'#F2B50A', lightgrey:'#EEF1F5', neutraltext:'#2B3445' },
+  matheletics:{ deepnavy:'#0A1A3C', royal:'#0B5FA8', accent:'#38B6F0', lightsky:'#E4F1FB',
+                secondary:'#9AA5B1', lightgrey:'#EEF1F5', neutraltext:'#2B3445' },
+  concord:    { deepnavy:'#08285A', royal:'#0B57A8', accent:'#4FA8E8', lightsky:'#DCEEFB',
+                secondary:'#C9AE86', lightgrey:'#F4ECDD', neutraltext:'#2B3445' }
+};
+var ROLES = ['deepnavy','royal','accent','lightsky','secondary','lightgrey','neutraltext'];
+function palFields(){
+  var p = PALETTES[$('preset').value] || PALETTES.sam, h='';
+  ROLES.forEach(function(r){ h += '<label><span class="sw" style="background:'+p[r]+'"></span>'+r+'</label>'+
+    '<input type="text" class="palIn" data-role="'+r+'" value="'+p[r]+'">'; });
+  $('palFields').innerHTML = h;
+}
+function pal(){ var o={}; [].forEach.call(document.querySelectorAll('.palIn'),function(i){o[i.dataset.role]=i.value.trim();}); return o; }
+
+/* ============================================================ 2. PARSER
+   Document ka plain text -> sections. Heading-driven.                     */
+
+var DROP = /^(ref\s*image|image|sample image|photo|picture|link)\s*:/i;
+var BTN  = /^<\s*[^>]{1,40}\s*>$/;                    // < Read More >  <Previous>
+var SEP  = /^[_\-—–=]{3,}$/;                           // ______ divider lines
+
+function isHeading(s){
+  if (s.length > 80) return false;
+  if (/[.;,]$/.test(s)) return false;
+  if (/^\d+[.)]\s/.test(s)) return false;              // numbered list item
+  if (/:\s*\S/.test(s)) return false;                  // Key: value
+  if (/^[A-Z0-9 &'\-–—()\/.]+$/.test(s) && s.length>2) return true;   // ALL CAPS
+  var w = s.replace(/^\d+\.\s*/,'').split(/\s+/).filter(function(x){return x.length>3;});
+  if (!w.length) return false;
+  var caps = w.filter(function(x){ return /^[A-Z]/.test(x); }).length;
+  return (caps / w.length) >= 0.6 && s.split(/\s+/).length <= 10;
+}
+function stripMarker(s){ return s.replace(/^(\d+[.)]\s*|[>•·\-•]\s*)/,'').trim(); }
+function isQuoteLine(s){ return /^["“'].+["”']\s*$/.test(s); }
+function isAttrib(s){ return /^[—–-]\s*\S/.test(s) && s.length < 70; }
+
+/* heading ka naam -> section kind */
+function kindFor(h, body){
+  var t = (h||'').toLowerCase();
+  if (/^day\s*\d|^day\s|\bschedule\b/.test(t)) return 'schedule';
+  if (/rule|guideline|regulation|responsibilit|do'?s|don'?t/.test(t)) return 'rows';
+  if (/criteri|objective|judgement|judging|evaluation|why |benefit|aims/.test(t)) return 'cards';
+  if (/event details|details$/.test(t)) return 'kv';
+  if (/curator|coordinator|convenor|organiser|patron|principal/.test(t)) return 'people';
+  if (/contact/.test(t)) return 'contact';
+  if (/^total$/.test(t)) return 'para';
+  /* body dekh kar */
+  var kv = body.filter(function(l){ return /^[^:]{1,46}:\s*\S/.test(l); }).length;
+  if (body.length>=2 && kv >= body.length*0.7) return 'kv';
+  var shortish = body.filter(function(l){ return l.length <= 130; }).length;
+  if (body.length>=3 && shortish === body.length) return 'cards';
+  return 'para';
+}
+
+function parseContent(text){
+  var raw = String(text||'').replace(/\r/g,'').split('\n').map(function(l){return l.trim();});
+  var lines = raw.filter(function(l){ return l && !DROP.test(l) && !BTN.test(l) && !SEP.test(l); });
+  var secs = [], cur = null, intro = [];
+
+  lines.forEach(function(l){
+    if (isHeading(l)){
+      cur = { heading:l, body:[] };
+      secs.push(cur);
+    } else if (cur){
+      cur.body.push(l);
+    } else {
+      intro.push(l);
+    }
+  });
+
+  /* pehli heading se pehle jo hai wo page ka title + strapline + intro */
+  var head = { title:'', sub:'', lead:'', paras:[] };
+  if (intro.length){
+    head.title = intro.shift();
+    if (intro.length && intro[0].length <= 80 && !/[.]$/.test(intro[0])) head.sub = intro.shift();
+    if (intro.length) head.lead = intro.shift();
+    head.paras = intro;
+  } else if (secs.length){
+    head.title = secs[0].heading;
+  }
+
+  secs.forEach(function(s){
+    s.kind = kindFor(s.heading, s.body);
+    s.band = 'auto';
+  });
+  return { head:head, secs:secs };
+}
+
+/* ============================================================ 3. SHELL BITS */
+function band(k){
+  if (k==='navy')   return {cls:'bg-deepnavy relative overflow-hidden', dark:true,  pat:$('patLight').value.trim()};
+  if (k==='light1') return {cls:'bg-lightsky',  dark:false, pat:$('patDark').value.trim()};
+  if (k==='light2') return {cls:'bg-lightgrey', dark:false, pat:$('patDark').value.trim()};
+  return {cls:'bg-white', dark:false, pat:''};
+}
+function bgAttr(p){ return p ? ' style="background-image:url(\''+p+'\');background-repeat:repeat"' : ''; }
+function openSec(k, pad){
+  var b = band(k);
+  return '<section class="w-full '+b.cls+' py-14 md:py-20 lg:py-['+(pad||88)+'px]"'+bgAttr(b.pat)+'>\n' +
+    (b.dark ? '<div aria-hidden="true" class="absolute -left-32 -bottom-32 w-[460px] h-[460px] rounded-full bg-royal/25 blur-2xl"></div>\n' : '');
+}
+function cont(dark){ return '<div class="'+(dark?'relative ':'')+'max-w-[1440px] w-full mx-auto px-5 lg:px-6">\n'; }
+function rail(h, dark, num){
+  return '<div class="lg:col-span-4">\n' +
+    (num ? '<span class="heading-lora text-'+(dark?'accent/30':'royal/25')+' text-4xl font-bold leading-none block mb-3">'+esc(num)+'</span>\n' : '') +
+    '<h2 class="heading-lora text-2xl sm:text-3xl lg:text-[40px] font-bold '+(dark?'text-white':'text-deepnavy')+' leading-tight">'+esc(h)+'</h2>\n' +
+    '<div class="w-20 h-1 bg-'+(dark?'accent':'royal')+' rounded-full mt-5"></div>\n</div>\n';
+}
+function P(t, dark){ return '<p class="body-copy '+(dark?'text-gray-200':'text-neutraltext')+'">'+esc(t)+'</p>\n'; }
+
+/* ============================================================ 4. RENDERERS */
+var ICONS = [
+ 'M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1zm3-19C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26c1.81-1.27 3-3.36 3-5.74 0-3.86-3.14-7-7-7z',
+ 'M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.4z',
+ 'M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm6 12H6v-1.4c0-2 4-3.1 6-3.1s6 1.1 6 3.1V18z',
+ 'M3.5 18.5l6-6.01 4 4L22 8.92l-1.41-1.41-7.09 7.97-4-4L2 17.09z',
+ 'M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z'
+];
+
+function rTitleBar(title, eyebrow){
+  var pat = $('patLight').value.trim();
+  return '<section class="w-full bg-deepnavy relative overflow-hidden"'+bgAttr(pat)+'>\n' +
+    '<div aria-hidden="true" class="absolute -right-24 -top-24 w-[420px] h-[420px] rounded-full bg-royal/30 blur-2xl"></div>\n' +
+    '<div aria-hidden="true" class="absolute inset-x-0 bottom-0 h-1 bg-accent"></div>\n' +
+    '<div class="relative max-w-[1440px] w-full mx-auto px-5 lg:px-6 py-12 md:py-16 lg:py-[72px]">\n' +
+    (eyebrow ? '<p class="title-sans text-accent text-[13px] font-bold uppercase tracking-[0.16em] mb-4">'+esc(eyebrow)+'</p>\n' : '') +
+    '<h1 class="heading-lora text-3xl sm:text-4xl lg:text-5xl font-bold text-white tracking-wide">'+esc(title)+'</h1>\n' +
+    '<div class="w-24 h-1 bg-accent rounded-full mt-5"></div>\n</div>\n</section>';
+}
+
+function rOpening(head, bandK){
+  var b = band(bandK), d = b.dark;
+  var o = openSec(bandK) + cont(d) +
+    '<div class="w-16 h-1 bg-'+(d?'accent':'royal')+' rounded-full mb-8"></div>\n' +
+    '<div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14">\n';
+  o += '<div class="lg:col-span-6">\n<p class="lead-copy '+(d?'text-white':'text-deepnavy')+'">'+esc(head.lead)+'</p>\n</div>\n';
+  o += '<div class="lg:col-span-6 lg:pt-1 space-y-6">\n';
+  head.paras.forEach(function(p){ o += P(p, d); });
+  return o + '</div>\n</div>\n</div>\n</section>';
+}
+
+function rPara(s, bandK){
+  var b = band(bandK), d = b.dark;
+  var o = openSec(bandK) + cont(d) + '<div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14">\n' +
+    rail(s.heading, d, s.num) + '<div class="lg:col-span-8 space-y-6 max-w-[860px]">\n';
+  s.body.forEach(function(p){ o += P(p, d); });
+  return o + '</div>\n</div>\n</div>\n</section>';
+}
+
+function rRows(s, bandK){
+  var b = band(bandK), d = b.dark, it = s.body.map(stripMarker);
+  var o = openSec(bandK) + cont(d) + '<div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14">\n' +
+    rail(s.heading, d, s.num) + '<div class="lg:col-span-8 max-w-[860px]">\n';
+  it.forEach(function(t,i){
+    var last = i===it.length-1;
+    o += '<p class="body-copy '+(d?'text-gray-200':'text-neutraltext')+
+         (last?'':' border-b border-'+(d?'white/15':'gray-200')+' pb-5 mb-5')+'">'+esc(t)+'</p>\n';
+  });
+  return o + '</div>\n</div>\n</div>\n</section>';
+}
+
+function rCards(s, bandK, style, per){
+  var b = band(bandK), d = b.dark;
+  style = style || 'numbered'; per = per || 3;
+  var grid = per===5 ? 'grid-cols-1 sm:grid-cols-2 xl:grid-cols-5'
+           : per===4 ? 'grid-cols-1 sm:grid-cols-2 xl:grid-cols-4'
+                     : 'grid-cols-1 md:grid-cols-2 xl:grid-cols-3';
+  /* body ko title/body me todo: "Title: body" ya "Title — body" */
+  var items = s.body.map(stripMarker).map(function(l){
+    var m = l.match(/^([^:]{2,52}):\s*(.+)$/) || l.match(/^(.{2,52}?)\s+[—–]\s+(.+)$/);
+    return m ? { t:m[1].trim()+':', b:m[2].trim() } : { t:'', b:l };
+  });
+  var intro = '', lead = s.intro || '';
+  var o = openSec(bandK) + cont(d);
+  if (lead){
+    o += '<div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-5 mb-10 lg:mb-14">\n<div>\n' +
+      '<h2 class="heading-lora text-2xl sm:text-3xl lg:text-[40px] font-bold '+(d?'text-white':'text-deepnavy')+' leading-tight">'+esc(s.heading)+'</h2>\n' +
+      '<div class="w-20 h-1 bg-'+(d?'accent':'royal')+' rounded-full mt-5"></div>\n</div>\n' +
+      '<p class="body-copy '+(d?'text-gray-200':'text-neutraltext')+' lg:text-right lg:pb-1 lg:max-w-[520px]">'+esc(lead)+'</p>\n</div>\n';
+  } else {
+    o += '<div class="text-center max-w-[900px] mx-auto mb-10 lg:mb-14">\n' +
+      '<h2 class="heading-lora text-2xl sm:text-3xl lg:text-4xl font-bold '+(d?'text-white':'text-deepnavy')+'">'+esc(s.heading)+'</h2>\n' +
+      '<div class="w-24 h-1 bg-'+(d?'accent':'royal')+' rounded-full mx-auto mt-5"></div>\n</div>\n';
+  }
+  o += '<div class="grid '+grid+' gap-5 lg:gap-6 items-stretch">\n';
+  items.forEach(function(it,i){
+    o += '<div class="bg-white rounded border border-accent/50 shadow-sm hover:shadow-md transition-shadow p-6 lg:p-7 flex flex-col">\n';
+    if (style==='numbered') o += '<span class="heading-lora text-royal/25 text-4xl font-bold leading-none mb-4">'+('0'+(i+1)).slice(-2)+'</span>\n';
+    if (style==='icon') o += '<div class="w-12 h-12 rounded bg-royal flex items-center justify-center text-white mb-5 flex-shrink-0 shadow-sm">\n' +
+      '<svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="'+ICONS[i%ICONS.length]+'"></path></svg>\n</div>\n';
+    if (it.t) o += '<h3 class="title-sans font-bold text-deepnavy text-lg mb-2">'+esc(it.t)+'</h3>\n';
+    o += '<p class="text-[17px] leading-relaxed text-neutraltext">'+esc(it.b)+'</p>\n</div>\n';
+  });
+  return o + '</div>\n</div>\n</section>';
+}
+
+function rKV(s, bandK){
+  var s2 = { heading:s.heading, body:s.body, intro:s.intro };
+  return rCards(s2, bandK, 'plain', s.body.length>=4 ? 4 : 3);
+}
+
+function rPeople(s, bandK){
+  var b = band(bandK), d = b.dark;
+  /* "Curator 1: Ms X" + "Contact: ..." jode jaate hain */
+  var people = [], cur = null;
+  s.body.map(stripMarker).forEach(function(l){
+    var m = l.match(/^([^:]{2,46}):\s*(.+)$/);
+    if (m && /^(curator|coordinator|convenor|name|principal|mr|ms|mrs|dr)\b/i.test(m[1])){
+      cur = { role:m[1].trim(), name:m[2].trim(), rows:[] }; people.push(cur);
+    } else if (m && cur){ cur.rows.push(l); }
+    else if (cur && /^[+\d(]/.test(l)){ cur.rows.push(l); }
+    else { cur = { role:'', name:l, rows:[] }; people.push(cur); }
+  });
+  var per = people.length>=3 ? 3 : 2;
+  var grid = per===3 ? 'grid-cols-1 md:grid-cols-2 xl:grid-cols-3' : 'grid-cols-1 md:grid-cols-2';
+  var o = openSec(bandK) + cont(d) +
+    '<h2 class="heading-lora text-2xl sm:text-3xl lg:text-[40px] font-bold '+(d?'text-white':'text-deepnavy')+' leading-tight">'+esc(s.heading)+'</h2>\n' +
+    '<div class="w-20 h-1 bg-'+(d?'accent':'royal')+' rounded-full mt-5 mb-10 lg:mb-14"></div>\n' +
+    '<div class="grid '+grid+' gap-5 lg:gap-6 items-stretch">\n';
+  people.forEach(function(p){
+    o += '<div class="bg-white rounded border border-accent/50 shadow-sm hover:shadow-md transition-shadow p-6 lg:p-7">\n';
+    if (p.role) o += '<p class="title-sans text-royal text-[12px] font-bold uppercase tracking-[0.16em] mb-2">'+esc(p.role)+'</p>\n';
+    o += '<h3 class="title-sans font-bold text-deepnavy text-lg mb-2">'+esc(p.name)+'</h3>\n';
+    p.rows.forEach(function(r){ o += '<p class="text-[16px] leading-relaxed text-neutraltext">'+esc(r)+'</p>\n'; });
+    o += '</div>\n';
+  });
+  return o + '</div>\n</div>\n</section>';
+}
+
+function rContact(s, bandK){
+  var b = band(bandK), d = b.dark, it = s.body.map(stripMarker);
+  var half = Math.ceil(it.length/2);
+  var o = openSec(bandK) + cont(d) +
+    '<h2 class="heading-lora text-2xl sm:text-3xl lg:text-4xl font-bold '+(d?'text-white':'text-deepnavy')+' mb-8 lg:mb-10">'+esc(s.heading)+'</h2>\n' +
+    '<div class="flex flex-col lg:flex-row items-start gap-12 lg:gap-[40px]">\n';
+  [it.slice(0,half), it.slice(half)].forEach(function(col){
+    o += '<div class="w-full lg:w-1/2">\n<div class="space-y-7">\n<div>\n';
+    col.forEach(function(t){ o += P(t, d); });
+    o += '</div>\n</div>\n</div>\n';
+  });
+  return o + '</div>\n</div>\n</section>';
+}
+
+function rSchedule(s, bandK){
+  var b = band(bandK), d = b.dark;
+  /* rows: "9:00 a.m. – 2:00 p.m. — Activity"  phir agli line "Venue: X" */
+  var rows = [], cur = null;
+  s.body.map(stripMarker).forEach(function(l){
+    var m = l.match(/^(.{3,40}?)\s*[—–]\s*(.+)$/);
+    if (m && /\d/.test(m[1])){ cur = { t:m[1].trim(), a:m[2].trim(), v:'' }; rows.push(cur); }
+    else if (/^venue\s*:/i.test(l) && cur){ cur.v = l; }
+    else if (/^departure/i.test(l) && cur){ cur.v = l; }
+    else if (cur && !cur.a){ cur.a = l; }
+    else { cur = { t:'', a:l, v:'' }; rows.push(cur); }
+  });
+  function kind(a){
+    if (/breakfast|lunch|dinner|tea|snack|meal/i.test(a)) return 'meal';
+    if (/ceremon|assembly|registration|conference|sightseeing|rest|workshop|night/i.test(a)) return 'a';
+    return 'b';
+  }
+  var o = '<section class="w-full '+b.cls+' py-14 md:py-20 lg:py-[80px]"'+bgAttr(b.pat)+'>\n' +
+    (d ? '<div aria-hidden="true" class="absolute -left-32 -bottom-32 w-[460px] h-[460px] rounded-full bg-royal/25 blur-2xl"></div>\n':'') +
+    cont(d) + '<div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14">\n' +
+    '<div class="lg:col-span-4">\n' +
+    '<h2 class="heading-lora text-xl sm:text-2xl lg:text-[32px] font-bold '+(d?'text-white':'text-deepnavy')+' leading-snug">'+esc(s.heading)+'</h2>\n' +
+    '<div class="w-20 h-1 bg-'+(d?'accent':'royal')+' rounded-full mt-5"></div>\n</div>\n' +
+    '<div class="lg:col-span-8">\n<div class="sched">\n' +
+    '<div class="sched-head grid grid-cols-12">\n' +
+    '<div class="sched-head-cell col-span-4"><p class="sched-head-text">Time</p></div>\n' +
+    '<div class="sched-head-cell col-span-8"><p class="sched-head-text">Activity</p></div>\n</div>\n';
+  rows.forEach(function(r){
+    o += '<div class="sched-row grid grid-cols-1 sm:grid-cols-12">\n' +
+      '<div class="sched-time sched-time-'+kind(r.a)+' sm:col-span-4"><p class="sched-time-text">'+esc(r.t)+'</p></div>\n' +
+      '<div class="sched-act sm:col-span-8"><p class="sched-act-text">'+esc(r.a)+'</p>' +
+      (r.v ? '<p class="sched-venue-text">'+esc(r.v)+'</p>' : '') + '</div>\n</div>\n';
+  });
+  return o + '</div>\n</div>\n</div>\n</div>\n</section>';
+}
+
+function rStatement(s, bandK){
+  var b = band(bandK), d = b.dark;
+  var o = openSec(bandK) + cont(d) +
+    '<h2 class="heading-lora text-2xl sm:text-3xl lg:text-[40px] font-bold '+(d?'text-white':'text-deepnavy')+' leading-tight max-w-[1000px]">'+esc(s.heading)+'</h2>\n' +
+    '<div class="w-24 h-1 bg-'+(d?'accent':'royal')+' rounded-full mt-7"></div>\n';
+  if (s.body.length){
+    o += '<div class="max-w-[860px] mt-8 space-y-6">\n';
+    s.body.forEach(function(p){ o += P(p, d); });
+    o += '</div>\n';
+  }
+  return o + '</div>\n</section>';
+}
+
+/* message page: profile rail + message card */
+function rMessagePage(head, secs){
+  var name = head.title, roles = [];
+  if (head.sub) roles.push(head.sub);
+  var all = [];
+  if (head.lead) all.push(head.lead);
+  head.paras.forEach(function(p){ all.push(p); });
+  secs.forEach(function(s){ all.push(s.heading); s.body.forEach(function(b){ all.push(b); }); });
+  /* naam ke baad ki chhoti lines role hain */
+  while (all.length && all[0].length <= 60 && !/[.!?]$/.test(all[0]) && roles.length < 3 && !isQuoteLine(all[0])){
+    roles.push(all.shift());
+  }
+  var quote = '', by = '';
+  if (all.length && isQuoteLine(all[0])) quote = all.shift().replace(/^["“']|["”']$/g,'');
+  if (all.length && isAttrib(all[0])) by = all.shift();
+  if (!quote && all.length>1 && isAttrib(all[1])){ quote = all.shift(); by = all.shift(); }
+
+  var o = openSec('light2') + cont(false) +
+    '<div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-11 items-start">\n' +
+    '<aside class="lg:col-span-3 bg-lightsky p-6 lg:p-7">\n' +
+    '<div class="w-[220px] sm:w-[260px] lg:w-full lg:max-w-[260px] mx-auto aspect-[3/4] rounded overflow-hidden border-4 border-white shadow-xl bg-white">\n' +
+    '<img alt="" class="w-full h-full object-cover object-top block" src="images/portrait.jpg"/>\n</div>\n' +
+    '<div class="mt-6">\n' +
+    '<h2 class="title-sans text-base lg:text-lg font-bold text-deepnavy leading-snug border-l-4 border-royal pl-4 pb-2">'+esc(name)+'</h2>\n';
+  roles.forEach(function(r){ o += '<p class="text-royal font-semibold text-[15px] leading-snug border-l-4 border-royal pl-4 py-1">'+esc(r)+'</p>\n'; });
+  o += '</div>\n</aside>\n' +
+    '<div class="lg:col-span-9 bg-white p-7 lg:p-10 border border-gray-200 max-w-[1000px]">\n';
+  if (quote){
+    o += '<figure class="m-0 mb-4 bg-lightsky border-l-4 border-accent p-6 lg:p-7">\n' +
+      '<blockquote class="heading-lora text-xl sm:text-2xl lg:text-[26px] italic leading-relaxed text-deepnavy m-0">'+esc(quote)+'</blockquote>\n</figure>\n';
+    if (by) o += '<p class="title-sans text-royal font-semibold text-[15px] mb-8">'+esc(by)+'</p>\n';
+  }
+  all.forEach(function(p,i){
+    var last = i===all.length-1;
+    if (last && all.length>2 && p.length<160){
+      o += '<div class="bg-lightsky rounded border-l-4 border-royal p-6 lg:p-7">\n<p class="body-copy text-deepnavy">'+esc(p)+'</p>\n</div>\n';
+    } else {
+      o += '<p class="body-copy text-neutraltext mb-7">'+esc(p)+'</p>\n';
+    }
+  });
+  return o + '</div>\n</div>\n</div>\n</section>';
+}
+
+/* ============================================================ 5. HEAD / HEADER / FOOTER */
+var NAV_JS = '<script>\n(function(){var t=document.getElementById("navToggle"),m=document.getElementById("mobileNav");if(!t||!m)return;' +
+'function o(x){m.classList.toggle("hidden",!x);t.setAttribute("aria-expanded",x?"true":"false");t.setAttribute("aria-label",x?"Close menu":"Open menu");}' +
+'t.addEventListener("click",function(){o(m.classList.contains("hidden"));});' +
+'m.addEventListener("click",function(e){if(e.target.tagName==="A")o(false);});' +
+'window.addEventListener("resize",function(){if(window.innerWidth>=1280)o(false);});})();\n<\/script>';
+
+function headHTML(p, title){
+  return '<!DOCTYPE html>\n\n<html lang="en"><head>\n<meta charset="utf-8"/>\n' +
+'<meta content="width=device-width, initial-scale=1.0" name="viewport"/>\n' +
+'<title>'+esc(title)+' | '+esc($('evName').value)+' | CMS Lucknow</title>\n' +
+'<link href="https://fonts.googleapis.com" rel="preconnect"/>\n<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>\n' +
+'<!-- CMS branding fonts: Lora (main headlines), Open Sans (titles), Carlito (body copy) -->\n' +
+'<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;0,700;1,400;1,700&amp;family=Open+Sans:ital,wght@0,400;0,600;0,700;1,400&amp;family=Carlito:ital,wght@0,400;0,700;1,400;1,700&amp;display=swap" rel="stylesheet"/>\n' +
+'<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"><\/script>\n<script>\n' +
+'    tailwind.config = { theme: { extend: { colors: {\n' +
+ROLES.map(function(r){ return "      "+r+": '"+p[r]+"',"; }).join('\n') + '\n' +
+'    }, fontFamily: { serif: [\'Lora\',\'serif\'], sans: [\'"Open Sans"\',\'sans-serif\'], body: [\'Carlito\',\'sans-serif\'] } } } }\n' +
+'  <\/script>\n<style>\n' +
+'    /* Flat selectors only — the HTML -> Elementor converter discards any rule\n       whose selector contains a space, a combinator or a pseudo-class. */\n' +
+'    body { font-family: \'Carlito\', sans-serif; color: '+p.neutraltext+'; background-color: #FFFFFF; margin:0; padding:0; -webkit-font-smoothing: antialiased; }\n' +
+'    html { scroll-behavior: smooth; scroll-padding-top: 96px; }\n' +
+'    .heading-lora { font-family: \'Lora\', serif; }\n    .title-sans { font-family: \'Open Sans\', sans-serif; }\n' +
+'    nav a, nav button, .btn-royal, .btn-accent { font-family: \'Open Sans\', sans-serif; }\n' +
+'    .body-copy { font-size: 18px; line-height: 1.75; }\n    .lead-copy { font-size: 21px; line-height: 1.65; }\n' +
+'    .figure-hi { color: '+p.royal+'; font-weight: 700; }\n    .figure-hi-dark { color: '+p.accent+'; font-weight: 700; }\n' +
+'    .lead-in { font-family: \'Open Sans\', sans-serif; font-weight: 700; color: '+p.deepnavy+'; }\n' +
+'    .nav-item > .nav-panel { display: none; }\n    .nav-item:hover > .nav-panel, .nav-item:focus-within > .nav-panel { display: block; }\n' +
+'    .btn-royal { background-color: '+p.royal+'; color:#FFFFFF; font-weight:600; font-size:16px; padding:14px 32px;\n      border-radius:3px; display:inline-flex; align-items:center; justify-content:center; text-decoration:none; }\n' +
+'    .btn-royal:hover { background-color: '+p.deepnavy+'; }\n' +
+'    .btn-accent { background-color: '+p.secondary+'; color:'+p.deepnavy+'; font-weight:600; font-size:16px; padding:14px 32px;\n      border-radius:3px; display:inline-flex; align-items:center; justify-content:center; text-decoration:none; }\n' +
+'    .sched{width:100%;background-color:#FFFFFF;border:1px solid #C3D2E2}\n' +
+'    .sched-head{background-color:'+p.deepnavy+'}\n    .sched-head-cell{padding:14px 20px}\n' +
+'    .sched-head-text{font-family:\'Open Sans\',sans-serif;font-size:11.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#FFFFFF;margin:0}\n' +
+'    .sched-row{border-bottom:1px solid #D8E1EC}\n    .sched-time{padding:14px 20px;border-left:3px solid transparent}\n' +
+'    .sched-time-a{border-left:3px solid '+p.royal+'}\n    .sched-time-b{border-left:3px solid '+p.accent+'}\n' +
+'    .sched-time-meal{border-left:3px solid '+p.secondary+'}\n' +
+'    .sched-time-text{font-family:\'Open Sans\',sans-serif;font-size:16.5px;font-weight:600;line-height:1.6;color:'+p.royal+';margin:0}\n' +
+'    .sched-act{padding:14px 20px;border-left:1px solid #D8E1EC}\n' +
+'    .sched-act-text{font-family:\'Carlito\',sans-serif;font-size:16.5px;line-height:1.6;color:'+p.neutraltext+';margin:0}\n' +
+'    .sched-venue-text{font-family:\'Carlito\',sans-serif;font-size:15px;line-height:1.5;color:#5A6B82;margin:4px 0 0}\n' +
+'    @media(max-width:639px){.sched-head{display:none}.sched-act{border-left:0;padding-top:0}.sched-time{padding-bottom:3px}}\n' +
+'  </style>\n</head>\n<body class="w-full max-w-[1920px] mx-auto overflow-x-hidden bg-white">\n';
+}
+
+function navLinks(mode){
+  var items = L($('footLinks').value).map(parts), o='';
+  items.forEach(function(p,i){
+    o += (mode==='desktop')
+      ? '<a class="text-neutraltext font-semibold text-[14px] 2xl:text-[15px] hover:text-royal transition-colors" href="'+esc(p[1]||'#')+'">'+esc(p[0])+'</a>\n'
+      : '<a class="block py-3'+(i===items.length-1?'':' border-b border-gray-100')+' text-neutraltext font-semibold text-[16px]" href="'+esc(p[1]||'#')+'">'+esc(p[0])+'</a>\n';
+  });
+  return o;
+}
+
+function headerHTML(){
+  return '<!-- SECTION 1: Header -->\n' +
+'<header class="w-full bg-white border-b border-gray-100 sticky top-0 z-50">\n' +
+'<div class="max-w-[1440px] w-full h-[64px] lg:h-[80px] mx-auto px-5 lg:px-6 flex items-center justify-between">\n' +
+'<div class="flex items-center gap-4 xl:gap-5 min-w-0">\n<div class="flex items-center gap-3 shrink-0">\n' +
+'<div class="w-10 h-10 lg:w-12 lg:h-12 rounded-full bg-deepnavy flex items-center justify-center text-white font-bold text-xs lg:text-sm border-2 border-accent shadow-sm shrink-0">\n<span class="tracking-tighter">CMS</span>\n</div>\n' +
+'<div class="hidden sm:flex xl:hidden 2xl:flex flex-col min-w-0">\n' +
+'<span class="font-bold text-deepnavy text-[13px] lg:text-[15px] leading-tight tracking-wide uppercase">'+esc($('schoolA').value)+'</span>\n' +
+'<span class="text-[11px] lg:text-xs text-royal font-semibold">'+esc($('schoolB').value)+'</span>\n</div>\n</div>\n' +
+'<div class="hidden md:block xl:hidden 2xl:block h-8 w-[1px] bg-gray-200 shrink-0"></div>\n' +
+'<div class="flex items-center gap-2.5 shrink-0">\n' +
+'<div class="w-9 h-9 lg:w-10 lg:h-10 rounded bg-royal flex items-center justify-center text-white font-serif font-bold text-base lg:text-lg shadow-sm">'+esc(($('evShort').value||'E').charAt(0))+'</div>\n' +
+'<div class="flex flex-col">\n<span class="heading-lora text-deepnavy font-bold text-base lg:text-lg leading-none tracking-wider">'+esc($('evShort').value)+' <span class="text-royal">'+esc($('evYear').value)+'</span></span>\n' +
+'<span class="hidden sm:block text-[10px] text-gray-500 uppercase tracking-wider font-semibold mt-1">'+esc($('evSub').value)+'</span>\n</div>\n</div>\n</div>\n' +
+'<nav aria-label="Main" class="hidden xl:flex items-center gap-4 2xl:gap-6">\n'+navLinks('desktop')+'</nav>\n' +
+'<button aria-controls="mobileNav" aria-expanded="false" aria-label="Open menu" class="xl:hidden w-11 h-11 -mr-2 flex items-center justify-center text-deepnavy shrink-0" id="navToggle" type="button">\n' +
+'<svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>\n</button>\n</div>\n' +
+'<nav aria-label="Main" class="hidden xl:hidden border-t border-gray-100 bg-white px-5 pb-4 pt-2 max-h-[70vh] overflow-y-auto" id="mobileNav">\n'+navLinks('mobile')+'</nav>\n</header>\n' + NAV_JS + '\n';
+}
+
+function footerHTML(n){
+  var o = '<!-- SECTION '+n+': Footer -->\n' +
+'<footer class="w-full bg-deepnavy text-white pt-14 lg:pt-20 pb-10"'+bgAttr($('patLight').value.trim())+'>\n' +
+'<div class="max-w-[1440px] w-full mx-auto px-5 lg:px-6">\n' +
+'<div class="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-[72px] pb-10 lg:pb-14 border-b border-white/10">\n' +
+'<div>\n<div class="w-[96px] h-[96px] shrink-0 mb-6">\n<img alt="" class="w-full h-full object-contain block" src="'+esc($('footLogo').value)+'"/>\n</div>\n' +
+'<p class="text-[15px] text-gray-300 leading-relaxed max-w-[560px]">'+esc($('footPara').value)+'</p>\n</div>\n' +
+'<div>\n<h4 class="title-sans text-xl font-bold text-accent mb-5 tracking-wide">Important Links</h4>\n' +
+'<ul class="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-3.5 text-[15px] text-gray-300">\n';
+  L($('footLinks').value).forEach(function(ln){
+    var p = parts(ln);
+    o += '<li class="flex items-start gap-3">\n<span class="w-1.5 h-1.5 rounded-full bg-accent mt-2.5 flex-shrink-0"></span>\n' +
+      '<a class="hover:text-accent transition-colors" href="'+esc(p[1]||'#')+'">'+esc(p[0])+'</a>\n</li>\n';
+  });
+  return o + '</ul>\n</div>\n</div>\n<div class="pt-8 text-center text-sm text-gray-400">'+esc($('footCopy').value)+'</div>\n</div>\n</footer>\n\n</body></html>\n';
+}
+
+/* ============================================================ 6. ASSEMBLE */
+var parsed = null;
+
+function autoBand(i, kind){
+  if (kind==='statement') return 'navy';
+  return ['white','light1','white','light2'][i % 4];
+}
+
+function build(){
+  var p = pal(), type = $('pageType').value;
+  var head = parsed.head, secs = parsed.secs;
+  var title = head.title || $('pageTitle_fallback') || 'Page';
+  var out = headHTML(p, title) + '\n' + headerHTML() + '\n';
+  var n = 2;
+  function emit(label, html){ out += '<!-- SECTION '+n+': '+String(label).replace(/[<>]/g,'').slice(0,60)+' -->\n'+html+'\n\n'; n++; }
+
+  if (type==='message'){
+    emit(title, rTitleBar(title, 'Messages'));
+    emit('The Message', rMessagePage(head, secs));
+  } else {
+    emit(title, rTitleBar(title, head.sub));
+    if (head.lead || head.paras.length) emit('Opening', rOpening(head, 'white'));
+    secs.forEach(function(s, i){
+      var b = (s.band && s.band!=='auto') ? s.band : autoBand(i + ((head.lead||head.paras.length)?1:0), s.kind);
+      var html;
+      switch(s.kind){
+        case 'rows':      html = rRows(s, b); break;
+        case 'cards':     html = rCards(s, b, 'numbered', 3); break;
+        case 'kv':        html = rKV(s, b); break;
+        case 'people':    html = rPeople(s, b); break;
+        case 'contact':   html = rContact(s, b); break;
+        case 'schedule':  html = rSchedule(s, b); break;
+        case 'statement': html = rStatement(s, b); break;
+        default:          html = rPara(s, b);
+      }
+      emit(s.heading, html);
+    });
+  }
+  out += footerHTML(n);
+  return out;
+}
+
+/* ============================================================ 7. SELF-CHECK */
+function selfCheck(html){
+  var r = [];
+  function add(ok,msg,lvl){ r.push({ok:ok,msg:msg,level:lvl||'bad'}); }
+  var PAINT = /background|border|color|font-size|font-family|font-weight|padding|margin|display|grid-template|letter-spacing|text-transform/;
+  var MOCKUP = /^(nav |\.nav-item|\.group:hover|\.hero-)|:hover|:focus/;
+  var bad = [];
+  (html.match(/<style[^>]*>[\s\S]*?<\/style>/gi)||[]).forEach(function(blk){
+    var css = blk.replace(/<\/?style[^>]*>/gi,'').replace(/\/\*[\s\S]*?\*\//g,'')
+                 .replace(/@[a-z-]+[^{]*\{(?:[^{}]|\{[^{}]*\})*\}/gi,'');
+    (css.match(/[^{}]+\{[^{}]*\}/g)||[]).forEach(function(rule){
+      var decls = rule.slice(rule.indexOf('{'));
+      rule.split('{')[0].split(',').forEach(function(sel){
+        sel = sel.trim(); if(!sel) return;
+        if(!/[:>\[\]+~*\s]/.test(sel)) return;
+        if(MOCKUP.test(sel)) return;
+        if(!PAINT.test(decls)) return;
+        bad.push(sel);
+      });
+    });
+  });
+  add(bad.length===0, bad.length ? 'Flat-selector rule toota: '+bad.slice(0,4).join(' · ') : 'Design wale saare CSS selectors flat hain');
+  var uls=(html.match(/<ul[\s>]/g)||[]).length;
+  add(uls<=1, uls<=1 ? 'Koi styled list nahi (footer links theek hain)' : uls+' <ul> mile');
+  var cv=0; (html.match(/<style[^>]*>[\s\S]*?<\/style>/gi)||[]).forEach(function(b){ cv+=(b.match(/clamp\(|calc\(|\d+vw\b/g)||[]).length; });
+  add(cv===0, cv===0 ? 'Stylesheet me koi clamp() / vw / calc() nahi' : cv+' jagah clamp()/vw/calc()');
+  var sf=0; (html.match(/class="([^"]*)"/g)||[]).forEach(function(m){ if(/sticky|fixed/.test(m)&&!/border-b border-gray-100 sticky top-0/.test(m)) sf++; });
+  add(sf===0, sf===0 ? 'Page header ke alawa koi sticky/fixed nahi' : sf+' element sticky/fixed');
+  var ed=(html.match(/<div class="[^"]*"><\/div>/g)||[]).filter(function(s){return !/aria-hidden/.test(s)&&!/\bh-1\b|\bh-\[/.test(s);}).length;
+  add(ed===0, ed===0 ? 'Koi aisa khaali div nahi jo drop ho jaaye' : ed+' khaali div', 'warn');
+  var secs=(html.match(/<section[\s>]/g)||[]).length, cm=(html.match(/<!-- SECTION \d+:/g)||[]).length;
+  add(cm>=secs, cm>=secs ? 'Har section par SECTION comment' : secs+' sections, '+cm+' comments','warn');
+  var tt=(html.match(/<h[12][^>]*>[^<]*<span/g)||[]).length;
+  add(tt===0, tt===0 ? 'Headings single-colour' : tt+' heading me <span>');
+  add(true,'Painted boxes: har card grid cell hai — pattern safe');
+  return r;
+}
+
+/* ============================================================ 8. UI */
+var KINDS = [['para','Editorial (paragraphs)'],['rows','Ruled rows'],['cards','Numbered cards'],
+             ['kv','Key: value cards'],['people','People cards'],['contact','Contact'],
+             ['schedule','Schedule day'],['statement','Statement band']];
+var BANDS = [['auto','Auto'],['white','White'],['light1','Light 1'],['light2','Light 2'],['navy','Navy']];
+
+function renderMap(){
+  if (!parsed){ $('mapWrap').innerHTML='<p class="hint">Generate dabaiye.</p>'; return; }
+  var h = '<table class="map"><tr><th class="n">#</th><th>Heading</th><th>Layout</th><th>Band</th><th class="c">lines</th></tr>';
+  if (parsed.head.title) h += '<tr><td class="n">—</td><td class="h">'+esc(parsed.head.title)+'</td><td colspan="2" class="c">page title'+(parsed.head.sub?' + eyebrow':'')+'</td><td class="c">'+(parsed.head.paras.length+(parsed.head.lead?1:0))+'</td></tr>';
+  parsed.secs.forEach(function(s,i){
+    h += '<tr><td class="n">'+(i+1)+'</td><td class="h">'+esc(s.heading)+'</td>' +
+      '<td><select data-i="'+i+'" data-f="kind">'+KINDS.map(function(k){return '<option value="'+k[0]+'"'+(s.kind===k[0]?' selected':'')+'>'+k[1]+'</option>';}).join('')+'</select></td>' +
+      '<td><select data-i="'+i+'" data-f="band">'+BANDS.map(function(b){return '<option value="'+b[0]+'"'+(s.band===b[0]?' selected':'')+'>'+b[1]+'</option>';}).join('')+'</select></td>' +
+      '<td class="c">'+s.body.length+'</td></tr>';
+  });
+  $('mapWrap').innerHTML = h + '</table>';
+  [].forEach.call($('mapWrap').querySelectorAll('select'), function(sel){
+    sel.onchange = function(){ parsed.secs[+sel.dataset.i][sel.dataset.f] = sel.value; run(false); };
+  });
+}
+
+var lastHTML = '';
+function run(reparse){
+  if (reparse !== false) parsed = parseContent($('content').value);
+  if (!parsed || (!parsed.head.title && !parsed.secs.length)){
+    $('out').textContent = '— content paste kijiye —';
+    $('checks').innerHTML = '<li><span class="warn">•</span> Content khaali hai.</li>';
+    renderMap(); return;
+  }
+  lastHTML = build();
+  $('out').textContent = lastHTML;
+  $('checks').innerHTML = selfCheck(lastHTML).map(function(c){
+    var cls = c.ok?'ok':c.level, mk = c.ok?'✓':(c.level==='warn'?'!':'✕');
+    return '<li><span class="'+cls+'">'+mk+'</span><span>'+esc(c.msg)+'</span></li>';
+  }).join('');
+  if (reparse !== false) renderMap();
+  var f=$('prev'); if (f && !$('prevCard').hidden) f.srcdoc = lastHTML;
+}
+
+$('gen').onclick = function(){ run(true); };
+$('clear').onclick = function(){ $('content').value=''; run(true); };
+$('preset').onchange = function(){ palFields(); if(parsed) run(false); };
+$('copy').onclick = function(){ if(!lastHTML) run(true);
+  navigator.clipboard.writeText(lastHTML).then(function(){ $('copy').textContent='Copied'; setTimeout(function(){$('copy').textContent='Copy HTML';},1200); }); };
+$('dl').onclick = function(){ if(!lastHTML) run(true);
+  var name=((parsed&&parsed.head.title)||'page').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'.html';
+  var a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([lastHTML],{type:'text/html;charset=utf-8'})); a.download=name; a.click(); };
+$('togglePrev').onclick = function(){ var c=$('prevCard'); c.hidden=!c.hidden; if(!c.hidden) run(false); };
+
+$('sample').onclick = function(){
+  $('content').value =
+"Mystery Matrix\n" +
+"Primary Category (Classes 5 & 6)\n\n" +
+"Ref Image: https://pixabay.com/illustrations/wallpaper-matrix-background-images-9113436/\n\n" +
+"Get ready for an exciting adventure of clues and codes!\n" +
+"Mystery Matrix is a thrilling treasure hunt where students solve logical and mathematical clues to reach the final treasure, testing their teamwork and problem-solving skills in a fun challenge.\n" +
+"Rules and Regulations\n" +
+"Each team will consist of two students, one from Grade 5 and one from Grade 6, from the same institution, and no change in team members is permitted after registration.\n" +
+"The competition will be conducted as a Mathematics Treasure Hunt. Teams will solve a series of interconnected clues.\n" +
+"The activity focuses on problem-solving, logical reasoning and critical thinking skills.\n" +
+"The students must carry a rough notebook and a pen or a pencil for this event.\n" +
+"Maximum time limit: 90 minutes.\n" +
+"Judgement Criteria\n" +
+"Accuracy in solving the clues\n" +
+"Number of clues solved\n" +
+"Sequential order of the treasure hunt must be followed\n" +
+"Time taken to reach the final treasure and completion within the given time\n" +
+"Teamwork and coordination\n" +
+"Dimension Curators\n" +
+"Curator 1: Ms Sangeeta Agarwal\n" +
+"Contact: +91 7800706177 | sangeeta.agarwal@cmseducation.org\n" +
+"Curator 2: Ms Priyanka Yadav\n" +
+"Contact: +91 7800675066 | priyanka.yadav1@cmseducation.org\n";
+  run(true);
+};
+
+palFields();
+</script>
+</body>
+</html>

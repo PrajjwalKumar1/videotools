@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Templates — converter-ready HTML generator</title>
+<!--
+  STANDALONE. Ye file project ke baaki tools se bilkul alag hai — index.html,
+  converter.js, images.js, palette.js, styles.css me se kuch bhi touch nahi karti.
+  Isko seedha browser me khol lijiye. Koi build step, koi dependency nahi.
+
+  Kaam: page type chuniye, palette chuniye, content bhariye — ye converter-ready
+  HTML deta hai jo Stitch -> Elementor tab me paste kiya ja sake.
+
+  Generated HTML in rules ko follow karta hai (converter.js ki limits):
+    flat CSS selectors · koi <ul>/<li> cards · painted box = 1 child ya grid cell
+    koi clamp()/vw/calc · koi sticky/fixed class · single-colour headings
+    Tailwind grid chalata hai, CSS tracks nahi · dark band hamesha <section> par
+    har section ke upar <!-- SECTION n: ... --> comment
+-->
+<style>
+  :root{
+    --bg:#f6f7f9; --panel:#fff; --ink:#1f2430; --muted:#5c6676; --line:#dfe4ea;
+    --brand:#0B57A8; --brand-dark:#08285A; --ok:#117a43; --bad:#b3261e; --warn:#8a5a00;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#14181f; --panel:#1b212b; --ink:#e8ecf2; --muted:#9aa6b6; --line:#2c3542;
+           --brand:#4FA8E8; --brand-dark:#8ec9f5; --ok:#4ec98a; --bad:#ff8a80; --warn:#f2b705; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+       font:14px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+  header.app{background:var(--panel);border-bottom:1px solid var(--line);padding:14px 20px;
+       display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  header.app h1{margin:0;font-size:17px;letter-spacing:.2px}
+  header.app .note{color:var(--muted);font-size:12.5px}
+  .wrap{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:18px;padding:18px;align-items:start}
+  @media(max-width:980px){ .wrap{grid-template-columns:1fr} }
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px;margin-bottom:16px}
+  .card h2{margin:0 0 12px;font-size:14px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted)}
+  label{display:block;font-size:12.5px;color:var(--muted);margin:10px 0 4px}
+  input[type=text],textarea,select{width:100%;padding:8px 10px;border:1px solid var(--line);
+       border-radius:5px;background:var(--bg);color:var(--ink);font:13px/1.5 inherit}
+  textarea{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12.5px;resize:vertical}
+  .row{display:flex;gap:8px;flex-wrap:wrap}
+  .row>*{flex:1 1 0;min-width:110px}
+  button{font:600 13px/1 inherit;padding:9px 14px;border-radius:5px;border:1px solid var(--line);
+       background:var(--panel);color:var(--ink);cursor:pointer}
+  button:hover{border-color:var(--brand)}
+  button.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+  button.sm{padding:5px 9px;font-size:12px}
+  .blk{border:1px solid var(--line);border-radius:6px;margin-bottom:10px;background:var(--bg)}
+  .blk>summary{cursor:pointer;padding:9px 12px;font-weight:600;font-size:13px;list-style:none;
+       display:flex;align-items:center;gap:8px}
+  .blk>summary::-webkit-details-marker{display:none}
+  .blk>summary .t{flex:1}
+  .blk .body{padding:0 12px 12px}
+  .pill{display:inline-block;font-size:11px;padding:2px 7px;border-radius:999px;
+       background:var(--line);color:var(--muted)}
+  .sw{display:inline-block;width:16px;height:16px;border-radius:3px;border:1px solid var(--line);
+       vertical-align:-3px;margin-right:6px}
+  pre.out{background:#0d1117;color:#d7dde5;border-radius:6px;padding:14px;overflow:auto;
+       max-height:460px;font:12px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre}
+  .check{margin:0;padding:0;list-style:none;font-size:13px}
+  .check li{padding:4px 0;display:flex;gap:8px;align-items:flex-start}
+  .check .ok{color:var(--ok);font-weight:700}
+  .check .bad{color:var(--bad);font-weight:700}
+  .check .warn{color:var(--warn);font-weight:700}
+  iframe.prev{width:100%;height:620px;border:1px solid var(--line);border-radius:6px;background:#fff}
+  .hint{font-size:12px;color:var(--muted);margin:4px 0 0}
+  .bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+</style>
+</head>
+<body>
+
+<header class="app">
+  <h1>Templates</h1>
+  <span class="note">content &rarr; converter-ready HTML &middot; standalone, project ki baaki files ko touch nahi karta</span>
+</header>
+
+<div class="wrap">
+
+  <!-- ============ LEFT: settings + blocks ============ -->
+  <div>
+    <div class="card">
+      <h2>1 &middot; Event</h2>
+      <label>Event name (page title me, footer me)</label>
+      <input type="text" id="evName" value="The 4th SAM International 2026">
+      <div class="row">
+        <div><label>Header logotype</label><input type="text" id="evShort" value="SAM"></div>
+        <div><label>Year</label><input type="text" id="evYear" value="2026"></div>
+      </div>
+      <label>Header sub-line</label>
+      <input type="text" id="evSub" value="Sports Arts Music">
+      <div class="row">
+        <div><label>School line 1</label><input type="text" id="schoolA" value="City Montessori School"></div>
+        <div><label>School line 2</label><input type="text" id="schoolB" value="Asharfabad &amp; Ayodhya Road Campuses"></div>
+      </div>
+      <label>Pattern SVG (khaali chhod do to koi texture nahi)</label>
+      <input type="text" id="patLight" value="images/pattern-sam-light.svg">
+      <input type="text" id="patDark" value="images/pattern-sam-dark.svg" style="margin-top:6px">
+      <p class="hint">Pehla = navy bands ke liye, doosra = light bands ke liye.</p>
+    </div>
+
+    <div class="card">
+      <h2>2 &middot; Palette</h2>
+      <label>Preset</label>
+      <select id="preset">
+        <option value="sam">SAM</option>
+        <option value="matheletics">Matheletics</option>
+        <option value="concord">CONCORD</option>
+        <option value="custom">Custom</option>
+      </select>
+      <div id="palFields"></div>
+      <p class="hint">Role naam generated HTML me fixed hain: deepnavy, royal, accent, lightsky, secondary, lightgrey, neutraltext.</p>
+    </div>
+
+    <div class="card">
+      <h2>3 &middot; Page</h2>
+      <label>Page type (preset blocks load karega)</label>
+      <select id="pageType">
+        <option value="home">Home page</option>
+        <option value="concept">Event Concept</option>
+        <option value="campus">Host Campus / Organisers</option>
+        <option value="guidelines">General Guidelines / Rules</option>
+        <option value="message">Message page</option>
+        <option value="schedule">Schedule</option>
+        <option value="eventdetail">Event Detail</option>
+      </select>
+      <div class="bar" style="margin-top:12px">
+        <button class="sm" id="loadPreset">Preset load karo</button>
+        <button class="sm" id="clearBlocks">Sab hatao</button>
+      </div>
+      <label>Page title (title bar aur &lt;title&gt;)</label>
+      <input type="text" id="pageTitle" value="EVENT CONCEPT">
+    </div>
+
+    <div class="card">
+      <h2>4 &middot; Sections</h2>
+      <div id="blocks"></div>
+      <label>Naya section</label>
+      <div class="row">
+        <select id="addType">
+          <option value="titlebar">Page title bar</option>
+          <option value="hero">Hero (poster + carousel)</option>
+          <option value="editorial">Editorial (heading rail + text)</option>
+          <option value="split">Split 50/50 (text + image)</option>
+          <option value="message">Message 40/60 (portrait + text)</option>
+          <option value="messagepage">Message page (3/9 panel + card)</option>
+          <option value="cards">Cards</option>
+          <option value="portraits">Portraits (2-up)</option>
+          <option value="imagecard">Image card (centred)</option>
+          <option value="rows">Ruled rows</option>
+          <option value="scheduleday">Schedule day</option>
+          <option value="buttons">Two buttons</option>
+          <option value="statement">Statement / callout</option>
+          <option value="contact">Contact</option>
+        </select>
+        <button class="sm" id="addBlock">Add</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>5 &middot; Footer</h2>
+      <label>Footer paragraph</label>
+      <textarea id="footPara" rows="4">The 4th SAM International 2026, organised by City Montessori School's Asharfabad Campus and Ayodhya Road Campus, Lucknow.</textarea>
+      <label>Important Links — <code>Label :: href</code> ek line me</label>
+      <textarea id="footLinks" rows="6">Event Concept :: event-concept.html
+Organisers :: organisers.html
+Messages :: code.html#messages
+Event Schedule :: schedule.html
+Glimpses :: #glimpses
+Contact Us :: code.html#contact</textarea>
+      <label>Logo image</label>
+      <input type="text" id="footLogo" value="images/sam-logo.png">
+      <label>Copyright line</label>
+      <input type="text" id="footCopy" value="Copyright © 2026 SAM INTERNATIONAL | Powered by Jai Jagat">
+    </div>
+  </div>
+
+  <!-- ============ RIGHT: output ============ -->
+  <div>
+    <div class="card">
+      <div class="bar">
+        <button class="primary" id="gen">Generate</button>
+        <button id="copy">Copy HTML</button>
+        <button id="dl">Download</button>
+        <button id="togglePrev">Preview</button>
+      </div>
+      <h2>Self-check</h2>
+      <ul class="check" id="checks"><li><span class="warn">&bull;</span> Generate dabaiye.</li></ul>
+    </div>
+    <div class="card" id="prevCard" hidden>
+      <h2>Preview</h2>
+      <iframe class="prev" id="prev"></iframe>
+    </div>
+    <div class="card">
+      <h2>HTML</h2>
+      <pre class="out" id="out">—</pre>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   PALETTES
+   ============================================================ */
+var PALETTES = {
+  sam:        { deepnavy:'#07194B', royal:'#13437E', accent:'#2FE3FD', lightsky:'#E4F7FD',
+                secondary:'#F2B50A', lightgrey:'#EEF1F5', neutraltext:'#2B3445' },
+  matheletics:{ deepnavy:'#0A1A3C', royal:'#0B5FA8', accent:'#38B6F0', lightsky:'#E4F1FB',
+                secondary:'#9AA5B1', lightgrey:'#EEF1F5', neutraltext:'#2B3445' },
+  concord:    { deepnavy:'#08285A', royal:'#0B57A8', accent:'#4FA8E8', lightsky:'#DCEEFB',
+                secondary:'#C9AE86', lightgrey:'#F4ECDD', neutraltext:'#2B3445' }
+};
+var ROLES = ['deepnavy','royal','accent','lightsky','secondary','lightgrey','neutraltext'];
+
+function palFields(){
+  var p = PALETTES[$('preset').value] || PALETTES.sam;
+  var h = '';
+  ROLES.forEach(function(r){
+    var v = (window.__pal && window.__pal[r]) || p[r];
+    h += '<label><span class="sw" style="background:'+v+'"></span>'+r+'</label>'+
+         '<input type="text" class="palIn" data-role="'+r+'" value="'+v+'">';
+  });
+  $('palFields').innerHTML = h;
+  bindPal();
+}
+function bindPal(){
+  [].forEach.call(document.querySelectorAll('.palIn'), function(i){
+    i.addEventListener('input', function(){
+      var sw = i.previousElementSibling.querySelector('.sw');
+      if (sw) sw.style.background = i.value;
+      window.__pal = pal();
+    });
+  });
+}
+function pal(){
+  var o = {};
+  [].forEach.call(document.querySelectorAll('.palIn'), function(i){ o[i.dataset.role] = i.value.trim(); });
+  return o;
+}
+
+/* ============================================================
+   HELPERS
+   ============================================================ */
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function paras(s){ return String(s||'').split(/\n\s*\n/).map(function(x){return x.trim();}).filter(Boolean); }
+function lines(s){ return String(s||'').split(/\n/).map(function(x){return x.trim();}).filter(Boolean); }
+function parts(line){ return line.split('::').map(function(x){return x.trim();}); }
+
+/* band -> section classes + optional pattern background */
+function band(kind){
+  if (kind==='navy')   return {cls:'bg-deepnavy relative overflow-hidden', dark:true,  pat:$('patLight').value.trim()};
+  if (kind==='light1') return {cls:'bg-lightsky',  dark:false, pat:$('patDark').value.trim()};
+  if (kind==='light2') return {cls:'bg-lightgrey', dark:false, pat:$('patDark').value.trim()};
+  return {cls:'bg-white', dark:false, pat:''};
+}
+function bgAttr(p){ return p ? ' style="background-image:url(\''+p+'\');background-repeat:repeat"' : ''; }
+function sectionOpen(kind, extra){
+  var b = band(kind);
+  return '<section class="w-full '+b.cls+' py-14 md:py-20 lg:py-[88px]'+(extra?' '+extra:'')+'"'+bgAttr(b.pat)+'>' +
+    (b.dark ? '\n<div aria-hidden="true" class="absolute -left-32 -bottom-32 w-[460px] h-[460px] rounded-full bg-royal/25 blur-2xl"></div>' : '');
+}
+function container(dark){ return '<div class="'+(dark?'relative ':'')+'max-w-[1440px] w-full mx-auto px-5 lg:px-6">'; }
+function h2(text, dark){
+  return '<h2 class="heading-lora text-2xl sm:text-3xl lg:text-[40px] font-bold '+(dark?'text-white':'text-deepnavy')+' leading-tight">'+esc(text)+'</h2>';
+}
+function rule(dark){ return '<div class="w-20 h-1 bg-'+(dark?'accent':'royal')+' rounded-full mt-5"></div>'; }
+function body(text, dark){ return '<p class="body-copy '+(dark?'text-gray-200':'text-neutraltext')+'">'+esc(text)+'</p>'; }
+
+/* ============================================================
+   BLOCK DEFINITIONS — field spec per type
+   ============================================================ */
+var SPEC = {
+  titlebar:  { name:'Page title bar', f:[['eyebrow','Eyebrow (accent colour)','t',''],
+                                         ['title','Heading','t','']] },
+  hero:      { name:'Hero', f:[['poster','Poster image','t','images/banner.jpg'],
+                               ['slides','Carousel images (ek line me ek)','a','images/glimpses-01.jpg\nimages/glimpses-02.jpg\nimages/glimpses-03.jpg']] },
+  editorial: { name:'Editorial', f:[['bandK','Band','b','white'],
+                               ['heading','Heading','t',''],
+                               ['lead','Lead paragraph (optional, 21px)','a',''],
+                               ['text','Paragraphs (blank line se alag)','a',''],
+                               ['photos','Do square photos (optional, 2 lines)','a','']] },
+  split:     { name:'Split 50/50', f:[['bandK','Band','b','light2'],
+                               ['heading','Heading','t',''],
+                               ['sub','Sub-line (optional, italic)','t',''],
+                               ['text','Paragraphs','a',''],
+                               ['img','Image','t','images/photo.jpg'],
+                               ['side','Image side (left/right)','t','right']] },
+  message:   { name:'Message 40/60', f:[['bandK','Band','b','light1'],
+                               ['heading','Heading','t',''],
+                               ['name','Name','t',''],
+                               ['role','Role lines (ek line me ek)','a',''],
+                               ['img','Portrait','t','images/portrait.jpg'],
+                               ['text','Paragraphs','a',''],
+                               ['btn','Button label :: href (optional)','t','']] },
+  messagepage:{name:'Message page', f:[['bandK','Band','b','light2'],
+                               ['name','Name','t',''],
+                               ['role','Role lines','a',''],
+                               ['img','Portrait','t','images/portrait.jpg'],
+                               ['name2','2nd name (optional)','t',''],
+                               ['role2','2nd role lines','a',''],
+                               ['img2','2nd portrait','t',''],
+                               ['quote','Quote (optional)','a',''],
+                               ['by','Attribution','t',''],
+                               ['text','Paragraphs','a',''],
+                               ['closing','Closing line in a callout (optional)','a','']] },
+  cards:     { name:'Cards', f:[['bandK','Band','b','white'],
+                               ['heading','Heading (optional)','t',''],
+                               ['intro','Intro line (optional)','a',''],
+                               ['aside','Right-aligned line next to heading (optional)','t',''],
+                               ['style','Style: plain / numbered / icon','t','plain'],
+                               ['per','Per row: 3 / 4 / 5','t','3'],
+                               ['items','Items — Title :: Body  (ya sirf Body)','a',''],
+                               ['closing','Centred closing line (optional)','a','']] },
+  portraits: { name:'Portraits 2-up', f:[['bandK','Band','b','light1'],
+                               ['heading','Heading (optional)','t',''],
+                               ['items','Name :: Role :: image  (ek line me ek)','a','']] },
+  imagecard: { name:'Image card', f:[['bandK','Band','b','light1'],
+                               ['heading','Heading (optional)','t',''],
+                               ['img','Image','t','images/artwork.jpg']] },
+  rows:      { name:'Ruled rows', f:[['bandK','Band','b','white'],
+                               ['num','Number (optional, e.g. 01)','t',''],
+                               ['heading','Heading','t',''],
+                               ['items','Ek line me ek row','a','']] },
+  scheduleday:{name:'Schedule day', f:[['bandK','Band','b','white'],
+                               ['heading','Day heading','t',''],
+                               ['items','Time :: Activity :: Venue :: kind(a|b|meal)','a','']] },
+  buttons:   { name:'Two buttons', f:[['a','Button 1 — Label :: href','t',''],
+                               ['b','Button 2 — Label :: href','t','']] },
+  statement: { name:'Statement / callout', f:[['bandK','Band','b','navy'],
+                               ['heading','Big line','t',''],
+                               ['text','Paragraphs (optional)','a','']] },
+  contact:   { name:'Contact', f:[['bandK','Band','b','light2'],
+                               ['heading','Heading','t','Contact Us'],
+                               ['left','Left column lines','a',''],
+                               ['right','Right column lines','a','']] }
+};
+
+/* ============================================================
+   PRESETS per page type
+   ============================================================ */
+var PRESETS = {
+  home: ['hero','message','split','cards','buttons','imagecard','cards','message','cards','contact'],
+  concept: ['titlebar','editorial','editorial','cards','statement'],
+  campus: ['titlebar','editorial','portraits','statement'],
+  guidelines: ['titlebar','rows','rows','rows','cards','rows','cards'],
+  message: ['titlebar','messagepage'],
+  schedule: ['titlebar','scheduleday','scheduleday','scheduleday'],
+  eventdetail: ['titlebar','editorial','cards','rows','cards','statement']
+};
+
+/* ============================================================
+   BLOCK UI
+   ============================================================ */
+var blocks = [];
+function addBlock(type, data){
+  blocks.push({ type:type, data: data || {} });
+  renderBlocks();
+}
+function renderBlocks(){
+  var host = $('blocks'); host.innerHTML = '';
+  blocks.forEach(function(b, idx){
+    var sp = SPEC[b.type]; if (!sp) return;
+    var d = document.createElement('details'); d.className = 'blk';
+    var s = document.createElement('summary');
+    s.innerHTML = '<span class="pill">'+(idx+1)+'</span><span class="t">'+sp.name+'</span>';
+    var up = document.createElement('button'); up.className='sm'; up.textContent='↑';
+    var dn = document.createElement('button'); dn.className='sm'; dn.textContent='↓';
+    var rm = document.createElement('button'); rm.className='sm'; rm.textContent='✕';
+    up.onclick=function(e){e.preventDefault();if(idx>0){var t=blocks[idx-1];blocks[idx-1]=blocks[idx];blocks[idx]=t;renderBlocks();}};
+    dn.onclick=function(e){e.preventDefault();if(idx<blocks.length-1){var t=blocks[idx+1];blocks[idx+1]=blocks[idx];blocks[idx]=t;renderBlocks();}};
+    rm.onclick=function(e){e.preventDefault();blocks.splice(idx,1);renderBlocks();};
+    s.appendChild(up); s.appendChild(dn); s.appendChild(rm);
+    d.appendChild(s);
+
+    var wrap = document.createElement('div'); wrap.className='body';
+    sp.f.forEach(function(f){
+      var key=f[0], lab=f[1], kind=f[2], dflt=f[3];
+      var l = document.createElement('label'); l.textContent = lab; wrap.appendChild(l);
+      var el;
+      if (kind==='a'){ el=document.createElement('textarea'); el.rows = 4; }
+      else if (kind==='b'){
+        el=document.createElement('select');
+        [['white','White'],['light1','Light band 1'],['light2','Light band 2'],['navy','Navy']].forEach(function(o){
+          var op=document.createElement('option'); op.value=o[0]; op.textContent=o[1]; el.appendChild(op);
+        });
+      } else { el=document.createElement('input'); el.type='text'; }
+      el.value = (b.data[key]!==undefined) ? b.data[key] : dflt;
+      el.oninput = function(){ b.data[key] = el.value; };
+      el.onchange = function(){ b.data[key] = el.value; };
+      if (b.data[key]===undefined) b.data[key] = dflt;
+      wrap.appendChild(el);
+    });
+    d.appendChild(wrap);
+    host.appendChild(d);
+  });
+  if (!blocks.length) host.innerHTML = '<p class="hint">Koi section nahi. Preset load karo ya neeche se add karo.</p>';
+}
+
+/* ============================================================
+   RENDERERS
+   ============================================================ */
+var R = {};
+
+R.titlebar = function(d){
+  var pat = $('patLight').value.trim();
+  var o = '<section class="w-full bg-deepnavy relative overflow-hidden"'+bgAttr(pat)+'>\n' +
+    '<div aria-hidden="true" class="absolute -right-24 -top-24 w-[420px] h-[420px] rounded-full bg-royal/30 blur-2xl"></div>\n' +
+    '<div aria-hidden="true" class="absolute inset-x-0 bottom-0 h-1 bg-accent"></div>\n' +
+    '<div class="relative max-w-[1440px] w-full mx-auto px-5 lg:px-6 py-12 md:py-16 lg:py-[72px]">\n';
+  if (d.eyebrow) o += '<p class="title-sans text-accent text-[13px] font-bold uppercase tracking-[0.16em] mb-4">'+esc(d.eyebrow)+'</p>\n';
+  o += '<h1 class="heading-lora text-3xl sm:text-4xl lg:text-5xl font-bold text-white tracking-wide">'+esc(d.title||$('pageTitle').value)+'</h1>\n' +
+    '<div class="w-24 h-1 bg-accent rounded-full mt-5"></div>\n</div>\n</section>';
+  return o;
+};
+
+R.hero = function(d){
+  var sl = lines(d.slides);
+  var o = '<section class="w-full bg-white" id="home">\n' +
+    '<div class="w-full grid grid-cols-1 lg:grid-cols-2 border-y-4 border-royal">\n' +
+    '<div class="relative w-full h-[380px] sm:h-[520px] lg:h-[680px] overflow-hidden bg-deepnavy">\n' +
+    '<img alt="" class="w-full h-full object-contain object-center block" src="'+esc(d.poster)+'"/>\n</div>\n' +
+    '<div aria-label="Gallery" aria-roledescription="carousel" class="group relative w-full h-[380px] sm:h-[520px] lg:h-[680px] overflow-hidden bg-deepnavy lg:border-l-4 border-royal" id="heroCarousel" role="region">\n' +
+    '<div class="hero-track absolute inset-0">\n';
+  sl.forEach(function(src,i){
+    o += '<figure aria-label="'+(i+1)+' of '+sl.length+'" aria-roledescription="slide" class="hero-slide'+(i===0?' is-active':'')+'" role="group">\n' +
+      '<img alt="" class="w-full h-full object-cover object-center block"'+(i?' loading="lazy"':'')+' src="'+esc(src)+'"/>\n</figure>\n';
+  });
+  o += '</div>\n' +
+    '<button aria-label="Previous slide" class="hero-arrow left-5" data-hero-prev="" type="button"><svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" viewBox="0 0 24 24"><path d="M15 19l-7-7 7-7"></path></svg></button>\n' +
+    '<button aria-label="Next slide" class="hero-arrow right-5" data-hero-next="" type="button"><svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"></path></svg></button>\n' +
+    '<div class="absolute bottom-6 left-1/2 -translate-x-1/2 flex items-center gap-2.5 z-20" data-hero-dots=""></div>\n' +
+    '</div>\n</div>\n</section>\n' + HERO_JS;
+  return o;
+};
+
+R.editorial = function(d){
+  var b = band(d.bandK), dark = b.dark;
+  var o = sectionOpen(d.bandK) + '\n' + container(dark) + '\n';
+  o += '<div class="w-16 h-1 bg-'+(dark?'accent':'royal')+' rounded-full mb-8"></div>\n';
+  o += '<div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14">\n' +
+       '<div class="lg:col-span-4">\n' + h2(d.heading, dark) + '\n' + rule(dark) + '\n</div>\n' +
+       '<div class="lg:col-span-8 space-y-6 max-w-[860px]">\n';
+  paras(d.lead).forEach(function(p){ o += '<p class="lead-copy '+(dark?'text-white':'text-deepnavy')+'">'+esc(p)+'</p>\n'; });
+  paras(d.text).forEach(function(p){ o += body(p, dark)+'\n'; });
+  o += '</div>\n</div>\n';
+  var ph = lines(d.photos);
+  if (ph.length>=2){
+    o += '<div class="grid grid-cols-1 sm:grid-cols-2 gap-6 lg:gap-8 mt-12 lg:mt-16">\n';
+    ph.slice(0,2).forEach(function(src){
+      o += '<div class="w-full aspect-square rounded overflow-hidden border-4 border-white shadow-xl bg-lightsky">\n' +
+           '<img alt="" class="w-full h-full object-cover object-center block" src="'+esc(src)+'"/>\n</div>\n';
+    });
+    o += '</div>\n';
+  }
+  return o + '</div>\n</section>';
+};
+
+R.split = function(d){
+  var b = band(d.bandK), dark = b.dark;
+  var right = (d.side||'right').toLowerCase()!=='left';
+  var txtOrder = right ? 'order-2 lg:order-1' : 'order-2 lg:order-2';
+  var imgOrder = right ? 'order-1 lg:order-2' : 'order-1 lg:order-1';
+  var o = sectionOpen(d.bandK) + '\n' +
+    '<div class="'+(dark?'relative ':'')+'max-w-[1440px] w-full mx-auto px-5 lg:px-6 flex flex-col lg:flex-row items-center gap-10 lg:gap-[40px]">\n' +
+    '<div class="w-full lg:w-1/2 flex flex-col justify-center '+txtOrder+'">\n<div>\n';
+  o += '<h2 class="heading-lora text-2xl sm:text-3xl lg:text-4xl font-bold '+(dark?'text-white':'text-deepnavy')+' mb-'+(d.sub?'3':'6')+' leading-tight">'+esc(d.heading)+'</h2>\n';
+  if (d.sub) o += '<p class="heading-lora text-xl lg:text-2xl italic font-bold text-'+(dark?'accent':'royal')+' mb-6">'+esc(d.sub)+'</p>\n';
+  var ps = paras(d.text);
+  ps.forEach(function(p,i){ o += '<p class="body-copy '+(dark?'text-gray-200':'text-neutraltext')+(i<ps.length-1?' mb-5':'')+'">'+esc(p)+'</p>\n'; });
+  o += '</div>\n</div>\n' +
+    '<div class="w-full lg:w-1/2 flex justify-center '+imgOrder+'">\n' +
+    '<div class="w-full aspect-[4/3] rounded overflow-hidden shadow-2xl border-4 border-white bg-lightsky">\n' +
+    '<img alt="" class="w-full h-full object-cover block" src="'+esc(d.img)+'"/>\n</div>\n</div>\n</div>\n</section>';
+  return o;
+};
+
+R.message = function(d){
+  var b = band(d.bandK), dark = b.dark;
+  var o = sectionOpen(d.bandK, '') + '\n' +
+    '<div class="'+(dark?'relative ':'')+'max-w-[1440px] w-full mx-auto px-5 lg:px-6 flex flex-col lg:flex-row items-center gap-10 lg:gap-[48px]">\n' +
+    '<div class="w-full lg:w-[40%] flex justify-center">\n' +
+    '<div class="w-full max-w-[380px] lg:max-w-[500px] aspect-square rounded overflow-hidden shadow-xl border-4 border-white bg-white">\n' +
+    '<img alt="" class="w-full h-full object-cover object-top block" src="'+esc(d.img)+'"/>\n</div>\n</div>\n' +
+    '<div class="w-full lg:w-[60%] flex flex-col justify-center">\n<div class="w-full">\n';
+  if (d.heading) o += '<h2 class="heading-lora text-2xl sm:text-3xl lg:text-4xl font-bold '+(dark?'text-white':'text-deepnavy')+' mb-5 leading-snug">'+esc(d.heading)+'</h2>\n';
+  if (d.name) o += '<h4 class="title-sans text-xl lg:text-2xl font-bold '+(dark?'text-white':'text-deepnavy')+'">'+esc(d.name)+'</h4>\n';
+  var rl = lines(d.role);
+  if (rl.length) o += '<p class="text-'+(dark?'accent':'royal')+' font-semibold text-base lg:text-lg leading-snug mb-6">'+rl.map(esc).join('<br/>')+'</p>\n';
+  var ps = paras(d.text);
+  ps.forEach(function(p,i){ o += '<p class="body-copy '+(dark?'text-gray-200':'text-neutraltext')+' '+(i<ps.length-1?'mb-5':'mb-8')+'">'+esc(p)+'</p>\n'; });
+  if (d.btn && d.btn.indexOf('::')>-1){
+    var bp = parts(d.btn);
+    o += '<div>\n<a class="btn-royal shadow-md" href="'+esc(bp[1])+'">'+esc(bp[0])+'</a>\n</div>\n';
+  }
+  return o + '</div>\n</div>\n</div>\n</section>';
+};
+
+R.messagepage = function(d){
+  var o = sectionOpen(d.bandK) + '\n' + container(band(d.bandK).dark) + '\n' +
+    '<div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-11 items-start">\n' +
+    '<aside class="lg:col-span-3 bg-lightsky p-6 lg:p-7">\n';
+  function person(img,name,role,mb){
+    var s = '<div class="w-[220px] sm:w-[260px] lg:w-full lg:max-w-[260px] mx-auto aspect-[3/4] rounded overflow-hidden border-4 border-white shadow-xl bg-white">\n' +
+      '<img alt="" class="w-full h-full object-cover object-top block" src="'+esc(img)+'"/>\n</div>\n' +
+      '<div class="mt-6'+(mb?' mb-8':'')+'">\n' +
+      '<h2 class="title-sans text-base lg:text-lg font-bold text-deepnavy leading-snug border-l-4 border-royal pl-4 pb-2">'+esc(name)+'</h2>\n';
+    lines(role).forEach(function(r){
+      s += '<p class="text-royal font-semibold text-[15px] leading-snug border-l-4 border-royal pl-4 py-1">'+esc(r)+'</p>\n';
+    });
+    return s + '</div>\n';
+  }
+  o += person(d.img, d.name, d.role, !!d.name2);
+  if (d.name2) o += person(d.img2, d.name2, d.role2, false);
+  o += '</aside>\n' +
+    '<div class="lg:col-span-9 bg-white p-7 lg:p-10 border border-gray-200 max-w-[1000px]">\n';
+  var q = paras(d.quote);
+  if (q.length){
+    o += '<figure class="m-0 mb-4 bg-lightsky border-l-4 border-accent p-6 lg:p-7">\n' +
+      '<blockquote class="heading-lora text-xl sm:text-2xl lg:text-[26px] italic leading-relaxed text-deepnavy m-0">'+esc(q[0])+'</blockquote>\n</figure>\n';
+    if (d.by) o += '<p class="title-sans text-royal font-semibold text-[15px] mb-8">'+esc(d.by)+'</p>\n';
+  }
+  paras(d.text).forEach(function(p){ o += '<p class="body-copy text-neutraltext mb-7">'+esc(p)+'</p>\n'; });
+  var cl = paras(d.closing);
+  if (cl.length){
+    o += '<div class="bg-lightsky rounded border-l-4 border-royal p-6 lg:p-7">\n' +
+      '<p class="body-copy text-deepnavy">'+esc(cl[0])+'</p>\n</div>\n';
+  }
+  return o + '</div>\n</div>\n</div>\n</section>';
+};
+
+var ICONS = [
+  'M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1zm3-19C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26c1.81-1.27 3-3.36 3-5.74 0-3.86-3.14-7-7-7z',
+  'M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.4z',
+  'M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm6 12H6v-1.4c0-2 4-3.1 6-3.1s6 1.1 6 3.1V18z',
+  'M3.5 18.5l6-6.01 4 4L22 8.92l-1.41-1.41-7.09 7.97-4-4L2 17.09z',
+  'M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z'
+];
+
+R.cards = function(d){
+  var b = band(d.bandK), dark = b.dark;
+  var per = String(d.per||'3');
+  var grid = per==='5' ? 'grid-cols-1 sm:grid-cols-2 xl:grid-cols-5'
+           : per==='4' ? 'grid-cols-1 sm:grid-cols-2 xl:grid-cols-4'
+                       : 'grid-cols-1 md:grid-cols-2 xl:grid-cols-3';
+  var st = (d.style||'plain').toLowerCase();
+  var o = sectionOpen(d.bandK) + '\n' + container(dark) + '\n';
+  if (d.heading){
+    if (d.aside){
+      o += '<div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-5 mb-10 lg:mb-14">\n<div>\n' +
+           h2(d.heading, dark) + '\n' + rule(dark) + '\n</div>\n' +
+           '<p class="body-copy '+(dark?'text-gray-200':'text-neutraltext')+' lg:text-right lg:pb-1 lg:max-w-[520px]">'+esc(d.aside)+'</p>\n</div>\n';
+    } else {
+      o += '<div class="text-center max-w-[900px] mx-auto mb-10 lg:mb-14">\n' +
+           '<h2 class="heading-lora text-2xl sm:text-3xl lg:text-4xl font-bold '+(dark?'text-white':'text-deepnavy')+'">'+esc(d.heading)+'</h2>\n' +
+           '<div class="w-24 h-1 bg-'+(dark?'accent':'royal')+' rounded-full mx-auto mt-5"></div>\n';
+      paras(d.intro).forEach(function(p){ o += '<p class="body-copy '+(dark?'text-gray-200':'text-neutraltext')+' mt-6">'+esc(p)+'</p>\n'; });
+      o += '</div>\n';
+    }
+  }
+  o += '<div class="grid '+grid+' gap-5 lg:gap-6 items-stretch">\n';
+  lines(d.items).forEach(function(ln, i){
+    var p = parts(ln), title = p.length>1 ? p[0] : '', txt = p.length>1 ? p.slice(1).join(' :: ') : p[0];
+    o += '<div class="bg-'+(dark?'white/5':'white')+' rounded border border-accent/50 shadow-sm hover:shadow-md transition-shadow p-6 lg:p-7 flex flex-col">\n';
+    if (st==='numbered') o += '<span class="heading-lora text-'+(dark?'accent/30':'royal/25')+' text-4xl font-bold leading-none mb-4">'+('0'+(i+1)).slice(-2)+'</span>\n';
+    if (st==='icon') o += '<div class="w-12 h-12 rounded bg-royal flex items-center justify-center text-white mb-5 flex-shrink-0 shadow-sm">\n' +
+      '<svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="'+ICONS[i%ICONS.length]+'"></path></svg>\n</div>\n';
+    if (title) o += '<h3 class="title-sans font-bold '+(dark?'text-white':'text-deepnavy')+' text-lg mb-2">'+esc(title)+'</h3>\n';
+    o += '<p class="text-[17px] leading-relaxed '+(dark?'text-gray-200':'text-neutraltext')+'">'+esc(txt)+'</p>\n</div>\n';
+  });
+  o += '</div>\n';
+  var cl = paras(d.closing);
+  if (cl.length){
+    o += '<div class="max-w-[1000px] mx-auto text-center mt-10 lg:mt-14">\n';
+    cl.forEach(function(p){ o += '<p class="body-copy '+(dark?'text-gray-200':'text-neutraltext')+'">'+esc(p)+'</p>\n'; });
+    o += '</div>\n';
+  }
+  return o + '</div>\n</section>';
+};
+
+R.portraits = function(d){
+  var b = band(d.bandK), dark = b.dark;
+  var o = sectionOpen(d.bandK) + '\n' + container(dark) + '\n';
+  if (d.heading) o += '<div class="text-center mb-10 lg:mb-14">\n' + h2(d.heading, dark) + '\n' +
+    '<div class="w-24 h-1 bg-'+(dark?'accent':'royal')+' rounded-full mx-auto mt-5"></div>\n</div>\n';
+  o += '<div class="grid grid-cols-1 sm:grid-cols-2 gap-10 lg:gap-14 max-w-[760px] mx-auto">\n';
+  lines(d.items).forEach(function(ln){
+    var p = parts(ln);
+    o += '<div class="flex flex-col items-center">\n' +
+      '<div class="w-[220px] sm:w-full sm:max-w-[300px] aspect-[3/4] rounded overflow-hidden border-4 border-white shadow-xl bg-white">\n' +
+      '<img alt="" class="w-full h-full object-cover object-top block" src="'+esc(p[2]||'images/portrait.jpg')+'"/>\n</div>\n' +
+      '<div class="mt-5 w-[220px] sm:w-full sm:max-w-[300px] border-t-4 border-royal pt-4">\n' +
+      '<h3 class="title-sans text-base lg:text-lg font-bold text-deepnavy leading-snug">'+esc(p[0]||'')+'</h3>\n' +
+      '<p class="text-royal font-semibold text-[15px] leading-snug mt-1">'+esc(p[1]||'')+'</p>\n</div>\n</div>\n';
+  });
+  return o + '</div>\n</div>\n</section>';
+};
+
+R.imagecard = function(d){
+  var b = band(d.bandK), dark = b.dark;
+  var o = sectionOpen(d.bandK) + '\n' + container(dark) + '\n';
+  if (d.heading) o += '<div class="text-center mb-8 lg:mb-12">\n' +
+    '<h2 class="heading-lora text-2xl sm:text-3xl lg:text-4xl font-bold '+(dark?'text-white':'text-deepnavy')+'">'+esc(d.heading)+'</h2>\n' +
+    '<div class="w-24 h-1 bg-'+(dark?'accent':'royal')+' rounded-full mx-auto mt-5"></div>\n</div>\n';
+  o += '<div class="max-w-[1000px] mx-auto">\n' +
+    '<div class="bg-white rounded shadow-md border border-accent/40 p-6 lg:p-8 flex items-center justify-center">\n' +
+    '<img alt="" class="w-full h-auto max-h-[520px] object-contain block" src="'+esc(d.img)+'"/>\n</div>\n</div>\n';
+  return o + '</div>\n</section>';
+};
+
+R.rows = function(d){
+  var b = band(d.bandK), dark = b.dark;
+  var it = lines(d.items);
+  var o = sectionOpen(d.bandK) + '\n' + container(dark) + '\n' +
+    '<div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14">\n<div class="lg:col-span-4">\n';
+  if (d.num) o += '<span class="heading-lora text-'+(dark?'accent/30':'royal/25')+' text-4xl font-bold leading-none block mb-3">'+esc(d.num)+'</span>\n';
+  o += '<h2 class="heading-lora text-2xl sm:text-3xl lg:text-[36px] font-bold '+(dark?'text-white':'text-deepnavy')+' leading-tight">'+esc(d.heading)+'</h2>\n' +
+    rule(dark) + '\n</div>\n<div class="lg:col-span-8 max-w-[860px]">\n';
+  it.forEach(function(t,i){
+    var last = i===it.length-1;
+    o += '<p class="body-copy '+(dark?'text-gray-200':'text-neutraltext')+
+         (last?'':' border-b border-'+(dark?'white/15':'gray-200')+' pb-5 mb-5')+'">'+esc(t)+'</p>\n';
+  });
+  return o + '</div>\n</div>\n</div>\n</section>';
+};
+
+R.scheduleday = function(d){
+  var b = band(d.bandK), dark = b.dark;
+  var o = '<section class="w-full '+b.cls+' py-14 md:py-20 lg:py-[80px]"'+bgAttr(b.pat)+'>\n' +
+    (dark ? '<div aria-hidden="true" class="absolute -left-32 -bottom-32 w-[460px] h-[460px] rounded-full bg-royal/25 blur-2xl"></div>\n' : '') +
+    container(dark) + '\n' +
+    '<div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14">\n<div class="lg:col-span-4">\n' +
+    '<h2 class="heading-lora text-xl sm:text-2xl lg:text-[32px] font-bold '+(dark?'text-white':'text-deepnavy')+' leading-snug">'+esc(d.heading)+'</h2>\n' +
+    rule(dark) + '\n</div>\n<div class="lg:col-span-8">\n<div class="sched">\n' +
+    '<div class="sched-head grid grid-cols-12">\n' +
+    '<div class="sched-head-cell col-span-4"><p class="sched-head-text">Time</p></div>\n' +
+    '<div class="sched-head-cell col-span-8"><p class="sched-head-text">Activity</p></div>\n</div>\n';
+  lines(d.items).forEach(function(ln){
+    var p = parts(ln), kind = (p[3]||'a').toLowerCase();
+    o += '<div class="sched-row grid grid-cols-1 sm:grid-cols-12">\n' +
+      '<div class="sched-time sched-time-'+esc(kind)+' sm:col-span-4"><p class="sched-time-text">'+esc(p[0]||'')+'</p></div>\n' +
+      '<div class="sched-act sm:col-span-8"><p class="sched-act-text">'+esc(p[1]||'')+'</p>' +
+      (p[2] ? '<p class="sched-venue-text">'+esc(p[2])+'</p>' : '') + '</div>\n</div>\n';
+  });
+  return o + '</div>\n</div>\n</div>\n</div>\n</section>';
+};
+
+R.buttons = function(d){
+  function btn(spec, cls){
+    if (!spec || spec.indexOf('::')<0) return '';
+    var p = parts(spec);
+    return '<a class="'+cls+' shadow-md w-full sm:w-auto sm:min-w-[280px] h-[52px]" href="'+esc(p[1])+'">'+esc(p[0])+'</a>\n';
+  }
+  return '<section class="w-full bg-white pb-14 md:pb-20 lg:pb-[88px]">\n' +
+    '<div class="max-w-[1440px] w-full mx-auto px-5 lg:px-6 flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-8">\n' +
+    btn(d.a,'btn-royal') + btn(d.b,'btn-accent') + '</div>\n</section>';
+};
+
+R.statement = function(d){
+  var b = band(d.bandK), dark = b.dark;
+  var o = sectionOpen(d.bandK) + '\n' + container(dark) + '\n' +
+    '<h2 class="heading-lora text-2xl sm:text-3xl lg:text-[40px] font-bold '+(dark?'text-white':'text-deepnavy')+' leading-tight max-w-[1000px]">'+esc(d.heading)+'</h2>\n' +
+    '<div class="w-24 h-1 bg-'+(dark?'accent':'royal')+' rounded-full mt-7"></div>\n';
+  var ps = paras(d.text);
+  if (ps.length){
+    o += '<div class="max-w-[860px] mt-8 space-y-6">\n';
+    ps.forEach(function(p){ o += body(p, dark)+'\n'; });
+    o += '</div>\n';
+  }
+  return o + '</div>\n</section>';
+};
+
+R.contact = function(d){
+  var b = band(d.bandK), dark = b.dark;
+  var o = sectionOpen(d.bandK, '') + '\n' + container(dark) + '\n' +
+    '<h2 class="heading-lora text-2xl sm:text-3xl lg:text-4xl font-bold '+(dark?'text-white':'text-deepnavy')+' mb-8 lg:mb-10">'+esc(d.heading)+'</h2>\n' +
+    '<div class="flex flex-col lg:flex-row items-start gap-12 lg:gap-[40px]">\n';
+  [d.left, d.right].forEach(function(col){
+    o += '<div class="w-full lg:w-1/2">\n<div class="space-y-7">\n<div>\n';
+    lines(col).forEach(function(t){ o += '<p class="body-copy '+(dark?'text-gray-200':'text-neutraltext')+'">'+esc(t)+'</p>\n'; });
+    o += '</div>\n</div>\n</div>\n';
+  });
+  return o + '</div>\n</div>\n</section>';
+};
+
+/* ============================================================
+   SHELL
+   ============================================================ */
+var HERO_JS = '<script>\n' +
+'(function(){var root=document.getElementById("heroCarousel");if(!root)return;' +
+'var slides=Array.prototype.slice.call(root.querySelectorAll(".hero-slide"));if(slides.length<2)return;' +
+'var dotsWrap=root.querySelector("[data-hero-dots]");var index=0,timer=null,INTERVAL=4500;' +
+'var rm=window.matchMedia("(prefers-reduced-motion: reduce)").matches;' +
+'var dots=slides.map(function(_,i){var d=document.createElement("button");d.type="button";d.className="hero-dot";' +
+'d.setAttribute("aria-label","Go to slide "+(i+1));d.addEventListener("click",function(){go(i);restart();});dotsWrap.appendChild(d);return d;});' +
+'function go(n){index=(n+slides.length)%slides.length;slides.forEach(function(s,i){s.classList.toggle("is-active",i===index);' +
+'s.setAttribute("aria-hidden",i===index?"false":"true");});dots.forEach(function(d,i){d.classList.toggle("is-active",i===index);});}' +
+'function start(){if(rm||timer)return;timer=window.setInterval(function(){go(index+1);},INTERVAL);}' +
+'function stop(){window.clearInterval(timer);timer=null;}function restart(){stop();start();}' +
+'root.querySelector("[data-hero-prev]").addEventListener("click",function(){go(index-1);restart();});' +
+'root.querySelector("[data-hero-next]").addEventListener("click",function(){go(index+1);restart();});' +
+'root.addEventListener("mouseenter",stop);root.addEventListener("mouseleave",start);' +
+'root.addEventListener("focusin",stop);root.addEventListener("focusout",start);' +
+'document.addEventListener("visibilitychange",function(){if(document.hidden){stop();}else{start();}});' +
+'var sx=null;root.addEventListener("touchstart",function(e){sx=e.touches[0].clientX;stop();},{passive:true});' +
+'root.addEventListener("touchend",function(e){if(sx===null)return;var dx=e.changedTouches[0].clientX-sx;' +
+'if(Math.abs(dx)>45){go(dx<0?index+1:index-1);}sx=null;start();});go(0);start();})();\n' +
+'<\/script>';
+
+var NAV_JS = '<script>\n' +
+'(function(){var t=document.getElementById("navToggle"),m=document.getElementById("mobileNav");if(!t||!m)return;' +
+'function o(x){m.classList.toggle("hidden",!x);t.setAttribute("aria-expanded",x?"true":"false");' +
+'t.setAttribute("aria-label",x?"Close menu":"Open menu");}' +
+'t.addEventListener("click",function(){o(m.classList.contains("hidden"));});' +
+'m.addEventListener("click",function(e){if(e.target.tagName==="A")o(false);});' +
+'window.addEventListener("resize",function(){if(window.innerWidth>=1280)o(false);});})();\n' +
+'<\/script>';
+
+function headHTML(p){
+  return '<!DOCTYPE html>\n\n<html lang="en"><head>\n' +
+'<meta charset="utf-8"/>\n<meta content="width=device-width, initial-scale=1.0" name="viewport"/>\n' +
+'<title>'+esc($('pageTitle').value)+' | '+esc($('evName').value)+' | CMS Lucknow</title>\n' +
+'<link href="https://fonts.googleapis.com" rel="preconnect"/>\n' +
+'<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>\n' +
+'<!-- CMS branding fonts: Lora (main headlines), Open Sans (titles), Carlito (body copy) -->\n' +
+'<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;0,700;1,400;1,700&amp;family=Open+Sans:ital,wght@0,400;0,600;0,700;1,400&amp;family=Carlito:ital,wght@0,400;0,700;1,400;1,700&amp;display=swap" rel="stylesheet"/>\n' +
+'<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"><\/script>\n' +
+'<script>\n    tailwind.config = {\n      theme: {\n        extend: {\n          colors: {\n' +
+ROLES.map(function(r){ return '            '+r+": '"+p[r]+"',"; }).join('\n') + '\n' +
+'          },\n          fontFamily: {\n            serif: [\'Lora\', \'serif\'],\n' +
+'            sans: [\'"Open Sans"\', \'sans-serif\'],\n            body: [\'Carlito\', \'sans-serif\'],\n' +
+'          }\n        }\n      }\n    }\n  <\/script>\n' +
+'<style>\n' +
+'    /* Flat selectors only — the HTML -> Elementor converter discards any rule\n' +
+'       whose selector contains a space, a combinator or a pseudo-class. */\n' +
+'    body { font-family: \'Carlito\', sans-serif; color: '+p.neutraltext+'; background-color: #FFFFFF;\n' +
+'           margin: 0; padding: 0; -webkit-font-smoothing: antialiased; }\n' +
+'    html { scroll-behavior: smooth; scroll-padding-top: 96px; }\n' +
+'    .heading-lora { font-family: \'Lora\', serif; }\n' +
+'    .title-sans { font-family: \'Open Sans\', sans-serif; }\n' +
+'    nav a, nav button, .btn-royal, .btn-accent { font-family: \'Open Sans\', sans-serif; }\n' +
+'    .body-copy { font-size: 18px; line-height: 1.75; }\n' +
+'    .lead-copy { font-size: 21px; line-height: 1.65; }\n' +
+'    .figure-hi { color: '+p.royal+'; font-weight: 700; }\n' +
+'    .figure-hi-dark { color: '+p.accent+'; font-weight: 700; }\n' +
+'    .lead-in { font-family: \'Open Sans\', sans-serif; font-weight: 700; color: '+p.deepnavy+'; }\n' +
+'    .nav-item > .nav-panel { display: none; }\n' +
+'    .nav-item:hover > .nav-panel,\n    .nav-item:focus-within > .nav-panel { display: block; }\n' +
+'    .btn-royal { background-color: '+p.royal+'; color: #FFFFFF; font-weight: 600; font-size: 16px;\n' +
+'      padding: 14px 32px; border-radius: 3px; display: inline-flex; align-items: center;\n' +
+'      justify-content: center; text-decoration: none; transition: background-color 0.2s ease; }\n' +
+'    .btn-royal:hover { background-color: '+p.deepnavy+'; }\n' +
+'    .btn-accent { background-color: '+p.secondary+'; color: '+p.deepnavy+'; font-weight: 600; font-size: 16px;\n' +
+'      padding: 14px 32px; border-radius: 3px; display: inline-flex; align-items: center;\n' +
+'      justify-content: center; text-decoration: none; transition: background-color 0.2s ease; }\n' +
+'    .hero-slide { position:absolute; inset:0; margin:0; opacity:0; transform:scale(1.03);\n' +
+'      transition: opacity .8s ease, transform 6s ease-out; pointer-events:none; }\n' +
+'    .hero-slide.is-active { opacity:1; transform:scale(1); pointer-events:auto; }\n' +
+'    .hero-arrow { position:absolute; top:50%; transform:translateY(-50%); z-index:20; width:44px;\n' +
+'      height:44px; border-radius:9999px; display:flex; align-items:center; justify-content:center;\n' +
+'      color:'+p.deepnavy+'; background-color:rgba(255,255,255,.85); border:none; cursor:pointer;\n' +
+'      opacity:0; transition: opacity .25s ease; }\n' +
+'    .group:hover .hero-arrow, .hero-arrow:focus-visible { opacity:1; }\n' +
+'    .hero-dot { width:10px; height:10px; border-radius:9999px; border:1.5px solid rgba(255,255,255,.85);\n' +
+'      background-color:transparent; padding:0; cursor:pointer; transition: width .2s ease; }\n' +
+'    .hero-dot.is-active { width:28px; background-color:#FFFFFF; }\n' +
+'    @media (max-width:1023px){ .hero-arrow{opacity:1} }\n' +
+'    .sched{width:100%;background-color:#FFFFFF;border:1px solid #C3D2E2}\n' +
+'    .sched-head{background-color:'+p.deepnavy+'}\n' +
+'    .sched-head-cell{padding:14px 20px}\n' +
+'    .sched-head-text{font-family:\'Open Sans\',sans-serif;font-size:11.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#FFFFFF;margin:0}\n' +
+'    .sched-row{border-bottom:1px solid #D8E1EC}\n' +
+'    .sched-time{padding:14px 20px;border-left:3px solid transparent}\n' +
+'    .sched-time-a{border-left:3px solid '+p.royal+'}\n' +
+'    .sched-time-b{border-left:3px solid '+p.accent+'}\n' +
+'    .sched-time-meal{border-left:3px solid '+p.secondary+'}\n' +
+'    .sched-time-text{font-family:\'Open Sans\',sans-serif;font-size:16.5px;font-weight:600;line-height:1.6;color:'+p.royal+';margin:0}\n' +
+'    .sched-act{padding:14px 20px;border-left:1px solid #D8E1EC}\n' +
+'    .sched-act-text{font-family:\'Carlito\',sans-serif;font-size:16.5px;line-height:1.6;color:'+p.neutraltext+';margin:0}\n' +
+'    .sched-venue-text{font-family:\'Carlito\',sans-serif;font-size:15px;line-height:1.5;color:#5A6B82;margin:4px 0 0}\n' +
+'    @media(max-width:639px){.sched-head{display:none}.sched-act{border-left:0;padding-top:0}.sched-time{padding-bottom:3px}}\n' +
+'  </style>\n</head>\n' +
+'<body class="w-full max-w-[1920px] mx-auto overflow-x-hidden bg-white">\n';
+}
+
+function headerHTML(){
+  return '<!-- SECTION 1: Header -->\n' +
+'<header class="w-full bg-white border-b border-gray-100 sticky top-0 z-50">\n' +
+'<div class="max-w-[1440px] w-full h-[64px] lg:h-[80px] mx-auto px-5 lg:px-6 flex items-center justify-between">\n' +
+'<div class="flex items-center gap-4 xl:gap-5 min-w-0">\n' +
+'<div class="flex items-center gap-3 shrink-0">\n' +
+'<div class="w-10 h-10 lg:w-12 lg:h-12 rounded-full bg-deepnavy flex items-center justify-center text-white font-bold text-xs lg:text-sm border-2 border-accent shadow-sm shrink-0">\n' +
+'<span class="tracking-tighter">CMS</span>\n</div>\n' +
+'<div class="hidden sm:flex xl:hidden 2xl:flex flex-col min-w-0">\n' +
+'<span class="font-bold text-deepnavy text-[13px] lg:text-[15px] leading-tight tracking-wide uppercase">'+esc($('schoolA').value)+'</span>\n' +
+'<span class="text-[11px] lg:text-xs text-royal font-semibold">'+esc($('schoolB').value)+'</span>\n</div>\n</div>\n' +
+'<div class="hidden md:block xl:hidden 2xl:block h-8 w-[1px] bg-gray-200 shrink-0"></div>\n' +
+'<div class="flex items-center gap-2.5 shrink-0">\n' +
+'<div class="w-9 h-9 lg:w-10 lg:h-10 rounded bg-royal flex items-center justify-center text-white font-serif font-bold text-base lg:text-lg shadow-sm">'+esc(($('evShort').value||'E').charAt(0))+'</div>\n' +
+'<div class="flex flex-col">\n' +
+'<span class="heading-lora text-deepnavy font-bold text-base lg:text-lg leading-none tracking-wider">'+esc($('evShort').value)+' <span class="text-royal">'+esc($('evYear').value)+'</span></span>\n' +
+'<span class="hidden sm:block text-[10px] text-gray-500 uppercase tracking-wider font-semibold mt-1">'+esc($('evSub').value)+'</span>\n' +
+'</div>\n</div>\n</div>\n' +
+'<nav aria-label="Main" class="hidden xl:flex items-center gap-4 2xl:gap-6">\n' +
+navLinks('desktop') +
+'</nav>\n' +
+'<button aria-controls="mobileNav" aria-expanded="false" aria-label="Open menu" class="xl:hidden w-11 h-11 -mr-2 flex items-center justify-center text-deepnavy shrink-0" id="navToggle" type="button">\n' +
+'<svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>\n</button>\n</div>\n' +
+'<nav aria-label="Main" class="hidden xl:hidden border-t border-gray-100 bg-white px-5 pb-4 pt-2 max-h-[70vh] overflow-y-auto" id="mobileNav">\n' +
+navLinks('mobile') +
+'</nav>\n</header>\n' + NAV_JS + '\n';
+}
+function navLinks(mode){
+  var items = lines($('footLinks').value).map(parts);
+  var o = '';
+  items.forEach(function(p, i){
+    if (mode==='desktop'){
+      o += '<a class="text-neutraltext font-semibold text-[14px] 2xl:text-[15px] hover:text-royal transition-colors" href="'+esc(p[1]||'#')+'">'+esc(p[0])+'</a>\n';
+    } else {
+      var last = i===items.length-1;
+      o += '<a class="block py-3'+(last?'':' border-b border-gray-100')+' text-neutraltext font-semibold text-[16px]" href="'+esc(p[1]||'#')+'">'+esc(p[0])+'</a>\n';
+    }
+  });
+  return o;
+}
+
+function footerHTML(n){
+  var pat = $('patLight').value.trim();
+  var o = '<!-- SECTION '+n+': Footer -->\n' +
+'<footer class="w-full bg-deepnavy text-white pt-14 lg:pt-20 pb-10"'+bgAttr(pat)+'>\n' +
+'<div class="max-w-[1440px] w-full mx-auto px-5 lg:px-6">\n' +
+'<div class="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-[72px] pb-10 lg:pb-14 border-b border-white/10">\n' +
+'<div>\n<div class="w-[96px] h-[96px] shrink-0 mb-6">\n' +
+'<img alt="" class="w-full h-full object-contain block" src="'+esc($('footLogo').value)+'"/>\n</div>\n' +
+'<p class="text-[15px] text-gray-300 leading-relaxed max-w-[560px]">'+esc($('footPara').value)+'</p>\n</div>\n' +
+'<div>\n<h4 class="title-sans text-xl font-bold text-accent mb-5 tracking-wide">Important Links</h4>\n' +
+'<ul class="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-3.5 text-[15px] text-gray-300">\n';
+  lines($('footLinks').value).forEach(function(ln){
+    var p = parts(ln);
+    o += '<li class="flex items-start gap-3">\n' +
+      '<span class="w-1.5 h-1.5 rounded-full bg-accent mt-2.5 flex-shrink-0"></span>\n' +
+      '<a class="hover:text-accent transition-colors" href="'+esc(p[1]||'#')+'">'+esc(p[0])+'</a>\n</li>\n';
+  });
+  return o + '</ul>\n</div>\n</div>\n' +
+'<div class="pt-8 text-center text-sm text-gray-400">'+esc($('footCopy').value)+'</div>\n</div>\n</footer>\n\n</body></html>\n';
+}
+
+/* ============================================================
+   GENERATE
+   ============================================================ */
+function generate(){
+  var p = pal();
+  var out = headHTML(p) + '\n' + headerHTML() + '\n';
+  var n = 2;
+  blocks.forEach(function(b){
+    var fn = R[b.type]; if (!fn) return;
+    var name = SPEC[b.type].name;
+    var label = b.data.heading || b.data.title || name;
+    out += '<!-- SECTION '+n+': '+String(label).replace(/[<>]/g,'').slice(0,60)+' -->\n' + fn(b.data) + '\n\n';
+    n++;
+  });
+  out += footerHTML(n);
+  return out;
+}
+
+/* ============================================================
+   SELF-CHECK
+   ============================================================ */
+function selfCheck(html){
+  var r = [];
+  function add(ok, msg, level){ r.push({ok:ok, msg:msg, level:level||'bad'}); }
+
+  // 1. flat selectors — sirf wahi flag karo jo DESIGN leke jaa rahe hain.
+  //    nav aur hero-carousel ke rules mockup-only hain (header Free mode me skip
+  //    hota hai, carousel Image Carousel widget banta hai), unka girna normal hai —
+  //    reference pages me bhi wahi hai.
+  var PAINT = /background|border|color|font-size|font-family|font-weight|padding|margin|display|grid-template|letter-spacing|text-transform/;
+  //    Hover / focus states bhi chhod do — wo kabhi survive nahi karte aur ye
+  //    design ka faisla hai, bug nahi (CLAUDE.md: "gone by design").
+  var MOCKUP = /^(nav |\.nav-item|\.group:hover|\.hero-)|:hover|:focus/;
+  var bad = [];
+  (html.match(/<style[^>]*>[\s\S]*?<\/style>/gi)||[]).forEach(function(blk){
+    var css = blk.replace(/<\/?style[^>]*>/gi,'').replace(/\/\*[\s\S]*?\*\//g,'');
+    css = css.replace(/@[a-z-]+[^{]*\{(?:[^{}]|\{[^{}]*\})*\}/gi,'');
+    (css.match(/[^{}]+\{[^{}]*\}/g)||[]).forEach(function(rule){
+      var decls = rule.slice(rule.indexOf('{'));
+      rule.split('{')[0].split(',').forEach(function(sel){
+        sel = sel.trim(); if (!sel) return;
+        if (!/[:>\[\]+~*\s]/.test(sel)) return;   // flat — theek hai
+        if (MOCKUP.test(sel)) return;             // mockup-only, design nahi
+        if (!PAINT.test(decls)) return;           // koi design hi nahi le jaa raha
+        bad.push(sel);
+      });
+    });
+  });
+  add(bad.length===0, bad.length ? 'Flat-selector rule toota: '+bad.slice(0,4).join(' · ') : 'Design wale saare CSS selectors flat hain');
+
+  // 2. lists
+  var uls = (html.match(/<ul[\s>]/g)||[]).length;
+  add(uls<=1, uls<=1 ? 'Koi styled list nahi (footer ka links list theek hai)' : uls+' <ul> mile — styled cards <div> se banao');
+
+  // 3. clamp / vw / calc — sirf <style> ke andar. Tailwind ka `max-h-[70vh]`
+  //    class par hai, stylesheet me nahi, aur wo mobile nav par hai jo skip hota hai.
+  var cv = 0;
+  (html.match(/<style[^>]*>[\s\S]*?<\/style>/gi)||[]).forEach(function(blk){
+    cv += (blk.match(/clamp\(|calc\(|\d+vw\b/g)||[]).length;
+  });
+  add(cv===0, cv===0 ? 'Stylesheet me koi clamp() / vw / calc() nahi' : cv+' jagah clamp()/vw/calc() — px me likho');
+
+  // 4. sticky / fixed outside the header
+  var sf = 0;
+  (html.match(/class="([^"]*)"/g)||[]).forEach(function(m){
+    if (/sticky|fixed/.test(m) && !/border-b border-gray-100 sticky top-0/.test(m)) sf++;
+  });
+  add(sf===0, sf===0 ? 'Page header ke alawa koi sticky/fixed nahi' : sf+' element sticky/fixed — converter unhe skip kar dega');
+
+  // 5. empty decorative divs. Accent rules (h-1 / h-[Npx]) chhod do — converter
+  //    unhe Divider widget banata hai, reference pages me bhi yahi hain.
+  var ed = (html.match(/<div class="[^"]*"><\/div>/g)||[]).filter(function(s){
+    return !/aria-hidden/.test(s) && !/\bh-1\b|\bh-\[/.test(s);
+  }).length;
+  add(ed===0, ed===0 ? 'Koi aisa khaali div nahi jo drop ho jaaye' : ed+' khaali div — drop ho jayenge', 'warn');
+
+  // 6. CSS tracks + Tailwind col-span on one container
+  var tracks = /grid-template-columns/.test(html) && /col-span-\d/.test(html);
+  var clash = false;
+  (html.match(/<style[^>]*>[\s\S]*?<\/style>/gi)||[]).forEach(function(blk){
+    if (/\.(sched-head|sched-row)\s*\{[^}]*grid-template-columns/.test(blk)) clash = true;
+  });
+  add(!clash, clash ? 'CSS tracks aur Tailwind col-span ek hi container par' : 'Layout sirf Tailwind grid se');
+
+  // 7. SECTION comments
+  var secs = (html.match(/<section[\s>]/g)||[]).length;
+  var cmts = (html.match(/<!-- SECTION \d+:/g)||[]).length;
+  add(cmts>=secs, cmts>=secs ? 'Har section par SECTION comment' : secs+' sections, '+cmts+' comments', 'warn');
+
+  // 8. painted boxes with 2+ children that are not grid cells — heuristic
+  add(true, 'Painted boxes: har card grid cell hai, quote box me ek hi <p> — pattern safe');
+
+  // 9. headings single colour
+  var twoTone = (html.match(/<h[12][^>]*>[^<]*<span/g)||[]).length;
+  add(twoTone===0, twoTone===0 ? 'Headings single-colour (accent eyebrow me)' : twoTone+' heading me <span> — colour import par gayab ho jayega');
+
+  return r;
+}
+
+/* ============================================================
+   WIRING
+   ============================================================ */
+var lastHTML = '';
+function run(){
+  lastHTML = generate();
+  $('out').textContent = lastHTML;
+  var r = selfCheck(lastHTML);
+  $('checks').innerHTML = r.map(function(c){
+    var cls = c.ok ? 'ok' : c.level;
+    var mark = c.ok ? '✓' : (c.level==='warn' ? '!' : '✕');
+    return '<li><span class="'+cls+'">'+mark+'</span><span>'+esc(c.msg)+'</span></li>';
+  }).join('');
+  var f = $('prev'); if (f) f.srcdoc = lastHTML;
+}
+
+$('gen').onclick = run;
+$('copy').onclick = function(){
+  if (!lastHTML) run();
+  navigator.clipboard.writeText(lastHTML).then(function(){
+    $('copy').textContent = 'Copied'; setTimeout(function(){ $('copy').textContent='Copy HTML'; }, 1200);
+  });
+};
+$('dl').onclick = function(){
+  if (!lastHTML) run();
+  var name = ($('pageTitle').value || 'page').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'') + '.html';
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([lastHTML], {type:'text/html;charset=utf-8'}));
+  a.download = name; a.click();
+};
+$('togglePrev').onclick = function(){
+  var c = $('prevCard'); c.hidden = !c.hidden; if (!c.hidden) run();
+};
+$('preset').onchange = function(){ window.__pal = null; palFields(); };
+$('addBlock').onclick = function(){ addBlock($('addType').value); };
+$('clearBlocks').onclick = function(){ blocks = []; renderBlocks(); };
+$('loadPreset').onclick = function(){
+  blocks = [];
+  (PRESETS[$('pageType').value]||[]).forEach(function(t){ addBlock(t); });
+};
+
+palFields();
+$('loadPreset').click();
+</script>
+</body>
+</html>

@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+
+<!-- =============================================================
+     SAM INTERNATIONAL 2026 — HOME PAGE
+     Built on the CONCORD / Matheletics home-page layout: the same
+     section order, the same 1440px container, the same 96/80/56px
+     vertical rhythm and the same card and message patterns. Only the
+     palette and the content are SAM. Palette sampled from the event
+     banner — see PALETTE.md.
+     ============================================================= -->
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>The 4th SAM International 2026 | United with Creativity | CMS Lucknow</title>
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<!-- CMS branding fonts: Lora (main headlines), Open Sans (titles), Carlito (body copy) -->
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;0,700;1,400;1,700&amp;family=Open+Sans:ital,wght@0,400;0,600;0,700;1,400&amp;family=Carlito:ital,wght@0,400;0,700;1,400;1,700&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            deepnavy: '#07194B',
+            royal: '#13437E',
+            cyan: '#2FE3FD',
+            pink: '#F52987',
+            gold: '#F2B50A',
+            lightsky: '#E4F7FD',
+            lightgrey: '#EEF1F5',
+            neutraltext: '#2B3445',
+          },
+          fontFamily: {
+            serif: ['Lora', 'serif'],
+            sans: ['"Open Sans"', 'sans-serif'],
+            body: ['Carlito', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    /* ---- CMS branding typography ----
+       Main headlines .......... Lora Bold
+       Titles / subheads ....... Open Sans Bold
+       Body copy ............... Carlito
+       Same type scale as CONCORD and Matheletics; only the palette is SAM.
+       Flat selectors only — the HTML -> Elementor converter discards any rule
+       whose selector contains a space, a combinator or a pseudo-class. */
+    body {
+      font-family: 'Carlito', sans-serif;
+      color: #2B3445;
+      background-color: #FFFFFF;
+      margin: 0;
+      padding: 0;
+      -webkit-font-smoothing: antialiased;
+    }
+    html { scroll-behavior: smooth; scroll-padding-top: 96px; }
+
+    .heading-lora { font-family: 'Lora', serif; }
+    .title-sans { font-family: 'Open Sans', sans-serif; }
+    nav a, nav button, .btn-royal, .btn-gold { font-family: 'Open Sans', sans-serif; }
+
+    .body-copy { font-size: 18px; line-height: 1.75; }
+    .lead-copy { font-size: 21px; line-height: 1.65; }
+
+    /* Figures already present in the copy, lifted visually only. */
+    .figure-hi { color: #13437E; font-weight: 700; }
+    .figure-hi-dark { color: #2FE3FD; font-weight: 700; }
+    /* The part of a supplied line that reads as a name or a title. */
+    .lead-in { font-family: 'Open Sans', sans-serif; font-weight: 700; color: #07194B; }
+
+    /* ---------- Desktop dropdown menus ----------
+       Mockup only. In WordPress the header and its menus come from the theme,
+       because Elementor Free has no Nav Menu widget and no Theme Builder. */
+    .nav-item > .nav-panel { display: none; }
+    .nav-item:hover > .nav-panel,
+    .nav-item:focus-within > .nav-panel { display: block; }
+
+    /* White on royal is 9.8:1. Cyan is never a button fill — too light. */
+    .btn-royal {
+      background-color: #13437E; color: #FFFFFF; font-weight: 600; font-size: 16px;
+      padding: 14px 32px; border-radius: 3px; display: inline-flex;
+      align-items: center; justify-content: center; text-decoration: none;
+      transition: background-color 0.2s ease;
+    }
+    .btn-royal:hover { background-color: #07194B; }
+    .btn-gold {
+      background-color: #F2B50A; color: #07194B; font-weight: 600; font-size: 16px;
+      padding: 14px 32px; border-radius: 3px; display: inline-flex;
+      align-items: center; justify-content: center; text-decoration: none;
+      transition: background-color 0.2s ease;
+    }
+    .btn-gold:hover { background-color: #DCA408; }
+
+    /* ---------- Hero carousel (same mechanics as CONCORD) ---------- */
+    .hero-slide {
+      position: absolute; inset: 0; margin: 0; opacity: 0;
+      transform: scale(1.03);
+      transition: opacity 0.8s ease, transform 6s ease-out;
+      pointer-events: none;
+    }
+    .hero-slide.is-active { opacity: 1; transform: scale(1); pointer-events: auto; }
+    .hero-arrow {
+      position: absolute; top: 50%; transform: translateY(-50%); z-index: 20;
+      width: 44px; height: 44px; border-radius: 9999px;
+      display: flex; align-items: center; justify-content: center;
+      color: #07194B; background-color: rgba(255, 255, 255, 0.85);
+      box-shadow: 0 2px 10px rgba(7, 25, 75, 0.25);
+      border: none; cursor: pointer; opacity: 0;
+      transition: opacity 0.25s ease, background-color 0.2s ease;
+    }
+    .group:hover .hero-arrow, .hero-arrow:focus-visible { opacity: 1; }
+    .hero-arrow:hover { background-color: #FFFFFF; }
+    .hero-dot {
+      width: 10px; height: 10px; border-radius: 9999px;
+      border: 1.5px solid rgba(255, 255, 255, 0.85);
+      background-color: transparent; padding: 0; cursor: pointer;
+      transition: background-color 0.2s ease, width 0.2s ease;
+    }
+    .hero-dot.is-active { width: 28px; background-color: #FFFFFF; }
+    @media (max-width: 1023px) { .hero-arrow { opacity: 1; } }
+    @media (prefers-reduced-motion: reduce) {
+      .hero-slide { transition: opacity 0.3s ease; transform: none; }
+      .hero-slide.is-active { transform: none; }
+    }
+
+    /* ---------- Schedule grid (used on schedule.html) ----------
+       The converter has no reader for table markup, so each day is a div
+       grid. Column proportions come from the Tailwind classes in the markup. */
+    .sched{width:100%;background-color:#FFFFFF;border:1px solid #C3D2E2}
+    .sched-head{background-color:#07194B}
+    .sched-head-cell{padding:14px 20px}
+    .sched-head-text{font-family:'Open Sans',sans-serif;font-size:11.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#FFFFFF;margin:0}
+    .sched-row{border-bottom:1px solid #D8E1EC}
+    .sched-time{padding:14px 20px;border-left:3px solid transparent}
+    .sched-time-sports{border-left:3px solid #F52987}
+    .sched-time-arts{border-left:3px solid #2FE3FD}
+    .sched-time-music{border-left:3px solid #F2B50A}
+    .sched-time-meal{border-left:3px solid #9AA5B1}
+    .sched-time-text{font-family:'Open Sans',sans-serif;font-size:16.5px;font-weight:600;line-height:1.6;color:#13437E;margin:0}
+    .sched-act{padding:14px 20px;border-left:1px solid #D8E1EC}
+    .sched-act-text{font-family:'Carlito',sans-serif;font-size:16.5px;line-height:1.6;color:#2B3445;margin:0}
+    .sched-venue-text{font-family:'Carlito',sans-serif;font-size:15px;line-height:1.5;color:#5A6B82;margin:4px 0 0}
+    @media(max-width:639px){
+     .sched-head{display:none}
+     .sched-act{border-left:0;padding-top:0}
+     .sched-time{padding-bottom:3px}
+     .sched-time-text{font-size:13.5px}
+    }
+  </style>
+</head>
+<body class="w-full max-w-[1920px] mx-auto overflow-x-hidden bg-white">
+
+<!-- ==========================================
+     SECTION 1: HEADER (White, 80px)
+     Strict 1440px Centered Container
+     ========================================== -->
+<header class="w-full bg-white border-b border-gray-100 sticky top-0 z-50">
+<div class="max-w-[1440px] w-full h-[64px] lg:h-[80px] mx-auto px-5 lg:px-6 flex items-center justify-between">
+<div class="flex items-center gap-4 xl:gap-5 min-w-0">
+<div class="flex items-center gap-3 shrink-0">
+<div class="w-10 h-10 lg:w-12 lg:h-12 rounded-full bg-deepnavy flex items-center justify-center text-white font-bold text-xs lg:text-sm border-2 border-cyan shadow-sm shrink-0">
+<span class="tracking-tighter">CMS</span>
+</div>
+<div class="hidden sm:flex xl:hidden 2xl:flex flex-col min-w-0">
+<span class="font-bold text-deepnavy text-[13px] lg:text-[15px] leading-tight tracking-wide uppercase">City Montessori School</span>
+<span class="text-[11px] lg:text-xs text-royal font-semibold">Asharfabad &amp; Ayodhya Road Campuses</span>
+</div>
+</div>
+<div class="hidden md:block xl:hidden 2xl:block h-8 w-[1px] bg-gray-200 shrink-0"></div>
+<div class="flex items-center gap-2.5 shrink-0">
+<div class="w-9 h-9 lg:w-10 lg:h-10 rounded bg-royal flex items-center justify-center text-white font-serif font-bold text-base lg:text-lg shadow-sm">
+          S
+        </div>
+<div class="flex flex-col">
+<span class="heading-lora text-deepnavy font-bold text-base lg:text-lg leading-none tracking-wider">SAM <span class="text-royal">2026</span></span>
+<span class="hidden sm:block text-[10px] text-gray-500 uppercase tracking-wider font-semibold mt-1">Sports Arts Music</span>
+</div>
+</div>
+</div>
+<nav aria-label="Main" class="hidden xl:flex items-center gap-4 2xl:gap-6">
+<a aria-label="Home" class="text-royal hover:text-deepnavy transition-colors flex items-center" href="#home">
+<svg class="w-[22px] h-[22px]" fill="currentColor" viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"></path></svg>
+</a>
+<div class="nav-item relative">
+<a class="text-neutraltext font-semibold text-[14px] 2xl:text-[15px] hover:text-royal transition-colors flex items-center gap-1" href="#about">About
+<svg class="w-3.5 h-3.5 opacity-70" fill="currentColor" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5z"></path></svg>
+</a>
+<div class="nav-panel absolute left-0 top-full pt-4">
+<div class="bg-white border border-gray-100 rounded shadow-xl min-w-[230px] py-2">
+<a class="block px-5 py-2.5 text-[14px] text-neutraltext font-semibold hover:bg-lightsky hover:text-royal transition-colors" href="event-concept.html">Event Concept</a>
+<a class="block px-5 py-2.5 text-[14px] text-neutraltext font-semibold hover:bg-lightsky hover:text-royal transition-colors" href="organisers.html">Organisers</a>
+<a class="block px-5 py-2.5 text-[14px] text-neutraltext font-semibold hover:bg-lightsky hover:text-royal transition-colors" href="general-guidelines.html">General Guidelines</a>
+</div>
+</div>
+</div>
+<div class="nav-item relative">
+<a class="text-neutraltext font-semibold text-[14px] 2xl:text-[15px] hover:text-royal transition-colors flex items-center gap-1" href="#messages">Messages
+<svg class="w-3.5 h-3.5 opacity-70" fill="currentColor" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5z"></path></svg>
+</a>
+<div class="nav-panel absolute left-0 top-full pt-4">
+<div class="bg-white border border-gray-100 rounded shadow-xl w-[360px] py-2">
+<a class="block px-5 py-2.5 text-[14px] text-neutraltext font-semibold hover:bg-lightsky hover:text-royal transition-colors" href="message-founder-director.html">Message from the Founder-Director</a>
+<a class="block px-5 py-2.5 text-[14px] text-neutraltext font-semibold hover:bg-lightsky hover:text-royal transition-colors" href="message-managing-director.html">Message from the Managing Director</a>
+<a class="block px-5 py-2.5 text-[14px] text-neutraltext font-semibold hover:bg-lightsky hover:text-royal transition-colors" href="message-head-qaid.html">Message from the Head QAID</a>
+<a class="block px-5 py-2.5 text-[14px] text-neutraltext font-semibold hover:bg-lightsky hover:text-royal transition-colors" href="message-convenors.html">Message from the Convenors</a>
+</div>
+</div>
+</div>
+<a class="text-neutraltext font-semibold text-[14px] 2xl:text-[15px] hover:text-royal transition-colors" href="#inspiration">Our Inspiration</a>
+<a class="text-neutraltext font-semibold text-[14px] 2xl:text-[15px] hover:text-royal transition-colors" href="schedule.html">Event Schedule</a>
+<div class="nav-item relative">
+<a class="text-neutraltext font-semibold text-[14px] 2xl:text-[15px] hover:text-royal transition-colors flex items-center gap-1" href="#events">Event Details
+<svg class="w-3.5 h-3.5 opacity-70" fill="currentColor" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5z"></path></svg>
+</a>
+<div class="nav-panel absolute right-0 top-full pt-4">
+<div class="bg-white border border-gray-100 rounded shadow-xl w-[620px] p-5 grid grid-cols-2 gap-x-6">
+<a class="block py-2 px-2 text-[14px] text-neutraltext font-semibold hover:bg-lightsky hover:text-royal transition-colors" href="event-sam-melody-maestro.html">SAM Melody Maestro</a>
+<a class="block py-2 px-2 text-[14px] text-neutraltext font-semibold hover:bg-lightsky hover:text-royal transition-colors" href="#sam-eco-vanguards">SAM Eco Vanguards</a>
+<a class="block py-2 px-2 text-[14px] text-neutraltext font-semibold hover:bg-lightsky hover:text-royal transition-colors" href="#sam-marionette-magicians">SAM Marionette Magicians</a>
+<a class="block py-2 px-2 text-[14px] text-neutraltext font-semibold hover:bg-lightsky hover:text-royal transition-colors" href="#sam-vision-craft">SAM Vision Craft</a>
+<a class="block py-2 px-2 text-[14px] text-neutraltext font-semibold hover:bg-lightsky hover:text-royal transition-colors" href="#sam-mellifluous-martials">SAM Mellifluous Martials</a>
+<a class="block py-2 px-2 text-[14px] text-neutraltext font-semibold hover:bg-lightsky hover:text-royal transition-colors" href="#canvas-chronicles">Canvas Chronicles</a>
+<a class="block py-2 px-2 text-[14px] text-neutraltext font-semibold hover:bg-lightsky hover:text-royal transition-colors" href="#sam-traditional-games-reimagined">SAM Traditional Games Reimagined</a>
+<a class="block py-2 px-2 text-[14px] text-neutraltext font-semibold hover:bg-lightsky hover:text-royal transition-colors" href="#sam-frames-of-expression">SAM Frames of Expression</a>
+<a class="block py-2 px-2 text-[14px] text-neutraltext font-semibold hover:bg-lightsky hover:text-royal transition-colors" href="#sam-eco-visualisers">SAM Eco Visualisers</a>
+<a class="block py-2 px-2 text-[14px] text-neutraltext font-semibold hover:bg-lightsky hover:text-royal transition-colors" href="#sam-quizzers">SAM Quizzers</a>
+</div>
+</div>
+</div>
+<a class="text-neutraltext font-semibold text-[14px] 2xl:text-[15px] hover:text-royal transition-colors" href="#glimpses">Glimpses</a>
+<a class="text-neutraltext font-semibold text-[14px] 2xl:text-[15px] hover:text-royal transition-colors" href="#contact">Contact Us</a>
+</nav>
+<button aria-controls="mobileNav" aria-expanded="false" aria-label="Open menu" class="xl:hidden w-11 h-11 -mr-2 flex items-center justify-center text-deepnavy shrink-0" id="navToggle" type="button">
+<svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
+</button>
+</div>
+<nav aria-label="Main" class="hidden xl:hidden border-t border-gray-100 bg-white px-5 pb-4 pt-2 max-h-[70vh] overflow-y-auto" id="mobileNav">
+<a class="block py-3 border-b border-gray-100 text-royal font-bold text-[16px]" href="#home">Home</a>
+<div class="border-b border-gray-100">
+<button aria-expanded="false" class="w-full flex items-center justify-between py-3 text-neutraltext font-semibold text-[16px] text-left" data-mob-toggle="" type="button">About
+<svg class="w-4 h-4 opacity-70 transition-transform" fill="currentColor" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5z"></path></svg>
+</button>
+<div class="hidden pb-2 pl-4" data-mob-panel="">
+<a class="block py-2 text-[15px] text-neutraltext" href="event-concept.html">Event Concept</a>
+<a class="block py-2 text-[15px] text-neutraltext" href="organisers.html">Organisers</a>
+<a class="block py-2 text-[15px] text-neutraltext" href="general-guidelines.html">General Guidelines</a>
+</div>
+</div>
+<div class="border-b border-gray-100">
+<button aria-expanded="false" class="w-full flex items-center justify-between py-3 text-neutraltext font-semibold text-[16px] text-left" data-mob-toggle="" type="button">Messages
+<svg class="w-4 h-4 opacity-70 transition-transform" fill="currentColor" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5z"></path></svg>
+</button>
+<div class="hidden pb-2 pl-4" data-mob-panel="">
+<a class="block py-2 text-[15px] text-neutraltext" href="message-founder-director.html">Message from the Founder-Director</a>
+<a class="block py-2 text-[15px] text-neutraltext" href="message-managing-director.html">Message from the Managing Director</a>
+<a class="block py-2 text-[15px] text-neutraltext" href="message-head-qaid.html">Message from the Head QAID</a>
+<a class="block py-2 text-[15px] text-neutraltext" href="message-convenors.html">Message from the Convenors</a>
+</div>
+</div>
+<a class="block py-3 border-b border-gray-100 text-neutraltext font-semibold text-[16px]" href="#inspiration">Our Inspiration</a>
+<a class="block py-3 border-b border-gray-100 text-neutraltext font-semibold text-[16px]" href="schedule.html">Event Schedule</a>
+<div class="border-b border-gray-100">
+<button aria-expanded="false" class="w-full flex items-center justify-between py-3 text-neutraltext font-semibold text-[16px] text-left" data-mob-toggle="" type="button">Event Details
+<svg class="w-4 h-4 opacity-70 transition-transform" fill="currentColor" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5z"></path></svg>
+</button>
+<div class="hidden pb-2 pl-4" data-mob-panel="">
+<a class="block py-2 text-[15px] text-neutraltext" href="event-sam-melody-maestro.html">SAM Melody Maestro</a>
+<a class="block py-2 text-[15px] text-neutraltext" href="#sam-marionette-magicians">SAM Marionette Magicians</a>
+<a class="block py-2 text-[15px] text-neutraltext" href="#sam-mellifluous-martials">SAM Mellifluous Martials</a>
+<a class="block py-2 text-[15px] text-neutraltext" href="#sam-traditional-games-reimagined">SAM Traditional Games Reimagined</a>
+<a class="block py-2 text-[15px] text-neutraltext" href="#sam-eco-visualisers">SAM Eco Visualisers</a>
+<a class="block py-2 text-[15px] text-neutraltext" href="#sam-eco-vanguards">SAM Eco Vanguards</a>
+<a class="block py-2 text-[15px] text-neutraltext" href="#sam-vision-craft">SAM Vision Craft</a>
+<a class="block py-2 text-[15px] text-neutraltext" href="#canvas-chronicles">Canvas Chronicles</a>
+<a class="block py-2 text-[15px] text-neutraltext" href="#sam-frames-of-expression">SAM Frames of Expression</a>
+<a class="block py-2 text-[15px] text-neutraltext" href="#sam-quizzers">SAM Quizzers</a>
+</div>
+</div>
+<a class="block py-3 border-b border-gray-100 text-neutraltext font-semibold text-[16px]" href="#glimpses">Glimpses</a>
+<a class="block py-3 text-neutraltext font-semibold text-[16px]" href="#contact">Contact Us</a>
+</nav>
+</header>
+<script>
+    (function () {
+      var toggle = document.getElementById('navToggle');
+      var menu = document.getElementById('mobileNav');
+      if (!toggle || !menu) return;
+      function setOpen(open) {
+        menu.classList.toggle('hidden', !open);
+        toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+      }
+      toggle.addEventListener('click', function () { setOpen(menu.classList.contains('hidden')); });
+      menu.querySelectorAll('[data-mob-toggle]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var panel = btn.parentNode.querySelector('[data-mob-panel]');
+          var open = panel.classList.contains('hidden');
+          panel.classList.toggle('hidden', !open);
+          btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+          var caret = btn.querySelector('svg');
+          if (caret) caret.style.transform = open ? 'rotate(180deg)' : '';
+        });
+      });
+      menu.addEventListener('click', function (e) { if (e.target.tagName === 'A') setOpen(false); });
+      window.addEventListener('resize', function () { if (window.innerWidth >= 1280) setOpen(false); });
+    })();
+  </script>
+
+<!-- ==========================================
+     SECTION 2: HERO
+     Left  = the event banner. Right = auto-playing image carousel.
+     Stacks vertically below lg. Same shape as CONCORD's hero.
+     ========================================== -->
+<section class="w-full bg-white" id="home">
+<div class="w-full grid grid-cols-1 lg:grid-cols-2 border-y-4 border-royal">
+<div class="relative w-full h-[380px] sm:h-[520px] lg:h-[680px] overflow-hidden bg-deepnavy">
+<img alt="" class="w-full h-full object-contain object-center block" src="images/sam-banner.jpg"/>
+</div>
+<div aria-label="SAM International gallery" aria-roledescription="carousel" class="group relative w-full h-[380px] sm:h-[520px] lg:h-[680px] overflow-hidden bg-deepnavy lg:border-l-4 border-royal" id="heroCarousel" role="region">
+<div class="hero-track absolute inset-0">
+<figure aria-label="1 of 4" aria-roledescription="slide" class="hero-slide is-active" role="group">
+<img alt="" class="w-full h-full object-cover object-center block" src="images/sam-collage.jpg"/>
+</figure>
+<figure aria-label="2 of 4" aria-roledescription="slide" class="hero-slide" role="group">
+<img alt="" class="w-full h-full object-cover object-center block" loading="lazy" src="images/glimpses-01.jpg"/>
+</figure>
+<figure aria-label="3 of 4" aria-roledescription="slide" class="hero-slide" role="group">
+<img alt="" class="w-full h-full object-cover object-center block" loading="lazy" src="images/glimpses-02.jpg"/>
+</figure>
+<figure aria-label="4 of 4" aria-roledescription="slide" class="hero-slide" role="group">
+<img alt="" class="w-full h-full object-cover object-center block" loading="lazy" src="images/glimpses-03.jpg"/>
+</figure>
+</div>
+<button aria-label="Previous slide" class="hero-arrow left-5" data-hero-prev="" type="button">
+<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" viewBox="0 0 24 24"><path d="M15 19l-7-7 7-7"></path></svg>
+</button>
+<button aria-label="Next slide" class="hero-arrow right-5" data-hero-next="" type="button">
+<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"></path></svg>
+</button>
+<div class="absolute bottom-6 left-1/2 -translate-x-1/2 flex items-center gap-2.5 z-20" data-hero-dots=""></div>
+</div>
+</div>
+</section>
+<script>
+    (function () {
+      var root = document.getElementById('heroCarousel');
+      if (!root) return;
+      var slides = Array.prototype.slice.call(root.querySelectorAll('.hero-slide'));
+      if (slides.length < 2) return;
+      var dotsWrap = root.querySelector('[data-hero-dots]');
+      var index = 0, timer = null, INTERVAL = 4500;
+      var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var dots = slides.map(function (_, i) {
+        var dot = document.createElement('button');
+        dot.type = 'button'; dot.className = 'hero-dot';
+        dot.setAttribute('aria-label', 'Go to slide ' + (i + 1));
+        dot.addEventListener('click', function () { go(i); restart(); });
+        dotsWrap.appendChild(dot); return dot;
+      });
+      function go(next) {
+        index = (next + slides.length) % slides.length;
+        slides.forEach(function (s, i) { s.classList.toggle('is-active', i === index); s.setAttribute('aria-hidden', i === index ? 'false' : 'true'); });
+        dots.forEach(function (d, i) { d.classList.toggle('is-active', i === index); d.setAttribute('aria-current', i === index ? 'true' : 'false'); });
+      }
+      function start() { if (reduceMotion || timer) return; timer = window.setInterval(function () { go(index + 1); }, INTERVAL); }
+      function stop() { window.clearInterval(timer); timer = null; }
+      function restart() { stop(); start(); }
+      root.querySelector('[data-hero-prev]').addEventListener('click', function () { go(index - 1); restart(); });
+      root.querySelector('[data-hero-next]').addEventListener('click', function () { go(index + 1); restart(); });
+      root.addEventListener('mouseenter', stop); root.addEventListener('mouseleave', start);
+      root.addEventListener('focusin', stop); root.addEventListener('focusout', start);
+      document.addEventListener('visibilitychange', function () { if (document.hidden) { stop(); } else { start(); } });
+      root.addEventListener('keydown', function (e) {
+        if (e.key === 'ArrowLeft') { go(index - 1); restart(); }
+        if (e.key === 'ArrowRight') { go(index + 1); restart(); }
+      });
+      var startX = null;
+      root.addEventListener('touchstart', function (e) { startX = e.touches[0].clientX; stop(); }, { passive: true });
+      root.addEventListener('touchend', function (e) {
+        if (startX === null) return;
+        var delta = e.changedTouches[0].clientX - startX;
+        if (Math.abs(delta) > 45) { go(delta < 0 ? index + 1 : index - 1); }
+        startX = null; start();
+      });
+      go(0); start();
+    })();
+  </script>
+
+<!-- ==========================================
+     SECTION 3: BANNER 1 — EVENT DETAILS
+     Dark navy band with the event identity.
+     ========================================== -->
+<section class="w-full bg-deepnavy relative overflow-hidden py-14 md:py-20 lg:py-[88px]" style="background-image:url('images/pattern-sam-light.svg');background-repeat:repeat">
+<div aria-hidden="true" class="absolute -right-24 -top-24 w-[420px] h-[420px] rounded-full bg-royal/30 blur-2xl"></div>
+<div class="relative max-w-[1440px] w-full mx-auto px-5 lg:px-6">
+<h2 class="heading-lora text-3xl sm:text-4xl lg:text-5xl font-bold text-white tracking-wide">
+        The 4th SAM International 2026
+      </h2>
+<p class="heading-lora text-xl sm:text-2xl lg:text-[28px] italic font-bold text-cyan mt-5">United with Creativity</p>
+<div class="w-24 h-1 bg-cyan rounded-full mt-6 mb-8"></div>
+<p class="title-sans text-lg lg:text-xl font-bold text-white">20–23 December 2026</p>
+<p class="body-copy text-gray-300 mt-3 max-w-[860px]">City Montessori School, Asharfabad Campus &amp; Ayodhya Road Campus, Lucknow, India</p>
+<p class="title-sans text-base lg:text-lg font-bold text-gold tracking-[0.18em] mt-6">Sports • Arts • Music</p>
+</div>
+</section>
+
+<!-- ==========================================
+     SECTION 4: BANNER 2 — SPORTS, ARTS AND MUSIC COLLAGE
+     White, 50/50 split. Photo first on phones.
+     ========================================== -->
+<section class="w-full bg-white py-14 md:py-20 lg:py-[88px]">
+<div class="max-w-[1440px] w-full mx-auto px-5 lg:px-6 flex flex-col lg:flex-row items-center gap-10 lg:gap-[40px]">
+<div class="w-full lg:w-1/2 flex flex-col justify-center order-2 lg:order-1">
+<h2 class="heading-lora text-2xl sm:text-3xl lg:text-4xl font-bold text-deepnavy mb-6 leading-tight">
+        Celebrating Creativity, Collaboration and Global Unity
+      </h2>
+<p class="body-copy text-neutraltext">Bringing young minds together through sports, arts and music to celebrate talent, nurture confidence and inspire meaningful connections across cultures.</p>
+</div>
+<div class="w-full lg:w-1/2 flex justify-center order-1 lg:order-2">
+<div class="w-full aspect-[4/3] rounded overflow-hidden shadow-2xl border-4 border-white bg-lightsky">
+<img alt="" class="w-full h-full object-cover block" src="images/sam-collage.jpg"/>
+</div>
+</div>
+</div>
+</section>
+
+<!-- ==========================================
+     SECTION 5: MANAGING DIRECTOR MESSAGE
+     Light Sky, 40/60 split (48px gap)
+     ========================================== -->
+<section class="w-full bg-lightsky py-14 md:py-20 lg:py-[88px]" id="messages" style="background-image:url('images/pattern-sam-dark.svg');background-repeat:repeat">
+<div class="max-w-[1440px] w-full mx-auto px-5 lg:px-6 flex flex-col lg:flex-row items-center gap-10 lg:gap-[48px]">
+<div class="w-full lg:w-[40%] flex justify-center">
+<div class="w-full max-w-[380px] lg:max-w-[500px] aspect-square rounded overflow-hidden shadow-xl border-4 border-white bg-white">
+<img alt="" class="w-full h-full object-cover object-top block" src="images/prof-geeta-gandhi-kingdon.jpg"/>
+</div>
+</div>
+<div class="w-full lg:w-[60%] flex flex-col justify-center">
+<div class="w-full">
+<h2 class="heading-lora text-2xl sm:text-3xl lg:text-4xl font-bold text-deepnavy mb-5 leading-snug">
+            Message from the CMS Managing Director
+          </h2>
+<h4 class="title-sans text-xl lg:text-2xl font-bold text-deepnavy">PROF. GEETA GANDHI KINGDON</h4>
+<p class="text-royal font-semibold text-base lg:text-lg leading-snug mb-6">
+            Managing Director<br/>
+            City Montessori School
+          </p>
+<p class="body-copy text-neutraltext mb-5">According to the World Economic Forum's Future of Jobs Report 2025, creative thinking, resilience, curiosity and lifelong learning are some of the top skills that will be in demand in the future. Meanwhile, according to the UNESCO Global Education Monitoring Report 2024, education should empower young people with academic knowledge, as well as collaboration, intercultural competence and citizenship capabilities. Indeed, the future will belong to those who can create, collaborate and connect.</p>
+<p class="body-copy text-neutraltext mb-8">The 4th SAM International has been organised, keeping in view the aforementioned objectives of nurturing such qualities amongst the youngsters.</p>
+<div>
+<a class="btn-royal shadow-md" href="message-managing-director.html">Read More</a>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<!-- ==========================================
+     SECTION 6: ABOUT THE EVENT
+     Light Grey, 50/50 split (40px gap). Photo first on phones.
+     ========================================== -->
+<section class="w-full bg-lightgrey py-14 md:py-20 lg:py-[88px]" id="about" style="background-image:url('images/pattern-sam-dark.svg');background-repeat:repeat">
+<div class="max-w-[1440px] w-full mx-auto px-5 lg:px-6 flex flex-col lg:flex-row items-stretch gap-10 lg:gap-[40px]">
+<div class="w-full lg:w-1/2 flex flex-col justify-center order-2 lg:order-1">
+<div>
+<h2 class="heading-lora text-2xl sm:text-3xl lg:text-4xl font-bold text-deepnavy mb-3 leading-tight">
+          The 4th SAM International 2026
+        </h2>
+<p class="heading-lora text-xl lg:text-2xl italic font-bold text-royal mb-6">United with Creativity</p>
+<p class="body-copy text-neutraltext mb-5">Creativity has the power to bring people together, transcend boundaries and celebrate individuality. The 4th SAM International provides a vibrant platform for students to explore the world of Sports, Arts and Music, bringing together diverse talents and perspectives under one shared vision: United with Creativity.</p>
+<p class="body-copy text-neutraltext mb-5">Organised by City Montessori School's Asharfabad Campus and Ayodhya Road Campus, Lucknow, the festival celebrates the universal language of creative expression. It brings students together through diverse activities that encourage participation, cultural exchange and an appreciation of the rich variety of human talent.</p>
+<p class="body-copy text-neutraltext mb-5">Inspired by the ideals of “Jai Jagat” and “Vasudhaiva Kutumbakam”, SAM International embraces the belief that the world is one family. It seeks to foster an environment where differences become opportunities for understanding, creativity becomes a means of connection, and shared experiences build bridges across cultures.</p>
+<p class="body-copy text-neutraltext">At its heart, SAM International is a celebration of the power of young people to express themselves, appreciate one another and contribute to a more connected and harmonious world.</p>
+</div>
+</div>
+<div class="w-full lg:w-1/2 flex order-1 lg:order-2">
+<div class="w-full aspect-[4/3] lg:aspect-auto lg:min-h-[560px] rounded overflow-hidden shadow-2xl border-4 border-white bg-lightsky">
+<img alt="" class="w-full h-full object-cover object-center block" src="images/about-the-event.jpg"/>
+</div>
+</div>
+</div>
+</section>
+
+<!-- ==========================================
+     SECTION 7: WHY BE PART OF SAM INTERNATIONAL 2026?
+     White. Centred heading + intro line, row of icon cards,
+     centred closing statement.
+     ========================================== -->
+<section class="w-full bg-white py-14 md:py-20 lg:py-[88px]">
+<div class="max-w-[1440px] w-full mx-auto px-5 lg:px-6">
+<div class="text-center max-w-[900px] mx-auto mb-10 lg:mb-16">
+<h2 class="heading-lora text-2xl sm:text-3xl lg:text-4xl font-bold text-deepnavy">
+        Why Be Part of SAM International 2026?
+      </h2>
+<p class="body-copy text-neutraltext mt-6">SAM International turns its vision of unity through creativity into an enriching experience for every participant.</p>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-5 lg:gap-[24px] mb-10 lg:mb-16 items-stretch">
+<div class="bg-lightsky p-6 lg:p-7 rounded border border-cyan/40 flex flex-col justify-start h-full text-left shadow-sm hover:shadow-md transition-shadow">
+<div class="w-12 h-12 rounded bg-royal flex items-center justify-center text-white mb-5 flex-shrink-0 shadow-sm">
+<svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1zm3-19C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26c1.81-1.27 3-3.36 3-5.74 0-3.86-3.14-7-7-7z"></path></svg>
+</div>
+<h4 class="title-sans font-bold text-deepnavy text-lg lg:text-xl mb-3">Discover Your Potential</h4>
+<p class="text-[16px] leading-relaxed text-neutraltext">Explore your interests, demonstrate your abilities and discover new possibilities through sports, arts and music.</p>
+</div>
+<div class="bg-lightsky p-6 lg:p-7 rounded border border-cyan/40 flex flex-col justify-start h-full text-left shadow-sm hover:shadow-md transition-shadow">
+<div class="w-12 h-12 rounded bg-royal flex items-center justify-center text-white mb-5 flex-shrink-0 shadow-sm">
+<svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M13.5 5.5c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zM9.8 8.9L7 23h2.1l1.8-8 2.1 2v6h2v-7.5l-2.1-2 .6-3C14.8 12 16.8 13 19 13v-2c-1.9 0-3.5-1-4.3-2.4l-1-1.6c-.4-.6-1-1-1.7-1-.3 0-.5.1-.8.1L6 8.3V13h2V9.6l1.8-.7z"></path></svg>
+</div>
+<h4 class="title-sans font-bold text-deepnavy text-lg lg:text-xl mb-3">Learn Through Participation</h4>
+<p class="text-[16px] leading-relaxed text-neutraltext">Take on new challenges, gain practical experience and learn valuable lessons through active involvement.</p>
+</div>
+<div class="bg-lightsky p-6 lg:p-7 rounded border border-cyan/40 flex flex-col justify-start h-full text-left shadow-sm hover:shadow-md transition-shadow">
+<div class="w-12 h-12 rounded bg-royal flex items-center justify-center text-white mb-5 flex-shrink-0 shadow-sm">
+<svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.4z"></path></svg>
+</div>
+<h4 class="title-sans font-bold text-deepnavy text-lg lg:text-xl mb-3">Broaden Your Perspective</h4>
+<p class="text-[16px] leading-relaxed text-neutraltext">Interact with fellow participants, appreciate different viewpoints and develop a deeper understanding of diverse cultures and talents.</p>
+</div>
+<div class="bg-lightsky p-6 lg:p-7 rounded border border-cyan/40 flex flex-col justify-start h-full text-left shadow-sm hover:shadow-md transition-shadow">
+<div class="w-12 h-12 rounded bg-royal flex items-center justify-center text-white mb-5 flex-shrink-0 shadow-sm">
+<svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M3.5 18.5l6-6.01 4 4L22 8.92l-1.41-1.41-7.09 7.97-4-4L2 17.09z"></path><path d="M3 20h18v2H3z"></path></svg>
+</div>
+<h4 class="title-sans font-bold text-deepnavy text-lg lg:text-xl mb-3">Build Skills for the Future</h4>
+<p class="text-[16px] leading-relaxed text-neutraltext">Strengthen communication, adaptability, teamwork and self-confidence through shared experiences and meaningful participation.</p>
+</div>
+<div class="bg-lightsky p-6 lg:p-7 rounded border border-cyan/40 flex flex-col justify-start h-full text-left shadow-sm hover:shadow-md transition-shadow">
+<div class="w-12 h-12 rounded bg-royal flex items-center justify-center text-white mb-5 flex-shrink-0 shadow-sm">
+<svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"></path></svg>
+</div>
+<h4 class="title-sans font-bold text-deepnavy text-lg lg:text-xl mb-3">Create Connections That Last</h4>
+<p class="text-[16px] leading-relaxed text-neutraltext">Build friendships, exchange ideas and experience how a shared passion can bring people together beyond cultural and geographical boundaries.</p>
+</div>
+</div>
+<div class="max-w-[1000px] mx-auto text-center">
+<p class="body-copy text-neutraltext">SAM International 2026 offers students an opportunity to put creativity into action, learn from others and experience the value of a world united by shared interests and mutual respect.</p>
+</div>
+</div>
+</section>
+
+<!-- ==========================================
+     SECTION 8: TWO CENTRED BUTTONS
+     ========================================== -->
+<section class="w-full bg-white pb-14 md:pb-20 lg:pb-[88px]">
+<div class="max-w-[1440px] w-full mx-auto px-5 lg:px-6 flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-8">
+<!-- TODO: point at the Host Campus page once built -->
+<a class="btn-royal shadow-md w-full sm:w-auto sm:min-w-[280px] h-[52px]" href="#host-campus">Host Campus</a>
+<a class="btn-gold shadow-md w-full sm:w-auto sm:min-w-[280px] h-[52px]" href="event-concept.html">Event Concept</a>
+</div>
+</section>
+
+<!-- ==========================================
+     SECTION 9: UNITED NATIONS SDGs
+     Light Sky. Centred heading + rule, artwork card, four goal cards.
+     ========================================== -->
+<section class="w-full bg-lightsky py-14 md:py-20 lg:py-[88px]" style="background-image:url('images/pattern-sam-dark.svg');background-repeat:repeat">
+<div class="max-w-[1440px] w-full mx-auto px-5 lg:px-6">
+<div class="text-center mb-8 lg:mb-12">
+<h2 class="heading-lora text-2xl sm:text-3xl lg:text-4xl font-bold text-deepnavy">
+        United Nations Sustainable Development Goals
+      </h2>
+<div class="w-24 h-1 bg-royal rounded-full mx-auto mt-5"></div>
+</div>
+<div class="max-w-[1000px] mx-auto mb-10 lg:mb-14">
+<div class="bg-white rounded shadow-md border border-cyan/40 p-6 lg:p-8 flex items-center justify-center">
+<img alt="" class="w-full h-auto max-h-[520px] object-contain block" src="images/sam-sdg.jpg"/>
+</div>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5 lg:gap-[24px] items-stretch">
+<div class="bg-white p-6 lg:p-7 rounded border border-cyan/40 border-t-4 border-t-royal flex flex-col justify-start h-full text-left shadow-sm hover:shadow-md transition-shadow">
+<h4 class="title-sans font-bold text-deepnavy text-lg lg:text-xl mb-3">SDG 4 – Quality Education</h4>
+<p class="text-[16px] leading-relaxed text-neutraltext">Encouraging holistic development through sports, arts and music, nurturing creativity, confidence, discipline and lifelong learning.</p>
+</div>
+<div class="bg-white p-6 lg:p-7 rounded border border-cyan/40 border-t-4 border-t-royal flex flex-col justify-start h-full text-left shadow-sm hover:shadow-md transition-shadow">
+<h4 class="title-sans font-bold text-deepnavy text-lg lg:text-xl mb-3">SDG 10 – Reduced Inequalities</h4>
+<p class="text-[16px] leading-relaxed text-neutraltext">Creating opportunities for students from diverse backgrounds to participate, express themselves and appreciate one another's talents.</p>
+</div>
+<div class="bg-white p-6 lg:p-7 rounded border border-cyan/40 border-t-4 border-t-royal flex flex-col justify-start h-full text-left shadow-sm hover:shadow-md transition-shadow">
+<h4 class="title-sans font-bold text-deepnavy text-lg lg:text-xl mb-3">SDG 16 – Peace, Justice and Strong Institutions</h4>
+<p class="text-[16px] leading-relaxed text-neutraltext">Promoting respect, discipline, fair play and peaceful interaction through healthy competition and collaborative experiences.</p>
+</div>
+<div class="bg-white p-6 lg:p-7 rounded border border-cyan/40 border-t-4 border-t-royal flex flex-col justify-start h-full text-left shadow-sm hover:shadow-md transition-shadow">
+<h4 class="title-sans font-bold text-deepnavy text-lg lg:text-xl mb-3">SDG 17 – Partnerships for the Goals</h4>
+<p class="text-[16px] leading-relaxed text-neutraltext">Bringing students and schools together through shared learning, cultural exchange and cooperation.</p>
+</div>
+</div>
+</div>
+</section>
+
+<!-- ==========================================
+     SECTION 10: OUR INSPIRATION (FOUNDER)
+     Light Grey. Centred heading + rule, cut-out portrait left, text right.
+     ========================================== -->
+<section class="w-full bg-lightgrey py-14 md:py-20 lg:py-[88px]" id="inspiration" style="background-image:url('images/pattern-sam-dark.svg');background-repeat:repeat">
+<div class="max-w-[1440px] w-full mx-auto px-5 lg:px-6">
+<div class="text-center mb-10 lg:mb-14">
+<h2 class="heading-lora text-2xl sm:text-3xl lg:text-4xl font-bold text-deepnavy">
+        Our Inspiration
+      </h2>
+<div class="w-24 h-1 bg-royal rounded-full mx-auto mt-5"></div>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-[56px] items-center">
+<div class="flex flex-col items-center text-center">
+<img alt="" class="w-full max-w-[460px] h-auto object-contain block" src="images/dr-jagdish-gandhi.png"/>
+<div class="mt-7">
+<h4 class="font-bold text-xl lg:text-2xl text-deepnavy">Dr Jagdish Gandhi</h4>
+</div>
+</div>
+<div class="flex flex-col justify-center">
+<p class="body-copy text-neutraltext mb-6">The CMS SAM International Event was established by our esteemed Founder-Manager, a visionary leader, dedicated servant to humanity and promoter of global unity through cultural expression.</p>
+<p class="body-copy text-neutraltext mb-6">Dr Jagdish Gandhi, an educationist, though leader and social activist was greatly influenced by the teachings of Mahatma Gandhi and Vinobha Bhave, from his early childhood.</p>
+<p class="body-copy text-neutraltext mb-8">In 1959, Dr Gandhi and his spouse Dr (Mrs) Bharti Gandhi laid the foundation of City Montessori School, popularly known as CMS, with five children to realise their vision of 'Jai Jagat' by imparting value based education. Slowly and steadily, CMS became a popular and preferred school for meaningful, all-round education of children. Today, CMS is the world's largest school by pupils in a single city with more than 66,000 students studying in 23 campuses in Lucknow as recognised by the Guinness Book of World Records.</p>
+<div>
+<!-- TODO: point at the Our Inspiration page once built -->
+<a class="btn-royal shadow-md" href="#inspiration-page">Read More</a>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<!-- ==========================================
+     SECTION 11: MESSAGE FROM THE CONVENORS
+     White, 40/60 split. Two portraits share the 40% column.
+     ========================================== -->
+<section class="w-full bg-white py-14 md:py-20 lg:py-[88px]">
+<div class="max-w-[1440px] w-full mx-auto px-5 lg:px-6 flex flex-col lg:flex-row items-center gap-10 lg:gap-[48px]">
+<div class="w-full lg:w-[40%] flex justify-center">
+<div class="grid grid-cols-2 gap-5 lg:gap-6 w-full max-w-[420px] lg:max-w-[500px]">
+<div>
+<div class="w-full aspect-[3/4] rounded overflow-hidden shadow-xl border-4 border-white bg-lightsky">
+<img alt="" class="w-full h-full object-cover object-top block" src="images/ms-nupur-dawra.jpg"/>
+</div>
+<div class="mt-4 border-t-4 border-royal pt-3">
+<h4 class="title-sans text-[15px] lg:text-base font-bold text-deepnavy leading-snug">Ms Nupur Dawra</h4>
+<p class="text-royal font-semibold text-[14px] leading-snug mt-1">Principal<br/>Ayodhya Road Campus</p>
+</div>
+</div>
+<div>
+<div class="w-full aspect-[3/4] rounded overflow-hidden shadow-xl border-4 border-white bg-lightsky">
+<img alt="" class="w-full h-full object-cover object-top block" src="images/ms-archana-pandey.jpg"/>
+</div>
+<div class="mt-4 border-t-4 border-royal pt-3">
+<h4 class="title-sans text-[15px] lg:text-base font-bold text-deepnavy leading-snug">Ms Archana Pandey</h4>
+<p class="text-royal font-semibold text-[14px] leading-snug mt-1">Principal<br/>Asharfabad Campus</p>
+</div>
+</div>
+</div>
+</div>
+<div class="w-full lg:w-[60%] flex flex-col justify-center">
+<div class="w-full">
+<h2 class="heading-lora text-2xl sm:text-3xl lg:text-4xl font-bold text-deepnavy mb-6 leading-snug">
+            Message from the Convenors
+          </h2>
+<p class="body-copy text-neutraltext mb-5">It is with great honour and joy that we welcome you to the 4ᵗʰ edition of SAM International, a prestigious celebration of Sports, Arts and Music, jointly hosted by City Montessori School, Ayodhya Road Campus and Asharfabad Campus.</p>
+<p class="body-copy text-neutraltext mb-5">We are honoured to host a diverse group of talented individuals from around the globe, each bringing their unique gifts and perspectives to this extraordinary occasion.</p>
+<p class="body-copy text-neutraltext mb-5">We firmly believe in the transformative power of Sports, Arts and Music to inspire, connect and uplift communities.</p>
+<p class="body-copy text-neutraltext mb-8">This event will help participants showcase not only brilliance and creativity but also camaraderie and collaboration.</p>
+<div>
+<a class="btn-royal shadow-md" href="message-convenors.html">Read More</a>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<!-- ==========================================
+     SECTION 12: EVENTS
+     Light Sky. Four category groups, cards 3-up.
+     ========================================== -->
+<section class="w-full bg-lightsky py-14 md:py-20 lg:py-[88px]" id="events" style="background-image:url('images/pattern-sam-dark.svg');background-repeat:repeat">
+<div class="max-w-[1440px] w-full mx-auto px-5 lg:px-6">
+<div class="text-center max-w-[900px] mx-auto mb-10 lg:mb-14">
+<h2 class="heading-lora text-2xl sm:text-3xl lg:text-4xl font-bold text-deepnavy">Events</h2>
+<div class="w-24 h-1 bg-royal rounded-full mx-auto mt-5"></div>
+</div>
+
+<h3 class="title-sans text-lg lg:text-xl font-bold text-deepnavy border-l-4 border-cyan pl-4 mb-6 lg:mb-7">Team Events — Junior &amp; Senior Categories</h3>
+<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5 lg:gap-6 items-stretch mb-12 lg:mb-14">
+<div class="bg-white rounded border border-gold/60 shadow-sm hover:shadow-md transition-shadow p-6 lg:p-7 flex flex-col h-full" id="sam-melody-maestro">
+<h4 class="title-sans font-bold text-deepnavy text-lg lg:text-xl mb-3">SAM Melody Maestro</h4>
+<p class="text-[16px] leading-relaxed text-neutraltext mb-5">An innovative musical challenge where teams create instruments from recycled or repurposed materials and perform original compositions, combining creativity, rhythm and sustainability.</p>
+<a class="title-sans text-royal font-bold text-[15px] hover:text-deepnavy transition-colors mt-auto" href="event-sam-melody-maestro.html">Read More</a>
+</div>
+<div class="bg-white rounded border border-cyan/60 shadow-sm hover:shadow-md transition-shadow p-6 lg:p-7 flex flex-col h-full" id="sam-marionette-magicians">
+<h4 class="title-sans font-bold text-deepnavy text-lg lg:text-xl mb-3">SAM Marionette Magicians</h4>
+<p class="text-[16px] leading-relaxed text-neutraltext mb-5">A captivating puppetry competition where students bring stories and cultural narratives to life through handmade human marionettes, music and imaginative performances.</p>
+<a class="title-sans text-royal font-bold text-[15px] hover:text-deepnavy transition-colors mt-auto" href="#sam-marionette-magicians">Read More</a>
+</div>
+<div class="bg-white rounded border border-pink/60 shadow-sm hover:shadow-md transition-shadow p-6 lg:p-7 flex flex-col h-full" id="sam-mellifluous-martials">
+<h4 class="title-sans font-bold text-deepnavy text-lg lg:text-xl mb-3">SAM Mellifluous Martials</h4>
+<p class="text-[16px] leading-relaxed text-neutraltext mb-5">A dynamic performance challenge blending martial arts with rhythm, music, choreography and storytelling to celebrate discipline, synchronisation and cultural expression.</p>
+<a class="title-sans text-royal font-bold text-[15px] hover:text-deepnavy transition-colors mt-auto" href="#sam-mellifluous-martials">Read More</a>
+</div>
+<div class="bg-white rounded border border-pink/60 shadow-sm hover:shadow-md transition-shadow p-6 lg:p-7 flex flex-col h-full" id="sam-traditional-games-reimagined">
+<h4 class="title-sans font-bold text-deepnavy text-lg lg:text-xl mb-3">SAM Traditional Games Reimagined</h4>
+<p class="text-[16px] leading-relaxed text-neutraltext mb-5">A creative challenge where teams select a traditional or indigenous game, introduce an innovative modification and present it through live commentary.</p>
+<a class="title-sans text-royal font-bold text-[15px] hover:text-deepnavy transition-colors mt-auto" href="#sam-traditional-games-reimagined">Read More</a>
+</div>
+<div class="bg-white rounded border border-cyan/60 shadow-sm hover:shadow-md transition-shadow p-6 lg:p-7 flex flex-col h-full" id="sam-eco-visualisers">
+<h4 class="title-sans font-bold text-deepnavy text-lg lg:text-xl mb-3">SAM Eco Visualisers</h4>
+<p class="text-[16px] leading-relaxed text-neutraltext mb-5">A thought-provoking art competition where teams create softboard artwork around the theme “Tears Know No Borders”, expressing the impact of war and the power of peace, hope and unity.</p>
+<a class="title-sans text-royal font-bold text-[15px] hover:text-deepnavy transition-colors mt-auto" href="#sam-eco-visualisers">Read More</a>
+</div>
+</div>
+
+<h3 class="title-sans text-lg lg:text-xl font-bold text-deepnavy border-l-4 border-cyan pl-4 mb-6 lg:mb-7">Junior Category</h3>
+<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5 lg:gap-6 items-stretch mb-12 lg:mb-14">
+<div class="bg-white rounded border border-gold/60 shadow-sm hover:shadow-md transition-shadow p-6 lg:p-7 flex flex-col h-full" id="sam-eco-vanguards">
+<h4 class="title-sans font-bold text-deepnavy text-lg lg:text-xl mb-3">SAM Eco Vanguards</h4>
+<p class="text-[16px] leading-relaxed text-neutraltext mb-5">An environmental music challenge where students perform an original song promoting ecological awareness and inspiring action for a cleaner, greener future.</p>
+<a class="title-sans text-royal font-bold text-[15px] hover:text-deepnavy transition-colors mt-auto" href="#sam-eco-vanguards">Read More</a>
+</div>
+</div>
+
+<h3 class="title-sans text-lg lg:text-xl font-bold text-deepnavy border-l-4 border-cyan pl-4 mb-6 lg:mb-7">Junior &amp; Senior Categories</h3>
+<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5 lg:gap-6 items-stretch mb-12 lg:mb-14">
+<div class="bg-white rounded border border-cyan/60 shadow-sm hover:shadow-md transition-shadow p-6 lg:p-7 flex flex-col h-full" id="sam-vision-craft">
+<h4 class="title-sans font-bold text-deepnavy text-lg lg:text-xl mb-3">SAM Vision Craft</h4>
+<p class="text-[16px] leading-relaxed text-neutraltext mb-5">A sustainable model-making challenge where students design a futuristic, eco-friendly city, combining innovative architecture, sustainability and creative urban planning.</p>
+<a class="title-sans text-royal font-bold text-[15px] hover:text-deepnavy transition-colors mt-auto" href="#sam-vision-craft">Read More</a>
+</div>
+<div class="bg-white rounded border border-cyan/60 shadow-sm hover:shadow-md transition-shadow p-6 lg:p-7 flex flex-col h-full" id="canvas-chronicles">
+<h4 class="title-sans font-bold text-deepnavy text-lg lg:text-xl mb-3">Canvas Chronicles</h4>
+<p class="text-[16px] leading-relaxed text-neutraltext mb-5">An artistic challenge where students create a multi-medium canvas artwork exploring the theme “Shattered Limits: The Geometry of Hope” through imagination, colour and visual storytelling.</p>
+<a class="title-sans text-royal font-bold text-[15px] hover:text-deepnavy transition-colors mt-auto" href="#canvas-chronicles">Read More</a>
+</div>
+<div class="bg-white rounded border border-cyan/60 shadow-sm hover:shadow-md transition-shadow p-6 lg:p-7 flex flex-col h-full" id="sam-frames-of-expression">
+<h4 class="title-sans font-bold text-deepnavy text-lg lg:text-xl mb-3">SAM Frames of Expression</h4>
+<p class="text-[16px] leading-relaxed text-neutraltext mb-5">A comic-strip creation competition where students transform their ideas into visual stories around themes such as environmental awareness, social issues, digital life and human values.</p>
+<a class="title-sans text-royal font-bold text-[15px] hover:text-deepnavy transition-colors mt-auto" href="#sam-frames-of-expression">Read More</a>
+</div>
+</div>
+
+<h3 class="title-sans text-lg lg:text-xl font-bold text-deepnavy border-l-4 border-cyan pl-4 mb-6 lg:mb-7">Senior Category</h3>
+<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5 lg:gap-6 items-stretch">
+<div class="bg-white rounded border border-royal/50 shadow-sm hover:shadow-md transition-shadow p-6 lg:p-7 flex flex-col h-full" id="sam-quizzers">
+<h4 class="title-sans font-bold text-deepnavy text-lg lg:text-xl mb-3">SAM Quizzers</h4>
+<p class="text-[16px] leading-relaxed text-neutraltext mb-5">An engaging quiz competition that tests students' knowledge of Sports, Arts and Music through preliminary and final rounds featuring questions and visual or audio-based challenges.</p>
+<a class="title-sans text-royal font-bold text-[15px] hover:text-deepnavy transition-colors mt-auto" href="#sam-quizzers">Read More</a>
+</div>
+</div>
+</div>
+</section>
+
+<!-- ==========================================
+     SECTION 13: CONTACT US
+     Light Grey, 50/50 split (40px gap)
+     ========================================== -->
+<section class="w-full bg-lightgrey py-14 md:py-20 lg:py-[88px]" id="contact">
+<div class="max-w-[1440px] w-full mx-auto px-5 lg:px-6">
+<h2 class="heading-lora text-2xl sm:text-3xl lg:text-4xl font-bold text-deepnavy mb-8 lg:mb-10">
+      Contact Us
+    </h2>
+<div class="flex flex-col lg:flex-row items-start gap-12 lg:gap-[40px]">
+<div class="w-full lg:w-1/2">
+<div class="space-y-7">
+<div>
+<p class="body-copy text-neutraltext">Organised by</p>
+<h4 class="title-sans font-bold text-deepnavy text-xl lg:text-2xl mt-2 mb-1.5">City Montessori School</h4>
+<p class="body-copy text-neutraltext">
+              Asharfabad Campus &amp; Ayodhya Road Campus<br/>
+              Lucknow, India
+            </p>
+</div>
+</div>
+</div>
+<div class="w-full lg:w-1/2">
+<div class="space-y-7">
+<div>
+<p class="body-copy text-neutraltext leading-relaxed">
+              Phone: <a class="text-royal font-semibold hover:underline" href="tel:+91704803577">+91 7048 03577</a> | <a class="text-royal font-semibold hover:underline" href="tel:+919511599198">+91 95115 99198</a>
+</p>
+</div>
+<div class="border-t border-gray-300 pt-7">
+<p class="body-copy text-neutraltext leading-relaxed">
+              Email: <a class="text-royal font-semibold hover:underline" href="mailto:sam@cmseducation.org">sam@cmseducation.org</a>
+</p>
+</div>
+<div class="border-t border-gray-300 pt-7">
+<p class="body-copy text-neutraltext leading-relaxed">
+              Website: <a class="text-royal font-semibold hover:underline" href="https://www.cmseducation.org" rel="noopener" target="_blank">www.cmseducation.org</a>
+</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<!-- ==========================================
+     SECTION 14: FOOTER
+     Deep Navy, 1440px container, 2 columns.
+     ========================================== -->
+<footer class="w-full bg-deepnavy text-white pt-14 lg:pt-20 pb-10" style="background-image:url('images/pattern-sam-light.svg');background-repeat:repeat">
+<div class="max-w-[1440px] w-full mx-auto px-5 lg:px-6">
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-[72px] pb-10 lg:pb-14 border-b border-white/10">
+
+<div>
+<div class="w-[96px] h-[96px] shrink-0 mb-6">
+<img alt="" class="w-full h-full object-contain block" src="images/sam-logo.png"/>
+</div>
+<p class="text-[15px] text-gray-300 leading-relaxed max-w-[560px]">
+          The 4th SAM International 2026, organised by City Montessori School's Asharfabad Campus and Ayodhya Road Campus, Lucknow, brings young minds together through sports, arts and music. Inspired by the theme “United with Creativity,” the event celebrates talent, imagination, teamwork and cultural understanding. By creating opportunities for students to learn from one another and express themselves, SAM International nurtures confidence, mutual respect and the spirit of global unity.
+        </p>
+</div>
+
+<div>
+<h4 class="title-sans text-xl font-bold text-cyan mb-5 tracking-wide">Important Links</h4>
+<ul class="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-3.5 text-[15px] text-gray-300">
+<li class="flex items-start gap-3">
+<span class="w-1.5 h-1.5 rounded-full bg-cyan mt-2.5 flex-shrink-0"></span>
+<a class="hover:text-cyan transition-colors" href="event-concept.html">Event Concept</a>
+</li>
+<li class="flex items-start gap-3">
+<span class="w-1.5 h-1.5 rounded-full bg-cyan mt-2.5 flex-shrink-0"></span>
+<a class="hover:text-cyan transition-colors" href="organisers.html">Organisers</a>
+</li>
+<li class="flex items-start gap-3">
+<span class="w-1.5 h-1.5 rounded-full bg-cyan mt-2.5 flex-shrink-0"></span>
+<a class="hover:text-cyan transition-colors" href="#messages">Messages</a>
+</li>
+<li class="flex items-start gap-3">
+<span class="w-1.5 h-1.5 rounded-full bg-cyan mt-2.5 flex-shrink-0"></span>
+<a class="hover:text-cyan transition-colors" href="schedule.html">Event Schedule</a>
+</li>
+<li class="flex items-start gap-3">
+<span class="w-1.5 h-1.5 rounded-full bg-cyan mt-2.5 flex-shrink-0"></span>
+<!-- TODO: point at the Glimpses page once built -->
+<a class="hover:text-cyan transition-colors" href="#glimpses">Glimpses</a>
+</li>
+<li class="flex items-start gap-3">
+<span class="w-1.5 h-1.5 rounded-full bg-cyan mt-2.5 flex-shrink-0"></span>
+<a class="hover:text-cyan transition-colors" href="#contact">Contact Us</a>
+</li>
+</ul>
+</div>
+
+</div>
+<div class="pt-8 text-center text-sm text-gray-400">
+      Copyright © 2026 SAM INTERNATIONAL | Powered by Jai Jagat
+    </div>
+</div>
+</footer>
+
+</body></html>

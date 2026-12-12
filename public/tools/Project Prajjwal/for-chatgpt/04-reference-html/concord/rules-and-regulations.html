@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+
+<!-- =============================================================
+     RULES & REGULATIONS
+     Built on the internal-page template: same header, title bar and
+     footer as every other page. Each numbered rule is one row —
+     heading in the left rail, its points on the right.
+     ============================================================= -->
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Rules &amp; Regulations | CONCORD 2026 – 5th International Football Tournament</title>
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<!-- CMS branding fonts: Lora (main headlines), Open Sans (titles), Carlito (body copy) -->
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;0,700;1,400;1,700&amp;family=Open+Sans:ital,wght@0,400;0,600;0,700;1,400&amp;family=Carlito:ital,wght@0,400;0,700;1,400;1,700&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            royal: '#0B57A8',
+            deepnavy: '#08285A',
+            skyblue: '#4FA8E8',
+            lightsky: '#DCEEFB',
+            beige: '#C9AE86',
+            lightbeige: '#F4ECDD',
+            neutraltext: '#2B3445',
+          },
+          fontFamily: {
+            serif: ['Lora', 'serif'],
+            sans: ['"Open Sans"', 'sans-serif'],
+            body: ['Carlito', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    /* ---- CMS branding typography ----
+       Main headlines .......... Lora Bold
+       Titles / subheads ....... Open Sans Bold
+       Body copy ............... Carlito
+       (colours are the CONCORD palette, unchanged) */
+    body {
+      font-family: 'Carlito', sans-serif;
+      color: #2B3445;
+      background-color: #FFFFFF;
+      margin: 0;
+      padding: 0;
+      -webkit-font-smoothing: antialiased;
+    }
+    .heading-lora { font-family: 'Lora', serif; }
+    .title-sans { font-family: 'Open Sans', sans-serif; }
+    nav a { font-family: 'Open Sans', sans-serif; }
+
+    .body-copy { font-size: 18px; line-height: 1.75; }
+
+    html { scroll-behavior: smooth; scroll-padding-top: 96px; }
+  </style>
+</head>
+<body class="w-full max-w-[1920px] mx-auto overflow-x-hidden bg-white">
+
+<!-- ==========================================
+     HEADER — identical on every page
+     ========================================== -->
+<header class="w-full bg-white border-b border-gray-100 sticky top-0 z-50">
+<div class="max-w-[1440px] w-full h-[64px] lg:h-[80px] mx-auto px-5 lg:px-6 flex items-center justify-between">
+<div class="flex items-center gap-4 xl:gap-6 min-w-0">
+<div class="flex items-center gap-3 shrink-0">
+<div class="w-10 h-10 lg:w-12 lg:h-12 rounded-full bg-deepnavy flex items-center justify-center text-white font-bold text-xs lg:text-sm border-2 border-beige shadow-sm shrink-0">
+<span class="tracking-tighter">CMS</span>
+</div>
+<div class="hidden sm:flex flex-col min-w-0">
+<span class="font-bold text-deepnavy text-[13px] lg:text-[15px] leading-tight tracking-wide uppercase">City Montessori School</span>
+<span class="text-[11px] lg:text-xs text-royal font-semibold">Station Road Campus, Lucknow</span>
+</div>
+</div>
+<div class="hidden md:block h-8 w-[1px] bg-gray-200 shrink-0"></div>
+<div class="flex items-center gap-2.5 shrink-0">
+<div class="w-9 h-9 lg:w-10 lg:h-10 rounded bg-royal flex items-center justify-center text-white font-serif font-bold text-base lg:text-lg shadow-sm">
+          C
+        </div>
+<div class="flex flex-col">
+<span class="heading-lora text-deepnavy font-bold text-base lg:text-lg leading-none tracking-wider">CONCORD <span class="text-royal">2026</span></span>
+<span class="hidden sm:block text-[11px] text-gray-500 uppercase tracking-widest font-semibold mt-0.5">5th Int'l Football</span>
+</div>
+</div>
+</div>
+<nav class="hidden xl:flex items-center gap-7 2xl:gap-9">
+<a class="text-neutraltext font-semibold text-[15px] 2xl:text-[16px] hover:text-royal transition-colors" href="code.html#home">Home</a>
+<a class="text-neutraltext font-semibold text-[15px] 2xl:text-[16px] hover:text-royal transition-colors" href="code.html#about">About</a>
+<a class="text-neutraltext font-semibold text-[15px] 2xl:text-[16px] hover:text-royal transition-colors" href="code.html#messages">Messages</a>
+<a class="text-neutraltext font-semibold text-[15px] 2xl:text-[16px] hover:text-royal transition-colors" href="code.html#schedule">Schedule</a>
+<a class="text-neutraltext font-semibold text-[15px] 2xl:text-[16px] hover:text-royal transition-colors" href="code.html#registration">Registration</a>
+<a class="text-neutraltext font-semibold text-[15px] 2xl:text-[16px] hover:text-royal transition-colors" href="code.html#glimpses">Glimpses</a>
+<a class="text-neutraltext font-semibold text-[15px] 2xl:text-[16px] hover:text-royal transition-colors" href="code.html#contact">Contact Us</a>
+</nav>
+<button aria-controls="mobileNav" aria-expanded="false" aria-label="Open menu" class="xl:hidden w-11 h-11 -mr-2 flex items-center justify-center text-deepnavy shrink-0" id="navToggle" type="button">
+<svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
+</button>
+</div>
+<nav class="hidden xl:hidden border-t border-gray-100 bg-white px-5 pb-4 pt-2 max-h-[70vh] overflow-y-auto" id="mobileNav">
+<a class="block py-3 border-b border-gray-100 text-neutraltext font-semibold text-[16px]" href="code.html#home">Home</a>
+<a class="block py-3 border-b border-gray-100 text-neutraltext font-semibold text-[16px]" href="code.html#about">About</a>
+<a class="block py-3 border-b border-gray-100 text-neutraltext font-semibold text-[16px]" href="code.html#messages">Messages</a>
+<a class="block py-3 border-b border-gray-100 text-neutraltext font-semibold text-[16px]" href="code.html#schedule">Schedule</a>
+<a class="block py-3 border-b border-gray-100 text-neutraltext font-semibold text-[16px]" href="code.html#registration">Registration</a>
+<a class="block py-3 border-b border-gray-100 text-neutraltext font-semibold text-[16px]" href="code.html#glimpses">Glimpses</a>
+<a class="block py-3 text-neutraltext font-semibold text-[16px]" href="code.html#contact">Contact Us</a>
+</nav>
+</header>
+<script>
+    (function () {
+      var toggle = document.getElementById('navToggle');
+      var menu = document.getElementById('mobileNav');
+      if (!toggle || !menu) return;
+      function setOpen(open) {
+        menu.classList.toggle('hidden', !open);
+        toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+      }
+      toggle.addEventListener('click', function () { setOpen(menu.classList.contains('hidden')); });
+      menu.addEventListener('click', function (e) { if (e.target.tagName === 'A') setOpen(false); });
+      window.addEventListener('resize', function () { if (window.innerWidth >= 1280) setOpen(false); });
+    })();
+  </script>
+
+<!-- ==========================================
+     PAGE TITLE BAR — REUSABLE
+     Only the <h1> changes per page. This page also carries the
+     supplied strapline beneath it.
+     ========================================== -->
+<section class="w-full bg-deepnavy relative overflow-hidden">
+<div aria-hidden="true" class="absolute -right-24 -top-24 w-[420px] h-[420px] rounded-full bg-royal/30 blur-2xl"></div>
+<div aria-hidden="true" class="absolute inset-x-0 bottom-0 h-1 bg-beige"></div>
+<div class="relative max-w-[1440px] w-full mx-auto px-5 lg:px-6 py-12 md:py-16 lg:py-[72px]">
+<h1 class="heading-lora text-3xl sm:text-4xl lg:text-5xl font-bold text-white tracking-wide">
+        RULES &amp; REGULATIONS
+      </h1>
+<div class="w-24 h-1 bg-beige rounded-full mt-5"></div>
+<p class="title-sans text-skyblue font-semibold text-[15px] lg:text-base mt-5">
+        CONCORD International Football Tournament 2026 | 2–6 November 2026
+      </p>
+</div>
+</section>
+
+<!-- ==========================================
+     THE RULES
+     One row per numbered rule: heading in the left rail, points right.
+     ========================================== -->
+<section class="w-full bg-white py-14 md:py-20 lg:py-[80px]">
+<div class="max-w-[1440px] w-full mx-auto px-5 lg:px-6">
+
+<!-- 1 -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 py-9 lg:py-11 border-t-2 border-royal">
+<div class="lg:col-span-4">
+<h2 class="heading-lora text-xl sm:text-2xl lg:text-[28px] font-bold text-deepnavy leading-snug lg:sticky lg:top-28">1. General Rules</h2>
+</div>
+<ul class="lg:col-span-8 space-y-4 max-w-[900px]">
+<li class="flex items-start gap-4"><span class="w-2.5 h-2.5 rounded-full bg-royal mt-2.5 flex-shrink-0"></span><span class="body-copy text-neutraltext">Matches will be played in accordance with the Laws of the Game and the tournament rules issued by the Organising Committee.</span></li>
+<li class="flex items-start gap-4"><span class="w-2.5 h-2.5 rounded-full bg-royal mt-2.5 flex-shrink-0"></span><span class="body-copy text-neutraltext">The decisions of the referee during a match are final. No protest against a referee’s decision will be entertained.</span></li>
+<li class="flex items-start gap-4"><span class="w-2.5 h-2.5 rounded-full bg-royal mt-2.5 flex-shrink-0"></span><span class="body-copy text-neutraltext">Any matter not specifically covered in these rules will be decided by the Organising Committee. Its decision will be final and binding.</span></li>
+</ul>
+</div>
+
+<!-- 2 -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 py-9 lg:py-11 border-t border-beige/60">
+<div class="lg:col-span-4">
+<h2 class="heading-lora text-xl sm:text-2xl lg:text-[28px] font-bold text-deepnavy leading-snug lg:sticky lg:top-28">2. Team Composition and Player Eligibility</h2>
+</div>
+<ul class="lg:col-span-8 space-y-4 max-w-[900px]">
+<li class="flex items-start gap-4"><span class="w-2.5 h-2.5 rounded-full bg-royal mt-2.5 flex-shrink-0"></span><span class="body-copy text-neutraltext">Each delegation may comprise a maximum of 21 members: 18 players, one team manager, one coach and one physiotherapist.</span></li>
+<li class="flex items-start gap-4"><span class="w-2.5 h-2.5 rounded-full bg-royal mt-2.5 flex-shrink-0"></span><span class="body-copy text-neutraltext">Boys’ teams: 18 players under 18 years of age, born on or after 2 November 2008.</span></li>
+<li class="flex items-start gap-4"><span class="w-2.5 h-2.5 rounded-full bg-royal mt-2.5 flex-shrink-0"></span><span class="body-copy text-neutraltext">Girls’ teams: 18 players under 18 years of age, born on or after 2 November 2008.</span></li>
+<li class="flex items-start gap-4"><span class="w-2.5 h-2.5 rounded-full bg-royal mt-2.5 flex-shrink-0"></span><span class="body-copy text-neutraltext">A maximum of five substitutions is permitted. Substitutions may be made only during a stoppage or restart of play, in accordance with the tournament procedure.</span></li>
+<li class="flex items-start gap-4"><span class="w-2.5 h-2.5 rounded-full bg-royal mt-2.5 flex-shrink-0"></span><span class="body-copy text-neutraltext">All players must be medically fit to participate. A fitness certificate signed by a recognised doctor must be submitted with the entry form.</span></li>
+<li class="flex items-start gap-4"><span class="w-2.5 h-2.5 rounded-full bg-royal mt-2.5 flex-shrink-0"></span><span class="body-copy text-neutraltext">Team officials are responsible for the discipline of their teams and their conduct throughout the period of stay.</span></li>
+<li class="flex items-start gap-4"><span class="w-2.5 h-2.5 rounded-full bg-royal mt-2.5 flex-shrink-0"></span><span class="body-copy text-neutraltext">Team managers must attend meetings called by the organisers.</span></li>
+<li class="flex items-start gap-4"><span class="w-2.5 h-2.5 rounded-full bg-royal mt-2.5 flex-shrink-0"></span><span class="body-copy text-neutraltext">Entries will be accepted on a first-come, first-served basis.</span></li>
+</ul>
+</div>
+
+<!-- 3 -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 py-9 lg:py-11 border-t border-beige/60">
+<div class="lg:col-span-4">
+<h2 class="heading-lora text-xl sm:text-2xl lg:text-[28px] font-bold text-deepnavy leading-snug lg:sticky lg:top-28">3. Player Equipment and Kit</h2>
+</div>
+<ul class="lg:col-span-8 space-y-4 max-w-[900px]">
+<li class="flex items-start gap-4"><span class="w-2.5 h-2.5 rounded-full bg-royal mt-2.5 flex-shrink-0"></span><span class="body-copy text-neutraltext">Players must wear shirts or jerseys, shorts, stockings, shin guards and football boots.</span></li>
+<li class="flex items-start gap-4"><span class="w-2.5 h-2.5 rounded-full bg-royal mt-2.5 flex-shrink-0"></span><span class="body-copy text-neutraltext">Jersey numbers must match the numbers provided on the official team list.</span></li>
+<li class="flex items-start gap-4"><span class="w-2.5 h-2.5 rounded-full bg-royal mt-2.5 flex-shrink-0"></span><span class="body-copy text-neutraltext">The goalkeeper must wear a number 1 jersey and a kit that distinguishes them from other players.</span></li>
+<li class="flex items-start gap-4"><span class="w-2.5 h-2.5 rounded-full bg-royal mt-2.5 flex-shrink-0"></span><span class="body-copy text-neutraltext">Jersey or T-shirt numbers must be 10 cm wide and 15 cm high.</span></li>
+<li class="flex items-start gap-4"><span class="w-2.5 h-2.5 rounded-full bg-royal mt-2.5 flex-shrink-0"></span><span class="body-copy text-neutraltext">Teams must bring a reserve outfit.</span></li>
+</ul>
+</div>
+
+<!-- 4 -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 py-9 lg:py-11 border-t border-beige/60">
+<div class="lg:col-span-4">
+<h2 class="heading-lora text-xl sm:text-2xl lg:text-[28px] font-bold text-deepnavy leading-snug lg:sticky lg:top-28">4. Tournament Format</h2>
+</div>
+<ul class="lg:col-span-8 space-y-4 max-w-[900px]">
+<li class="flex items-start gap-4"><span class="w-2.5 h-2.5 rounded-full bg-royal mt-2.5 flex-shrink-0"></span><span class="body-copy text-neutraltext">Boys’ competition: 16 teams, divided into four pools of four teams each.</span></li>
+<li class="flex items-start gap-4"><span class="w-2.5 h-2.5 rounded-full bg-royal mt-2.5 flex-shrink-0"></span><span class="body-copy text-neutraltext">Girls’ competition: 8 teams, divided into two pools of four teams each.</span></li>
+<li class="flex items-start gap-4"><span class="w-2.5 h-2.5 rounded-full bg-royal mt-2.5 flex-shrink-0"></span><span class="body-copy text-neutraltext">The tournament will follow a league-cum-knockout format. Each team will play all other teams in its pool.</span></li>
+<li class="flex items-start gap-4"><span class="w-2.5 h-2.5 rounded-full bg-royal mt-2.5 flex-shrink-0"></span><span class="body-copy text-neutraltext">Pool toppers will progress to the knockout stage.</span></li>
+</ul>
+</div>
+
+<!-- 5 -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 py-9 lg:py-11 border-t border-beige/60">
+<div class="lg:col-span-4">
+<h2 class="heading-lora text-xl sm:text-2xl lg:text-[28px] font-bold text-deepnavy leading-snug lg:sticky lg:top-28">5. Match Duration</h2>
+</div>
+<ul class="lg:col-span-8 space-y-4 max-w-[900px]">
+<li class="flex items-start gap-4"><span class="w-2.5 h-2.5 rounded-full bg-royal mt-2.5 flex-shrink-0"></span><span class="body-copy text-neutraltext">Boys’ matches: 90 minutes, comprising two halves of 45 minutes each, with a 15-minute interval.</span></li>
+<li class="flex items-start gap-4"><span class="w-2.5 h-2.5 rounded-full bg-royal mt-2.5 flex-shrink-0"></span><span class="body-copy text-neutraltext">Girls’ matches: 70 minutes, comprising two halves of 35 minutes each, with a 15-minute interval.</span></li>
+</ul>
+</div>
+
+<!-- 6 -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 py-9 lg:py-11 border-t border-beige/60">
+<div class="lg:col-span-4">
+<h2 class="heading-lora text-xl sm:text-2xl lg:text-[28px] font-bold text-deepnavy leading-snug lg:sticky lg:top-28">6. Grounds, Reporting and Match Schedule</h2>
+</div>
+<ul class="lg:col-span-8 space-y-4 max-w-[900px]">
+<li class="flex items-start gap-4"><span class="w-2.5 h-2.5 rounded-full bg-royal mt-2.5 flex-shrink-0"></span><span class="body-copy text-neutraltext">Boys’ matches will be played at Ground 1 and Ground 2, Chowk Stadium.</span></li>
+<li class="flex items-start gap-4"><span class="w-2.5 h-2.5 rounded-full bg-royal mt-2.5 flex-shrink-0"></span><span class="body-copy text-neutraltext">Girls’ matches will be played at Ground 3, CMS Jai Jagat Stadium.</span></li>
+<li class="flex items-start gap-4"><span class="w-2.5 h-2.5 rounded-full bg-royal mt-2.5 flex-shrink-0"></span><span class="body-copy text-neutraltext">A total of 12 matches are scheduled daily across three grounds: eight at Chowk Stadium and four at Jai Jagat Stadium.</span></li>
+<li class="flex items-start gap-4"><span class="w-2.5 h-2.5 rounded-full bg-royal mt-2.5 flex-shrink-0"></span><span class="body-copy text-neutraltext">Teams must report 30 minutes before their scheduled match time and should be prepared to play two matches in a day if required.</span></li>
+<li class="flex items-start gap-4"><span class="w-2.5 h-2.5 rounded-full bg-royal mt-2.5 flex-shrink-0"></span><span class="body-copy text-neutraltext">The Organising Committee may change the match time, date or venue, with advance notice to the teams.</span></li>
+</ul>
+</div>
+
+<!-- 7 -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 py-9 lg:py-11 border-t border-beige/60">
+<div class="lg:col-span-4">
+<h2 class="heading-lora text-xl sm:text-2xl lg:text-[28px] font-bold text-deepnavy leading-snug lg:sticky lg:top-28">7. Start and Restart of Play</h2>
+</div>
+<ul class="lg:col-span-8 space-y-4 max-w-[900px]">
+<li class="flex items-start gap-4"><span class="w-2.5 h-2.5 rounded-full bg-royal mt-2.5 flex-shrink-0"></span><span class="body-copy text-neutraltext">Kick-off starts the match and restarts play after a goal.</span></li>
+<li class="flex items-start gap-4"><span class="w-2.5 h-2.5 rounded-full bg-royal mt-2.5 flex-shrink-0"></span><span class="body-copy text-neutraltext">The team taking the kick-off will be decided by a coin toss.</span></li>
+<li class="flex items-start gap-4"><span class="w-2.5 h-2.5 rounded-full bg-royal mt-2.5 flex-shrink-0"></span><span class="body-copy text-neutraltext">At kick-off, only two players may be inside the centre circle: one to take the kick and one to receive it.</span></li>
+</ul>
+</div>
+
+<!-- 8 -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 py-9 lg:py-11 border-t border-beige/60">
+<div class="lg:col-span-4">
+<h2 class="heading-lora text-xl sm:text-2xl lg:text-[28px] font-bold text-deepnavy leading-snug lg:sticky lg:top-28">8. Fouls and Misconduct</h2>
+</div>
+<div class="lg:col-span-8 max-w-[900px]">
+<p class="body-copy text-neutraltext mb-5">The following actions constitute fouls or misconduct:</p>
+<ul class="space-y-4 mb-8">
+<li class="flex items-start gap-4"><span class="w-2.5 h-2.5 rounded-full bg-royal mt-2.5 flex-shrink-0"></span><span class="body-copy text-neutraltext">Kicking, tripping, pushing or recklessly charging an opponent.</span></li>
+<li class="flex items-start gap-4"><span class="w-2.5 h-2.5 rounded-full bg-royal mt-2.5 flex-shrink-0"></span><span class="body-copy text-neutraltext">Striking or attempting to strike an opponent or a member of the opposing team.</span></li>
+<li class="flex items-start gap-4"><span class="w-2.5 h-2.5 rounded-full bg-royal mt-2.5 flex-shrink-0"></span><span class="body-copy text-neutraltext">Making a tackle that hits the player before the ball.</span></li>
+<li class="flex items-start gap-4"><span class="w-2.5 h-2.5 rounded-full bg-royal mt-2.5 flex-shrink-0"></span><span class="body-copy text-neutraltext">Deliberately handling the ball, except for the goalkeeper within their own penalty area.</span></li>
+<li class="flex items-start gap-4"><span class="w-2.5 h-2.5 rounded-full bg-royal mt-2.5 flex-shrink-0"></span><span class="body-copy text-neutraltext">Using excessive force.</span></li>
+</ul>
+<p class="body-copy text-neutraltext mb-5">Disciplinary action:</p>
+<ul class="space-y-4">
+<li class="flex items-start gap-4"><span class="w-5 h-7 rounded-sm bg-amber-400 border border-amber-500 mt-1 flex-shrink-0"></span><span class="body-copy text-neutraltext">A yellow card is a caution.</span></li>
+<li class="flex items-start gap-4"><span class="w-5 h-7 rounded-sm bg-red-600 border border-red-700 mt-1 flex-shrink-0"></span><span class="body-copy text-neutraltext">A red card results in the player being sent off.</span></li>
+<li class="flex items-start gap-4"><span class="w-2.5 h-2.5 rounded-full bg-royal mt-2.5 flex-shrink-0"></span><span class="body-copy text-neutraltext">Two yellow cards result in dismissal and an automatic suspension.</span></li>
+<li class="flex items-start gap-4"><span class="w-2.5 h-2.5 rounded-full bg-royal mt-2.5 flex-shrink-0"></span><span class="body-copy text-neutraltext">A player sent off with a red card cannot be replaced; the team must continue with one fewer player.</span></li>
+</ul>
+</div>
+</div>
+
+<!-- 9 -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 py-9 lg:py-11 border-t border-beige/60">
+<div class="lg:col-span-4">
+<h2 class="heading-lora text-xl sm:text-2xl lg:text-[28px] font-bold text-deepnavy leading-snug lg:sticky lg:top-28">9. League Points and Tie-Breaking</h2>
+</div>
+<div class="lg:col-span-8 max-w-[900px]">
+<p class="body-copy text-neutraltext mb-5">Points will be awarded as follows:</p>
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
+<div class="bg-lightsky rounded border border-skyblue/40 px-5 py-4 text-center">
+<p class="title-sans text-deepnavy font-bold text-[17px]">Win: 3 points</p>
+</div>
+<div class="bg-lightsky rounded border border-skyblue/40 px-5 py-4 text-center">
+<p class="title-sans text-deepnavy font-bold text-[17px]">Draw/tie: 1 point</p>
+</div>
+<div class="bg-lightsky rounded border border-skyblue/40 px-5 py-4 text-center">
+<p class="title-sans text-deepnavy font-bold text-[17px]">Loss: 0 points</p>
+</div>
+</div>
+<p class="body-copy text-neutraltext">Teams will be ranked by points. If teams are tied, the goal average or the highest number of goals scored will be used as the first tie-breaker. If goals scored are equal, the team conceding fewer goals will rank higher.</p>
+</div>
+</div>
+
+<!-- 10 -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 py-9 lg:py-11 border-t border-beige/60">
+<div class="lg:col-span-4">
+<h2 class="heading-lora text-xl sm:text-2xl lg:text-[28px] font-bold text-deepnavy leading-snug lg:sticky lg:top-28">10. Knockout Matches and Abandoned Matches</h2>
+</div>
+<ul class="lg:col-span-8 space-y-4 max-w-[900px]">
+<li class="flex items-start gap-4"><span class="w-2.5 h-2.5 rounded-full bg-royal mt-2.5 flex-shrink-0"></span><span class="body-copy text-neutraltext">A tied semi-final or final will be decided by sudden death.</span></li>
+<li class="flex items-start gap-4"><span class="w-2.5 h-2.5 rounded-full bg-royal mt-2.5 flex-shrink-0"></span><span class="body-copy text-neutraltext">If a match is abandoned because of a fault or weather, a penalty shoot-out will be used.</span></li>
+<li class="flex items-start gap-4"><span class="w-2.5 h-2.5 rounded-full bg-royal mt-2.5 flex-shrink-0"></span><span class="body-copy text-neutraltext">If the tie remains unresolved, international tie-breaking procedures in sudden death will apply.</span></li>
+<li class="flex items-start gap-4"><span class="w-2.5 h-2.5 rounded-full bg-royal mt-2.5 flex-shrink-0"></span><span class="body-copy text-neutraltext">Any situation not covered by these rules will be decided by the Organising Committee, whose decision will be final and binding.</span></li>
+</ul>
+</div>
+
+<!-- 11 -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 py-9 lg:py-11 border-t border-beige/60">
+<div class="lg:col-span-4">
+<h2 class="heading-lora text-xl sm:text-2xl lg:text-[28px] font-bold text-deepnavy leading-snug lg:sticky lg:top-28">11. Referees and Match Officials</h2>
+</div>
+<ul class="lg:col-span-8 space-y-4 max-w-[900px]">
+<li class="flex items-start gap-4"><span class="w-2.5 h-2.5 rounded-full bg-royal mt-2.5 flex-shrink-0"></span><span class="body-copy text-neutraltext">All referees will be "A” grade qualified through the Football Association.</span></li>
+<li class="flex items-start gap-4"><span class="w-2.5 h-2.5 rounded-full bg-royal mt-2.5 flex-shrink-0"></span><span class="body-copy text-neutraltext">Five referees will officiate: three on the field and two umpires off the ground.</span></li>
+<li class="flex items-start gap-4"><span class="w-2.5 h-2.5 rounded-full bg-royal mt-2.5 flex-shrink-0"></span><span class="body-copy text-neutraltext">The head referee is responsible for checking equipment, starting and ending the match, citing and penalising violations, stopping play for injuries, deciding whether play should continue, and keeping time.</span></li>
+<li class="flex items-start gap-4"><span class="w-2.5 h-2.5 rounded-full bg-royal mt-2.5 flex-shrink-0"></span><span class="body-copy text-neutraltext">Referees may issue yellow and red cards for fouls and misconduct.</span></li>
+<li class="flex items-start gap-4"><span class="w-2.5 h-2.5 rounded-full bg-royal mt-2.5 flex-shrink-0"></span><span class="body-copy text-neutraltext">The referee’s decision is final. No protest will be entertained.</span></li>
+</ul>
+</div>
+
+<!-- 12 -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 py-9 lg:py-11 border-t border-beige/60">
+<div class="lg:col-span-4">
+<h2 class="heading-lora text-xl sm:text-2xl lg:text-[28px] font-bold text-deepnavy leading-snug lg:sticky lg:top-28">12. Mandatory Documents for Indian Teams</h2>
+</div>
+<ul class="lg:col-span-8 space-y-4 max-w-[900px]">
+<li class="flex items-start gap-4"><span class="w-2.5 h-2.5 rounded-full bg-royal mt-2.5 flex-shrink-0"></span><span class="body-copy text-neutraltext">A team group photograph with the principal and the official must be submitted.</span></li>
+<li class="flex items-start gap-4"><span class="w-2.5 h-2.5 rounded-full bg-royal mt-2.5 flex-shrink-0"></span><span class="body-copy text-neutraltext">A soft copy and a hard/scanned copy of each player’s Class X certificate, signed by the school principal and stamped, must be provided.</span></li>
+</ul>
+</div>
+
+<!-- 13 -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 py-9 lg:py-11 border-t border-beige/60">
+<div class="lg:col-span-4">
+<h2 class="heading-lora text-xl sm:text-2xl lg:text-[28px] font-bold text-deepnavy leading-snug lg:sticky lg:top-28">13. Registration Fee and Payment</h2>
+</div>
+<div class="lg:col-span-8 max-w-[900px]">
+<div class="bg-lightbeige rounded border-l-4 border-beige px-6 py-5 mb-6">
+<p class="title-sans text-deepnavy font-bold text-lg lg:text-xl">Registration fee: ₹2,500 per player (USD 26.44).</p>
+</div>
+<ul class="space-y-4">
+<li class="flex items-start gap-4"><span class="w-2.5 h-2.5 rounded-full bg-royal mt-2.5 flex-shrink-0"></span><span class="body-copy text-neutraltext">The fee includes food, boarding, lodging, and to-and-from transport between the railway station or airport and the venue.</span></li>
+<li class="flex items-start gap-4"><span class="w-2.5 h-2.5 rounded-full bg-royal mt-2.5 flex-shrink-0"></span><span class="body-copy text-neutraltext">The manager, coach and physiotherapist accompanying the team are exempt from the fee.</span></li>
+<li class="flex items-start gap-4"><span class="w-2.5 h-2.5 rounded-full bg-royal mt-2.5 flex-shrink-0"></span><span class="body-copy text-neutraltext">Payment must be made by demand draft in favour of CMS, Lucknow.</span></li>
+<li class="flex items-start gap-4"><span class="w-2.5 h-2.5 rounded-full bg-royal mt-2.5 flex-shrink-0"></span><span class="body-copy text-neutraltext">Cash or demand drafts will not be accepted in person.</span></li>
+</ul>
+</div>
+</div>
+
+<!-- 14 -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 py-9 lg:py-11 border-t border-beige/60">
+<div class="lg:col-span-4">
+<h2 class="heading-lora text-xl sm:text-2xl lg:text-[28px] font-bold text-deepnavy leading-snug lg:sticky lg:top-28">14. Accommodation, Meals and Travel</h2>
+</div>
+<ul class="lg:col-span-8 space-y-4 max-w-[900px]">
+<li class="flex items-start gap-4"><span class="w-2.5 h-2.5 rounded-full bg-royal mt-2.5 flex-shrink-0"></span><span class="body-copy text-neutraltext">The organisers will provide food, boarding and lodging at the venue only from 1st November to 7th November 2026.</span></li>
+<li class="flex items-start gap-4"><span class="w-2.5 h-2.5 rounded-full bg-royal mt-2.5 flex-shrink-0"></span><span class="body-copy text-neutraltext">Teams may make travel reservations accordingly.</span></li>
+<li class="flex items-start gap-4"><span class="w-2.5 h-2.5 rounded-full bg-royal mt-2.5 flex-shrink-0"></span><span class="body-copy text-neutraltext">All team members must attend the ceremonial activities organised by the host team.</span></li>
+<li class="flex items-start gap-4"><span class="w-2.5 h-2.5 rounded-full bg-royal mt-2.5 flex-shrink-0"></span><span class="body-copy text-neutraltext">Rail and air fares are to be borne by the participant or their institution.</span></li>
+</ul>
+</div>
+
+<!-- 15 -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 py-9 lg:py-11 border-t border-beige/60">
+<div class="lg:col-span-4">
+<h2 class="heading-lora text-xl sm:text-2xl lg:text-[28px] font-bold text-deepnavy leading-snug lg:sticky lg:top-28">15. General Instructions and Conduct</h2>
+</div>
+<ul class="lg:col-span-8 space-y-4 max-w-[900px]">
+<li class="flex items-start gap-4"><span class="w-2.5 h-2.5 rounded-full bg-royal mt-2.5 flex-shrink-0"></span><span class="body-copy text-neutraltext">Participants are expected to cooperate with the organisers to ensure the smooth conduct of the tournament.</span></li>
+<li class="flex items-start gap-4"><span class="w-2.5 h-2.5 rounded-full bg-royal mt-2.5 flex-shrink-0"></span><span class="body-copy text-neutraltext">Attendance at the morning prayer assembly is compulsory for all participants.</span></li>
+<li class="flex items-start gap-4"><span class="w-2.5 h-2.5 rounded-full bg-royal mt-2.5 flex-shrink-0"></span><span class="body-copy text-neutraltext">Students must wear their complete school uniform and carry their identity card during the opening ceremony and march with their school flag.</span></li>
+<li class="flex items-start gap-4"><span class="w-2.5 h-2.5 rounded-full bg-royal mt-2.5 flex-shrink-0"></span><span class="body-copy text-neutraltext">Once the event begins, no participant may leave the venue.</span></li>
+<li class="flex items-start gap-4"><span class="w-2.5 h-2.5 rounded-full bg-royal mt-2.5 flex-shrink-0"></span><span class="body-copy text-neutraltext">The team leader must remain with the participants during the tournament and related activities.</span></li>
+<li class="flex items-start gap-4"><span class="w-2.5 h-2.5 rounded-full bg-royal mt-2.5 flex-shrink-0"></span><span class="body-copy text-neutraltext">All participants must maintain discipline and decorum. The team manager is personally responsible for the conduct of the team.</span></li>
+<li class="flex items-start gap-4"><span class="w-2.5 h-2.5 rounded-full bg-royal mt-2.5 flex-shrink-0"></span><span class="body-copy text-neutraltext">A breach of discipline may result in disqualification, and the organisers may ask a team to withdraw.</span></li>
+<li class="flex items-start gap-4"><span class="w-2.5 h-2.5 rounded-full bg-royal mt-2.5 flex-shrink-0"></span><span class="body-copy text-neutraltext">Participants are responsible for safeguarding their belongings. The organisers will not entertain complaints regarding the loss of valuables.</span></li>
+</ul>
+</div>
+
+<!-- 16 -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 py-9 lg:py-11 border-t border-b border-beige/60">
+<div class="lg:col-span-4">
+<h2 class="heading-lora text-xl sm:text-2xl lg:text-[28px] font-bold text-deepnavy leading-snug lg:sticky lg:top-28">16. Medical Support, Communication and Security</h2>
+</div>
+<ul class="lg:col-span-8 space-y-4 max-w-[900px]">
+<li class="flex items-start gap-4"><span class="w-2.5 h-2.5 rounded-full bg-royal mt-2.5 flex-shrink-0"></span><span class="body-copy text-neutraltext">The premises will be sealed for the duration of the competition, with round-the-clock security at the gate.</span></li>
+<li class="flex items-start gap-4"><span class="w-2.5 h-2.5 rounded-full bg-royal mt-2.5 flex-shrink-0"></span><span class="body-copy text-neutraltext">A doctor will be present at the venue.</span></li>
+<li class="flex items-start gap-4"><span class="w-2.5 h-2.5 rounded-full bg-royal mt-2.5 flex-shrink-0"></span><span class="body-copy text-neutraltext">A “Happy to Help” desk, telephone, fax and email facilities will be available round the clock.</span></li>
+</ul>
+</div>
+
+</div>
+</section>
+
+<!-- ==========================================
+     FOOTER — identical on every page
+     ========================================== -->
+<footer class="w-full bg-deepnavy text-white pt-14 lg:pt-20 pb-10">
+<div class="max-w-[1440px] w-full mx-auto px-5 lg:px-6">
+<div class="grid grid-cols-1 md:grid-cols-3 gap-10 lg:gap-[48px] pb-10 lg:pb-14 border-b border-white/10">
+<div>
+<div class="flex items-center gap-3.5 mb-5">
+<div class="w-11 h-11 rounded-full bg-royal flex items-center justify-center text-white font-bold text-sm border border-beige shadow-xs">
+            CMS
+          </div>
+<div>
+<span class="heading-lora text-xl lg:text-2xl font-bold text-white tracking-wider block">CONCORD <span class="text-skyblue">2026</span></span>
+<span class="text-[11px] text-gray-300 uppercase tracking-widest block font-medium">Station Road Campus, Lucknow</span>
+</div>
+</div>
+<p class="text-[15px] text-gray-300 leading-relaxed">
+          City Montessori School Station Road Campus proudly presents CONCORD 2026, nurturing world unity, leadership, and athletic excellence through international school football.
+        </p>
+</div>
+<div>
+<h4 class="title-sans text-xl font-bold text-beige mb-5 tracking-wide">Contact Details</h4>
+<p class="text-[15px] text-gray-300 leading-relaxed mb-3">
+<strong class="text-white">CMS Station Road Campus</strong><br/>
+          Station Road, Husainganj, Lucknow, UP – 226001, India
+        </p>
+<p class="text-[15px] text-gray-300 leading-relaxed">
+<strong class="text-white">Phone:</strong> +91 (522) 263-7233 / 263-8455<br/>
+<strong class="text-white">Email:</strong> concord@cmseducation.org
+        </p>
+</div>
+<div>
+<h4 class="title-sans text-xl font-bold text-beige mb-5 tracking-wide">Important Links</h4>
+<ul class="space-y-2.5 text-[15px] text-gray-300">
+<li><a class="hover:text-skyblue transition-colors" href="code.html#home">Home</a></li>
+<li><a class="hover:text-skyblue transition-colors" href="code.html#about">About CONCORD 2026</a></li>
+<li><a class="hover:text-skyblue transition-colors" href="code.html#messages">Managing Director's Message</a></li>
+<li><a class="hover:text-skyblue transition-colors" href="code.html#glimpses">Tournament Schedule &amp; Highlights</a></li>
+<li><a class="hover:text-skyblue transition-colors" href="code.html#contact">Venue &amp; Contact Us</a></li>
+</ul>
+</div>
+</div>
+<div class="pt-8 text-center text-sm text-gray-400">
+      Copyright © 2026 CONCORD | Powered by Jai Jagat
+    </div>
+</div>
+</footer>
+
+</body></html>

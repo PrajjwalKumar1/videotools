@@ -1,0 +1,2162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Stitch to Elementor</title>
+<link rel="stylesheet" href="styles.css" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧩</text></svg>" />
+</head>
+<body>
+
+<header class="app">
+  <div class="app-bar">
+    <div class="mark">SE</div>
+    <div>
+      <h1>Stitch to Elementor</h1>
+      <p id="tagline">Paste a Stitch HTML export, get one importable Elementor Free template per section.</p>
+    </div>
+    <div class="spacer"></div>
+    <button class="btn-ghost btn-sm" id="themeBtn" type="button">Theme</button>
+  </div>
+  <nav class="tabs" id="tabs">
+    <button class="tab is-on" data-view="convert" type="button">Stitch &rarr; Elementor</button>
+    <button class="tab" data-view="images" type="button">Images</button>
+    <button class="tab" data-view="crop" type="button">Crop Images</button>
+    <button class="tab" data-view="palette" type="button">Palette</button>
+  </nav>
+</header>
+
+<main id="viewConvert">
+
+  <!-- ------------------------------------------------------------- input -- -->
+  <div>
+    <div class="panel">
+      <h2>1 &middot; Your HTML</h2>
+      <textarea id="src" spellcheck="false" placeholder="Paste the whole Stitch HTML file here, or drop the .html file below."></textarea>
+      <div class="drop" id="drop">Drop a <b>.html</b> file here, or click to choose one</div>
+      <input type="file" id="file" accept=".html,.htm" hidden />
+    </div>
+
+    <div class="panel">
+      <h2>2 &middot; Options</h2>
+      <div class="opts">
+        <label class="opt">
+          <input type="checkbox" id="optFonts" checked />
+          <span><b>Apply CMS brand fonts</b>
+          <span>Lora for headlines, Open Sans for titles and buttons, Carlito for body copy.</span></span>
+        </label>
+        <label class="opt">
+          <input type="checkbox" id="optImages" />
+          <span><b>Keep image URLs</b>
+          <span>Off is safer: the image widgets come in empty so you pick from the Media Library. A dead URL looks broken on import.</span></span>
+        </label>
+        <label class="opt">
+          <input type="checkbox" id="optHeader" checked />
+          <span><b>Skip the header</b>
+          <span>Elementor Free has no Nav Menu widget, so the header belongs to the theme.</span></span>
+        </label>
+        <label class="opt">
+          <input type="checkbox" id="optSingle" />
+          <span><b>One template for the whole page</b>
+          <span>Every section in a single file, imported once and inserted once, instead of one file per section.</span></span>
+        </label>
+      </div>
+      <div class="row">
+        <button class="btn-primary" id="runBtn" type="button">Convert</button>
+        <button class="btn-pro" id="proBtn" type="button">Elementor Pro</button>
+        <button class="btn-ghost" id="sampleBtn" type="button">Load sample</button>
+        <button class="btn-ghost" id="clearBtn" type="button">Clear</button>
+      </div>
+      <p class="row-note"><b>Convert</b> builds Free-only widgets.
+      <b>Elementor Pro</b> adds the two things Free cannot do with a Stitch
+      export: a real <b>Form</b> widget, and a <b>Nav Menu</b> for the header.</p>
+    </div>
+  </div>
+
+  <!-- ------------------------------------------------------------ output -- -->
+  <div class="panel">
+    <h2>3 &middot; Templates</h2>
+    <div id="out">
+      <div class="empty">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" />
+        </svg>
+        <p>Paste your HTML and press <b>Convert</b>.</p>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- ======================================================== images tool -- -->
+<main id="viewImages" hidden>
+
+  <div>
+    <div class="panel">
+      <h2>1 &middot; Your images</h2>
+      <div class="drop" id="imgDrop">Drop images here, or click to choose them<br />
+        <span class="drop-sub">JPEG, PNG and WebP. Fifty at a time is fine.</span></div>
+      <input type="file" id="imgFile" accept="image/*" multiple hidden />
+      <div id="imgPicked" class="picked"></div>
+    </div>
+
+    <div class="panel">
+      <h2>2 &middot; Options</h2>
+
+      <label class="opt">
+        <input type="checkbox" id="optResize" checked />
+        <span><b>Resize</b>
+        <span>The longest edge, whether the photo is portrait or landscape. A smaller image is never enlarged.</span></span>
+      </label>
+      <div class="sub-control" id="resizeControls">
+        <div class="presets" id="presets">
+          <button class="chip" data-edge="1200" type="button">1200</button>
+          <button class="chip is-on" data-edge="1600" type="button">1600</button>
+          <button class="chip" data-edge="2000" type="button">2000</button>
+          <button class="chip" data-edge="custom" type="button">Custom</button>
+        </div>
+        <label class="custom-edge" id="customEdge" hidden>
+          <span>Longest edge</span>
+          <input type="number" id="edgeInput" min="100" max="8000" step="50" value="1600" />
+          <span>px</span>
+        </label>
+      </div>
+
+      <label class="opt">
+        <input type="checkbox" id="optWebp" checked />
+        <span><b>Convert to WebP</b>
+        <span id="webpNote">Made by the browser itself. Turn it off to get JPEG instead.</span></span>
+      </label>
+      <div class="sub-control">
+        <label class="slider-row">
+          <span>Quality</span>
+          <input type="range" id="quality" min="60" max="95" step="1" value="82" />
+          <output id="qualityOut">82</output>
+        </label>
+      </div>
+
+      <label class="opt">
+        <input type="checkbox" id="optKeepNames" />
+        <span><b>Keep original file names</b>
+        <span>Off, names are tidied: lowercase, spaces and underscores become dashes.</span></span>
+      </label>
+
+      <div class="row">
+        <button class="btn-primary" id="imgRunBtn" type="button">Process</button>
+        <button class="btn-ghost" id="imgClearBtn" type="button">Clear</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>3 &middot; Results</h2>
+    <div id="imgProgress" hidden>
+      <div class="bar"><span id="barFill"></span></div>
+      <p class="row-note" id="progressText">Working…</p>
+    </div>
+    <div id="imgOut">
+      <div class="empty">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="18" height="18" rx="2" />
+          <circle cx="8.5" cy="8.5" r="1.5" />
+          <path d="M21 15l-5-5L5 21" />
+        </svg>
+        <p>Choose some images and press <b>Process</b>.</p>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- ========================================================== crop tool -- -->
+<main id="viewCrop" hidden>
+
+  <div>
+    <div class="panel">
+      <h2>1 &middot; Dimensions &amp; Settings</h2>
+
+      <div class="opts">
+        <div>
+          <label class="crop-setting-label"><b>Target Width</b>
+            <span>Fixed base width for cropped images (matches images tab)</span></label>
+          <div class="presets" id="cropWidthPresets">
+            <button class="chip" data-width="1200" type="button">1200</button>
+            <button class="chip is-on" data-width="1600" type="button">1600</button>
+            <button class="chip" data-width="2000" type="button">2000</button>
+            <button class="chip" data-width="custom" type="button">Custom</button>
+          </div>
+          <label class="custom-edge" id="cropCustomWidth" style="margin-top: 8px;">
+            <span>Width</span>
+            <input type="number" id="cropWidthInput" min="100" max="8000" step="50" value="1600" />
+            <span>px</span>
+          </label>
+        </div>
+
+        <div style="margin-top: 10px;">
+          <label class="crop-setting-label"><b>Target Height</b>
+            <span>Set your custom crop height</span></label>
+          <div class="presets" id="cropHeightPresets">
+            <button class="chip is-on" data-height="900" type="button">900 (16:9)</button>
+            <button class="chip" data-height="1000" type="button">1000</button>
+            <button class="chip" data-height="1200" type="button">1200 (4:3)</button>
+            <button class="chip" data-height="1600" type="button">1600 (1:1)</button>
+            <button class="chip" data-height="600" type="button">600</button>
+            <button class="chip" data-height="custom" type="button">Custom</button>
+          </div>
+          <label class="custom-edge" id="cropCustomHeight" style="margin-top: 8px;">
+            <span>Height</span>
+            <input type="number" id="cropHeightInput" min="50" max="8000" step="10" value="900" />
+            <span>px</span>
+          </label>
+        </div>
+
+        <div class="crop-ratio-info" id="cropRatioInfo">
+          <span>Target Size: <b id="cropDimLabel">1600 &times; 900 px</b></span>
+          <span class="pill pill-ok" id="cropRatioPill">16:9</span>
+        </div>
+
+        <div class="sub-control" style="margin-left: 0; margin-top: 14px;">
+          <label class="slider-row">
+            <span>WebP Quality</span>
+            <input type="range" id="cropQuality" min="60" max="95" step="1" value="82" />
+            <output id="cropQualityOut">82</output>
+          </label>
+        </div>
+
+        <div style="margin-top: 12px;">
+          <span style="font-size: 12px; color: var(--muted); display: block; margin-bottom: 6px;">Batch Align All Images:</span>
+          <div class="presets">
+            <button class="chip" id="cropAlignAllTop" type="button" title="Align crop to top for all images">&uarr; Align All Top</button>
+            <button class="chip" id="cropAlignAllCenter" type="button" title="Align crop to center for all images">&bull; Align All Center</button>
+            <button class="chip" id="cropAlignAllBottom" type="button" title="Align crop to bottom for all images">&darr; Align All Bottom</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>2 &middot; Your Images</h2>
+      <div class="drop" id="cropDrop">Drop images here, or click to choose them<br />
+        <span class="drop-sub">JPEG, PNG and WebP. Multiple images supported.</span></div>
+      <input type="file" id="cropFile" accept="image/*" multiple hidden />
+      <div id="cropPicked" class="picked"></div>
+      <div class="row" style="margin-top: 14px;">
+        <button class="btn-ghost" id="cropClearBtn" type="button">Clear All</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>3 &middot; Crop &amp; Preview</h2>
+
+    <div id="cropProgress" hidden>
+      <div class="bar"><span id="cropBarFill"></span></div>
+      <p class="row-note" id="cropProgressText">Processing…</p>
+    </div>
+
+    <div id="cropOut">
+      <div class="empty">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6.13 1L6 16a2 2 0 0 0 2 2h15" />
+          <path d="M1 6.13L16 6a2 2 0 0 1 2 2v15" />
+        </svg>
+        <p>Drop images to crop them to your height and width.</p>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- ======================================================= palette tool -- -->
+<main id="viewPalette" hidden>
+
+  <div>
+    <div class="panel">
+      <h2>1 &middot; Brochure</h2>
+      <div class="drop" id="pdfDrop">Drop the brochure here, or click to choose it<br />
+        <span class="drop-sub">A PDF, or a PNG / JPG of the artwork.</span></div>
+      <input type="file" id="pdfFile" accept="application/pdf,image/*" hidden />
+      <div id="pdfPages" class="pages"></div>
+      <p class="row-note" id="pdfNote"></p>
+    </div>
+
+    <div class="panel">
+      <h2>2 &middot; Site palette</h2>
+      <p class="row-note" style="margin-top:0">The colours being replaced. Edit them when a
+        different site is being recoloured &mdash; the lightness ladder is read from
+        whatever is here.</p>
+      <div id="paletteRows" class="pal-rows"></div>
+      <div class="row">
+        <button class="btn-ghost btn-sm" id="palAddBtn" type="button">Add a role</button>
+        <button class="btn-ghost btn-sm" id="palResetBtn" type="button">Reset to CONCORD</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>3 &middot; Match</h2>
+      <p class="row-note" style="margin-top:0">Every page is read, the colours that keep
+        coming back become the brochure's palette, and then the two palettes are matched
+        in order of lightness &mdash; darkest to darkest, lightest to lightest.</p>
+      <label class="opt">
+        <input type="checkbox" id="allPages" checked />
+        <span><b>Read every page</b>
+        <span>Off, only the page shown on the right is read.</span></span>
+      </label>
+      <label class="slider-row">
+        <span>Allowed shift</span>
+        <input type="range" id="tol" min="6" max="40" step="2" value="22" />
+        <output id="tolOut">&plusmn;22</output>
+      </label>
+      <p class="row-note" style="margin-top:6px">How far a colour may move from the
+        lightness it replaces. Pale section backgrounds are always held near their own
+        lightness, whatever this says, or the text on them stops being readable.</p>
+      <div class="row">
+        <button class="btn-primary" id="palRunBtn" type="button">Extract &amp; map</button>
+      </div>
+      <div id="scanProgress" hidden>
+        <div class="bar"><span id="scanFill"></span></div>
+        <p class="row-note" id="scanText">Reading…</p>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <div class="panel" id="palEmpty">
+      <div class="empty">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="13.5" cy="6.5" r="2.5" /><circle cx="18" cy="12" r="2.5" />
+          <circle cx="7" cy="7" r="2.5" /><circle cx="5.5" cy="13.5" r="2.5" />
+          <path d="M12 21a9 9 0 110-18 7 7 0 010 14h-1.5a1.5 1.5 0 000 3z" />
+        </svg>
+        <p>Drop a brochure in and press <b>Extract &amp; map</b>.</p>
+      </div>
+    </div>
+
+    <div class="panel" id="palPreviewPanel" hidden>
+      <h2>Brochure</h2>
+      <p class="row-note" id="pickNote" style="margin-top:0">Use a role's eyedropper below,
+        then click the artwork to take that colour.</p>
+      <div class="art"><canvas id="pdfCanvas"></canvas></div>
+    </div>
+
+    <div class="panel" id="palExtractPanel" hidden>
+      <h2>Colours found</h2>
+      <div id="swatches" class="swatches"></div>
+    </div>
+
+    <div class="panel" id="palMapPanel" hidden>
+      <h2>Mapping</h2>
+      <div id="mapRows"></div>
+      <div id="mapNotes"></div>
+    </div>
+
+    <div class="panel" id="palChecksPanel" hidden>
+      <h2>Contrast</h2>
+      <div id="checks"></div>
+    </div>
+
+    <div class="panel" id="palSitePanel" hidden>
+      <h2>Preview</h2>
+      <div id="sitePreview"></div>
+    </div>
+
+    <div class="panel" id="palOutPanel" hidden>
+      <h2>Output</h2>
+      <div id="outputs"></div>
+      <div class="row"><button class="btn-primary" id="palJsonBtn" type="button">Download palette.json</button></div>
+    </div>
+  </div>
+
+</main>
+
+<dialog id="peek">
+  <div class="dlg-head">
+    <h3 id="peekTitle">Template</h3>
+    <div class="spacer"></div>
+    <button class="btn-ghost btn-sm" id="copyBtn" type="button">Copy JSON</button>
+    <button class="btn-ghost btn-sm" id="closeBtn" type="button">Close</button>
+  </div>
+  <pre id="peekBody"></pre>
+</dialog>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="converter.js"></script>
+<script src="images.js"></script>
+<script src="crop.js"></script>
+<script src="vendor/pdf.min.js"></script>
+<script src="palette.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  var $ = function (id) { return document.getElementById(id); };
+  var state = { sections: [], whole: null, single: false };
+
+  /* ------------------------------------------------------------- theme -- */
+
+  try {
+    var saved = localStorage.getItem('ste-theme');
+    if (saved) document.documentElement.setAttribute('data-theme', saved);
+  } catch (e) { /* private window */ }
+
+  $('themeBtn').addEventListener('click', function () {
+    var now = document.documentElement.getAttribute('data-theme');
+    var isDark = now
+      ? now === 'dark'
+      : window.matchMedia('(prefers-color-scheme: dark)').matches;
+    var next = isDark ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    try { localStorage.setItem('ste-theme', next); } catch (e) { /* ignore */ }
+  });
+
+  /* -------------------------------------------------------------- file -- */
+
+  var drop = $('drop');
+  drop.addEventListener('click', function () { $('file').click(); });
+
+  $('file').addEventListener('change', function (e) {
+    if (e.target.files && e.target.files[0]) readFile(e.target.files[0]);
+  });
+
+  ['dragenter', 'dragover'].forEach(function (ev) {
+    drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add('hot'); });
+  });
+  ['dragleave', 'drop'].forEach(function (ev) {
+    drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.remove('hot'); });
+  });
+  drop.addEventListener('drop', function (e) {
+    var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (f) readFile(f);
+  });
+
+  function readFile(f) {
+    var r = new FileReader();
+    r.onload = function () {
+      $('src').value = String(r.result);
+      drop.textContent = 'Loaded: ' + f.name;
+      run();
+    };
+    r.readAsText(f);
+  }
+
+  /* ------------------------------------------------------------- actions -- */
+
+  $('runBtn').addEventListener('click', run);
+
+  $('clearBtn').addEventListener('click', function () {
+    $('src').value = '';
+    state.sections = [];
+    state.whole = null;
+    state.res = null;
+    drop.innerHTML = 'Drop a <b>.html</b> file here, or click to choose one';
+    render(null);
+  });
+
+  // Switching between one file and one per section only changes the view;
+  // the templates themselves are already built.
+  $('optSingle').addEventListener('change', function () {
+    state.single = $('optSingle').checked;
+    if (state.res) render(state.res);
+  });
+
+  $('sampleBtn').addEventListener('click', function () {
+    fetch('samples/concord-2026.html')
+      .then(function (r) {
+        if (!r.ok) throw new Error('not found');
+        return r.text();
+      })
+      .then(function (t) { $('src').value = t; run(); })
+      .catch(function () {
+        alert('Could not load samples/concord-2026.html.\n\nIf you opened this page straight from the file system, your browser may block reading the sample. Paste the HTML into the box instead.');
+      });
+  });
+
+  // Pro mode can build the header, so ticking it off is part of the click —
+  // the checkbox moves so you can see what changed, and tick it back if you
+  // would rather keep the theme's header.
+  $('proBtn').addEventListener('click', function () {
+    if ($('optHeader').checked) $('optHeader').checked = false;
+    run(true);
+  });
+
+  function run(pro) {
+    var html = $('src').value.trim();
+    if (!html) { alert('Paste some HTML first.'); return; }
+    try {
+      var res = Converter.convert(html, {
+        brandFonts: $('optFonts').checked,
+        keepImageUrls: $('optImages').checked,
+        skipHeader: $('optHeader').checked,
+        pro: pro === true,
+      });
+      state.sections = res.sections;
+      state.whole = res.whole;
+      state.single = $('optSingle').checked;
+      state.res = res;
+      render(res);
+    } catch (err) {
+      console.error(err);
+      alert('Could not convert that file.\n\n' + err.message);
+    }
+  }
+
+  /* -------------------------------------------------------------- render -- */
+
+  function render(res) {
+    var out = $('out');
+    if (!res || !res.sections.length) {
+      out.innerHTML = '<div class="empty"><p>Paste your HTML and press <b>Convert</b>.</p></div>';
+      return;
+    }
+
+    var built = res.sections.filter(function (s) { return !s.skipped; });
+    var single = state.single && res.whole;
+    var kb = single ? res.whole.kb : built.reduce(function (a, s) { return a + s.kb; }, 0);
+    var widgets = built.reduce(function (a, s) { return a + s.widgets; }, 0);
+
+    var h = '<div class="mode ' + (res.pro ? 'mode-pro' : 'mode-free') + '">' +
+      (res.pro
+        ? 'Built for <b>Elementor Pro</b> &mdash; Form and Nav Menu widgets included.'
+        : 'Built for <b>Elementor Free</b> &mdash; no Pro widgets used.') +
+      '</div>';
+
+    h += '<div class="summary">' +
+      '<div><b>' + (single ? 1 : built.length) + '</b><span>' + (single ? 'template' : 'templates') + '</span></div>' +
+      '<div><b>' + (single ? built.length : widgets) + '</b><span>' + (single ? 'sections inside' : 'widgets') + '</span></div>' +
+      '<div><b>' + (Math.round(kb * 10) / 10) + '</b><span>KB total</span></div>' +
+      '<div><b>' + Object.keys(res.colors || {}).length + '</b><span>brand colours read</span></div>' +
+      '</div>';
+
+    h += '<table><thead><tr><th>Section</th><th>File</th><th style="text-align:right">Widgets</th>' +
+      '<th style="text-align:right">Size</th><th></th></tr></thead><tbody>';
+
+    if (single) {
+      h += '<tr>' +
+        '<td class="name">' + esc(res.whole.title) + ' <span class="pill pill-ok">one file</span>' +
+          '<div class="sub">' + built.length + ' sections, in page order</div></td>' +
+        '<td class="file">' + esc(res.whole.filename) + '</td>' +
+        '<td class="num">' + res.whole.widgets + '</td>' +
+        '<td class="num">' + res.whole.kb + ' KB</td>' +
+        '<td class="act">' +
+          '<button class="btn-ghost btn-sm" data-peek="whole" type="button">View</button> ' +
+          '<button class="btn-ghost btn-sm" data-dl="whole" type="button">Download</button>' +
+        '</td></tr>';
+    }
+
+    res.sections.forEach(function (s, i) {
+      if (s.skipped) {
+        h += '<tr><td class="name">' + esc(s.title) + ' <span class="pill pill-skip">skipped</span>' +
+          '<div class="sub">' + esc(s.reason) + '</div></td>' +
+          '<td class="file">&mdash;</td><td class="num">&mdash;</td><td class="num">&mdash;</td><td></td></tr>';
+        return;
+      }
+      if (single) return;
+      var sub = '';
+      if (s.rows || s.columns > 1) {
+        sub = s.columns + ' column' + (s.columns === 1 ? '' : 's') +
+          (s.rows ? ', ' + s.rows + ' inner row' + (s.rows === 1 ? '' : 's') : '');
+      }
+      h += '<tr>' +
+        '<td class="name">' + esc(s.title) +
+          (sub ? '<div class="sub">' + esc(sub) + '</div>' : '') + '</td>' +
+        '<td class="file">' + esc(s.filename) + '</td>' +
+        '<td class="num">' + s.widgets + '</td>' +
+        '<td class="num">' + s.kb + ' KB</td>' +
+        '<td class="act">' +
+          '<button class="btn-ghost btn-sm" data-peek="' + i + '" type="button">View</button> ' +
+          '<button class="btn-ghost btn-sm" data-dl="' + i + '" type="button">Download</button>' +
+        '</td></tr>';
+    });
+
+    h += '</tbody></table>';
+
+    h += '<div class="row">' + (single
+      ? '<button class="btn-primary" id="wholeBtn" type="button">Download the template</button>'
+      : '<button class="btn-primary" id="zipBtn" type="button">Download all as ZIP</button>') +
+      '</div>';
+
+    h += '<div class="hint"><b>After importing</b>' +
+      '<ul>' +
+      '<li><b>Import from the WordPress dashboard, not from inside the editor.</b> ' +
+        'Go to <b>Templates &rarr; Saved Templates &rarr; Import Templates</b>. ' +
+        'Current Elementor versions answer <i>&ldquo;This source does not support import&rdquo;</i> ' +
+        'if you use the folder icon in the editor instead &mdash; that is an Elementor bug, ' +
+        'not a problem with the file.</li>' +
+      (single
+        ? '<li>One import does it, then edit the page &rarr; folder icon &rarr; <b>My Templates</b> &rarr; insert. The whole page lands in one go.</li>' +
+          '<li>It imports as a <b>page</b> template, not a section, because it holds more than one section.</li>'
+        : '<li>One JSON at a time, in file-name order. Then edit the page &rarr; folder icon &rarr; <b>My Templates</b> &rarr; insert.</li>') +
+      '<li>Images come in empty &mdash; pick each one from the Media Library.</li>' +
+      '<li>Check that <b>Image Carousel</b> and <b>Google Maps</b> widgets exist on your site; both are Free, but a multisite can restrict them.</li>' +
+      (res.pro ? '<li>This set needs <b>Elementor Pro active</b>. On a site without it the Form and Nav Menu widgets import but will not render.</li>' : '') +
+      (res.notes && res.notes.length
+        ? res.notes.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('')
+        : '') +
+      '</ul></div>';
+
+    out.innerHTML = h;
+
+    out.querySelectorAll('[data-dl]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        download(b.dataset.dl === 'whole' ? state.whole : state.sections[+b.dataset.dl]);
+      });
+    });
+    out.querySelectorAll('[data-peek]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        peek(b.dataset.peek === 'whole' ? state.whole : state.sections[+b.dataset.peek]);
+      });
+    });
+    var zb = $('zipBtn');
+    if (zb) zb.addEventListener('click', downloadZip);
+    var wb = $('wholeBtn');
+    if (wb) wb.addEventListener('click', function () { download(state.whole); });
+  }
+
+  function esc(s) {
+    return String(s).replace(/[&<>"]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+    });
+  }
+
+  /* ------------------------------------------------------------ download -- */
+
+  // Elementor's importer rejects a BOM, so the blob is plain UTF-8.
+  function download(s) {
+    var blob = new Blob([s.json], { type: 'application/json' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = s.filename;
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+  }
+
+  function downloadZip() {
+    if (typeof JSZip === 'undefined') {
+      alert('The ZIP library did not load (no internet?). Download the files one at a time instead.');
+      return;
+    }
+    var zip = new JSZip();
+    state.sections.forEach(function (s) { if (!s.skipped) zip.file(s.filename, s.json); });
+    zip.generateAsync({ type: 'blob' }).then(function (blob) {
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'elementor-sections.zip';
+      a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+    });
+  }
+
+  /* ---------------------------------------------------------------- peek -- */
+
+  var dlg = $('peek');
+  var peeking = null;
+  function peek(s) {
+    peeking = s;
+    $('peekTitle').textContent = s.title + '  —  ' + s.filename;
+    $('peekBody').textContent = s.pretty;
+    dlg.showModal();
+  }
+  $('closeBtn').addEventListener('click', function () { dlg.close(); });
+  $('copyBtn').addEventListener('click', function () {
+    var s = peeking;
+    if (!s) return;
+    navigator.clipboard.writeText(s.json).then(function () {
+      $('copyBtn').textContent = 'Copied';
+      setTimeout(function () { $('copyBtn').textContent = 'Copy JSON'; }, 1400);
+    });
+  });
+
+})();
+</script>
+
+<script>
+/* ------------------------------------------------------------------ tabs -- */
+(function () {
+  'use strict';
+
+  var views = {
+    convert: document.getElementById('viewConvert'),
+    images: document.getElementById('viewImages'),
+    crop: document.getElementById('viewCrop'),
+    palette: document.getElementById('viewPalette')
+  };
+  var taglines = {
+    convert: 'Paste a Stitch HTML export, get one importable Elementor Free template per section.',
+    images: 'Resize and convert images for the web. Nothing leaves this computer.',
+    crop: 'Crop images to exact height and width with interactive drag alignment. Export as WebP or ZIP.',
+    palette: 'Take an event brochure and work out which colour replaces which on the site.'
+  };
+
+  document.getElementById('tabs').addEventListener('click', function (e) {
+    var btn = e.target.closest('.tab');
+    if (!btn) return;
+    var want = btn.dataset.view;
+    Object.keys(views).forEach(function (k) { views[k].hidden = k !== want; });
+    document.querySelectorAll('.tab').forEach(function (t) {
+      t.classList.toggle('is-on', t.dataset.view === want);
+    });
+    document.getElementById('tagline').textContent = taglines[want];
+  });
+})();
+
+/* ---------------------------------------------------------------- images -- */
+(function () {
+  'use strict';
+
+  var $ = function (id) { return document.getElementById(id); };
+  var state = { files: [], results: [], urls: [] };
+
+  /* ---- options ---- */
+
+  if (!ImageTool.supportsWebP()) {
+    $('optWebp').checked = false;
+    $('optWebp').disabled = true;
+    $('webpNote').textContent = 'This browser cannot encode WebP, so the output will be JPEG.';
+  }
+
+  $('quality').addEventListener('input', function () { $('qualityOut').value = $('quality').value; });
+
+  $('optResize').addEventListener('change', function () {
+    $('resizeControls').classList.toggle('off', !$('optResize').checked);
+  });
+
+  $('presets').addEventListener('click', function (e) {
+    var chip = e.target.closest('.chip');
+    if (!chip) return;
+    $('presets').querySelectorAll('.chip').forEach(function (c) { c.classList.toggle('is-on', c === chip); });
+    var custom = chip.dataset.edge === 'custom';
+    $('customEdge').hidden = !custom;
+    if (!custom) $('edgeInput').value = chip.dataset.edge;
+    else $('edgeInput').focus();
+  });
+
+  function maxEdge() {
+    var n = parseInt($('edgeInput').value, 10);
+    if (isNaN(n) || n < 100) n = 1600;
+    return Math.min(8000, n);
+  }
+
+  /* ---- picking files ---- */
+
+  var drop = $('imgDrop');
+  drop.addEventListener('click', function () { $('imgFile').click(); });
+  $('imgFile').addEventListener('change', function (e) { take(e.target.files); });
+
+  ['dragenter', 'dragover'].forEach(function (ev) {
+    drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add('hot'); });
+  });
+  ['dragleave', 'drop'].forEach(function (ev) {
+    drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.remove('hot'); });
+  });
+  drop.addEventListener('drop', function (e) {
+    if (e.dataTransfer && e.dataTransfer.files) take(e.dataTransfer.files);
+  });
+
+  function take(list) {
+    var added = Array.prototype.filter.call(list, function (f) {
+      return /^image\//.test(f.type) || /\.(jpe?g|png|webp|gif|bmp|hei[cf])$/i.test(f.name);
+    });
+    if (!added.length) { alert('Those did not look like images.'); return; }
+    state.files = state.files.concat(added);
+    showPicked();
+  }
+
+  function showPicked() {
+    var n = state.files.length;
+    if (!n) { $('imgPicked').textContent = ''; return; }
+    var bytes = state.files.reduce(function (a, f) { return a + f.size; }, 0);
+    $('imgPicked').textContent = n + (n === 1 ? ' image' : ' images') + ' chosen · ' + ImageTool.formatBytes(bytes);
+  }
+
+  /* ---- running ---- */
+
+  $('imgRunBtn').addEventListener('click', run);
+
+  $('imgClearBtn').addEventListener('click', function () {
+    state.urls.forEach(URL.revokeObjectURL);
+    state = { files: [], results: [], urls: [] };
+    $('imgFile').value = '';
+    showPicked();
+    $('imgProgress').hidden = true;
+    render();
+  });
+
+  function busy(on) {
+    $('imgRunBtn').disabled = on;
+    $('imgRunBtn').textContent = on ? 'Working…' : 'Process';
+  }
+
+  async function run() {
+    if (!state.files.length) { alert('Choose some images first.'); return; }
+
+    state.urls.forEach(URL.revokeObjectURL);
+    state.results = [];
+    state.urls = [];
+
+    var opts = {
+      resize: $('optResize').checked,
+      maxEdge: maxEdge(),
+      webp: $('optWebp').checked,
+      quality: parseInt($('quality').value, 10),
+      keepNames: $('optKeepNames').checked
+    };
+
+    var taken = {};
+    busy(true);
+    $('imgProgress').hidden = false;
+
+    for (var i = 0; i < state.files.length; i += 1) {
+      var file = state.files[i];
+      step(i, state.files.length, file.name);
+      // Let the browser paint the counter before the next image hogs it.
+      await new Promise(function (r) { setTimeout(r, 0); });
+
+      try {
+        var out = await ImageTool.process(file, opts);
+        out.name = ImageTool.uniqueName(out.name, taken);
+        var url = URL.createObjectURL(out.blob);
+        state.urls.push(url);
+        state.results.push({
+          ok: true, file: file, out: out, url: url,
+          saved: file.size > 0 ? 1 - out.blob.size / file.size : 0
+        });
+      } catch (err) {
+        state.results.push({ ok: false, file: file, error: err.message });
+      }
+    }
+
+    step(state.files.length, state.files.length, '');
+    busy(false);
+    setTimeout(function () { $('imgProgress').hidden = true; }, 400);
+    render();
+  }
+
+  function step(done, total, name) {
+    $('barFill').style.width = Math.round((done / total) * 100) + '%';
+    $('progressText').textContent = done >= total
+      ? 'Finished ' + total + (total === 1 ? ' image' : ' images')
+      : (done + 1) + ' / ' + total + '  ·  ' + name;
+  }
+
+  /* ---- results ---- */
+
+  function esc(s) {
+    return String(s).replace(/[&<>"]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+    });
+  }
+
+  function render() {
+    var out = $('imgOut');
+    if (!state.results.length) {
+      out.innerHTML = '<div class="empty"><p>Choose some images and press <b>Process</b>.</p></div>';
+      return;
+    }
+
+    var done = state.results.filter(function (r) { return r.ok; });
+    var before = done.reduce(function (a, r) { return a + r.file.size; }, 0);
+    var after = done.reduce(function (a, r) { return a + r.out.blob.size; }, 0);
+    var pct = before > 0 ? Math.round((1 - after / before) * 100) : 0;
+
+    var h = '<div class="summary">' +
+      '<div><b>' + done.length + '</b><span>' + (done.length === 1 ? 'image' : 'images') + '</span></div>' +
+      '<div><b>' + ImageTool.formatBytes(before) + '</b><span>before</span></div>' +
+      '<div><b>' + ImageTool.formatBytes(after) + '</b><span>after</span></div>' +
+      '<div><b>' + pct + '%</b><span>smaller</span></div>' +
+      '</div>';
+
+    h += '<table><thead><tr><th></th><th>Original</th><th>Result</th>' +
+      '<th style="text-align:right">Saved</th><th></th></tr></thead><tbody>';
+
+    state.results.forEach(function (r, i) {
+      if (!r.ok) {
+        h += '<tr><td></td><td class="name">' + esc(r.file.name) +
+          ' <span class="pill pill-skip">skipped</span>' +
+          '<div class="sub">' + esc(r.error) + '</div></td>' +
+          '<td class="file">&mdash;</td><td class="num">&mdash;</td><td></td></tr>';
+        return;
+      }
+      var grew = r.saved < 0;
+      h += '<tr>' +
+        '<td><img class="thumb" src="' + r.url + '" alt="" /></td>' +
+        '<td class="name">' + esc(r.file.name) +
+          '<div class="sub">' + ImageTool.formatBytes(r.file.size) + ' · ' +
+          r.out.sourceWidth + ' × ' + r.out.sourceHeight + '</div></td>' +
+        '<td class="file">' + esc(r.out.name) +
+          (r.out.keptOriginal ? ' <span class="pill pill-ok">kept original</span>' : '') +
+          '<div class="sub">' + ImageTool.formatBytes(r.out.blob.size) + ' · ' +
+          r.out.width + ' × ' + r.out.height + '</div></td>' +
+        '<td class="num ' + (grew ? 'grew' : '') + '">' +
+          (grew ? '+' + Math.round(-r.saved * 100) : Math.round(r.saved * 100)) + '%</td>' +
+        '<td class="act"><button class="btn-ghost btn-sm" data-dl="' + i + '" type="button">Download</button></td>' +
+        '</tr>';
+    });
+
+    h += '</tbody></table>';
+    h += '<div class="row"><button class="btn-primary" id="imgZipBtn" type="button">Download all as ZIP</button></div>';
+
+    if (state.results.some(function (r) { return !r.ok; })) {
+      h += '<div class="hint"><b>Some files were skipped</b>' +
+        'Everything else is ready to download.</div>';
+    }
+
+    out.innerHTML = h;
+
+    out.querySelectorAll('[data-dl]').forEach(function (b) {
+      b.addEventListener('click', function () { download(state.results[+b.dataset.dl]); });
+    });
+    var z = $('imgZipBtn');
+    if (z) z.addEventListener('click', downloadZip);
+  }
+
+  function download(r) {
+    var a = document.createElement('a');
+    a.href = r.url;
+    a.download = r.out.name;
+    a.click();
+  }
+
+  function downloadZip() {
+    if (typeof JSZip === 'undefined') {
+      alert('The ZIP library did not load (no internet?). Download the images one at a time instead.');
+      return;
+    }
+    var zip = new JSZip();
+    state.results.forEach(function (r) { if (r.ok) zip.file(r.out.name, r.out.blob); });
+    zip.generateAsync({ type: 'blob' }).then(function (blob) {
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'images.zip';
+      a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+    });
+  }
+
+})();
+</script>
+
+<script>
+/* ------------------------------------------------------------------ crop -- */
+(function () {
+  'use strict';
+
+  var $ = function (id) { return document.getElementById(id); };
+
+  var state = {
+    items: [] // { id, file, url, width, height, offsetX, offsetY }
+  };
+
+  /* ---- dimensions & presets ---- */
+
+  function getTargetWidth() {
+    var v = parseInt($('cropWidthInput').value, 10);
+    if (isNaN(v) || v < 50) v = 1600;
+    return Math.min(8000, Math.max(50, v));
+  }
+
+  function getTargetHeight() {
+    var v = parseInt($('cropHeightInput').value, 10);
+    if (isNaN(v) || v < 50) v = 900;
+    return Math.min(8000, Math.max(50, v));
+  }
+
+  function getQuality() {
+    return parseInt($('cropQuality').value, 10) || 82;
+  }
+
+  function updateRatioDisplay() {
+    var w = getTargetWidth();
+    var h = getTargetHeight();
+    $('cropDimLabel').textContent = w + ' × ' + h + ' px';
+    $('cropRatioPill').textContent = CropTool.formatRatio(w, h);
+
+    var st = $('cropSummaryTarget');
+    if (st) st.textContent = w + ' × ' + h;
+
+    // Update all existing crop boxes in real time
+    var viewports = document.querySelectorAll('.crop-viewport');
+    viewports.forEach(function (vp) {
+      vp.style.aspectRatio = w + ' / ' + h;
+    });
+
+    var dimLabels = document.querySelectorAll('.crop-target-dim');
+    dimLabels.forEach(function (lbl) {
+      lbl.textContent = w + ' × ' + h + ' px · WebP';
+    });
+
+    // Redraw all previews
+    state.items.forEach(function (item, idx) {
+      drawPreview(idx);
+    });
+  }
+
+  $('cropQuality').addEventListener('input', function () {
+    $('cropQualityOut').value = $('cropQuality').value;
+    var sq = $('cropSummaryQuality');
+    if (sq) sq.textContent = $('cropQuality').value + '%';
+  });
+
+  // Width presets
+  $('cropWidthPresets').addEventListener('click', function (e) {
+    var chip = e.target.closest('.chip');
+    if (!chip) return;
+    $('cropWidthPresets').querySelectorAll('.chip').forEach(function (c) {
+      c.classList.toggle('is-on', c === chip);
+    });
+    if (chip.dataset.width !== 'custom') {
+      $('cropWidthInput').value = chip.dataset.width;
+      updateRatioDisplay();
+    } else {
+      $('cropWidthInput').focus();
+    }
+  });
+
+  $('cropWidthInput').addEventListener('input', function () {
+    var val = $('cropWidthInput').value;
+    var matched = false;
+    $('cropWidthPresets').querySelectorAll('.chip').forEach(function (c) {
+      var hit = c.dataset.width === val;
+      c.classList.toggle('is-on', hit);
+      if (hit) matched = true;
+    });
+    if (!matched) {
+      var customChip = $('cropWidthPresets').querySelector('[data-width="custom"]');
+      if (customChip) customChip.classList.add('is-on');
+    }
+    updateRatioDisplay();
+  });
+
+  // Height presets
+  $('cropHeightPresets').addEventListener('click', function (e) {
+    var chip = e.target.closest('.chip');
+    if (!chip) return;
+    $('cropHeightPresets').querySelectorAll('.chip').forEach(function (c) {
+      c.classList.toggle('is-on', c === chip);
+    });
+    if (chip.dataset.height !== 'custom') {
+      $('cropHeightInput').value = chip.dataset.height;
+      updateRatioDisplay();
+    } else {
+      $('cropHeightInput').focus();
+    }
+  });
+
+  $('cropHeightInput').addEventListener('input', function () {
+    var val = $('cropHeightInput').value;
+    var matched = false;
+    $('cropHeightPresets').querySelectorAll('.chip').forEach(function (c) {
+      var hit = c.dataset.height === val;
+      c.classList.toggle('is-on', hit);
+      if (hit) matched = true;
+    });
+    if (!matched) {
+      var customChip = $('cropHeightPresets').querySelector('[data-height="custom"]');
+      if (customChip) customChip.classList.add('is-on');
+    }
+    updateRatioDisplay();
+  });
+
+  /* ---- batch alignment ---- */
+
+  $('cropAlignAllTop').addEventListener('click', function () {
+    state.items.forEach(function (item, idx) {
+      item.panYRatio = -1;
+      drawPreview(idx);
+    });
+  });
+
+  $('cropAlignAllCenter').addEventListener('click', function () {
+    state.items.forEach(function (item, idx) {
+      item.panXRatio = 0;
+      item.panYRatio = 0;
+      drawPreview(idx);
+    });
+  });
+
+  $('cropAlignAllBottom').addEventListener('click', function () {
+    state.items.forEach(function (item, idx) {
+      item.panYRatio = 1;
+      drawPreview(idx);
+    });
+  });
+
+  /* ---- file picker ---- */
+
+  var drop = $('cropDrop');
+  drop.addEventListener('click', function () { $('cropFile').click(); });
+  $('cropFile').addEventListener('change', function (e) { take(e.target.files); });
+
+  ['dragenter', 'dragover'].forEach(function (ev) {
+    drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add('hot'); });
+  });
+  ['dragleave', 'drop'].forEach(function (ev) {
+    drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.remove('hot'); });
+  });
+  drop.addEventListener('drop', function (e) {
+    if (e.dataTransfer && e.dataTransfer.files) take(e.dataTransfer.files);
+  });
+
+  async function take(fileList) {
+    var added = Array.prototype.filter.call(fileList, function (f) {
+      return /^image\//.test(f.type) || /\.(jpe?g|png|webp|gif|bmp|hei[cf])$/i.test(f.name);
+    });
+    if (!added.length) {
+      alert('Please select image files (JPEG, PNG, WebP).');
+      return;
+    }
+
+    $('cropProgress').hidden = false;
+    $('cropBarFill').style.width = '20%';
+    $('cropProgressText').textContent = 'Loading images…';
+
+    for (var i = 0; i < added.length; i++) {
+      var f = added[i];
+      var url = URL.createObjectURL(f);
+      try {
+        var img = new Image();
+        await new Promise(function (resolve, reject) {
+          img.onload = resolve;
+          img.onerror = reject;
+          img.src = url;
+        });
+        var w = img.naturalWidth || img.width;
+        var h = img.naturalHeight || img.height;
+
+        state.items.push({
+          id: 'crop-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
+          file: f,
+          url: url,
+          img: img,
+          width: w,
+          height: h,
+          rot90: 0,
+          tilt: 0,
+          zoom: 1.0,
+          panXRatio: 0,
+          panYRatio: 0
+        });
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    $('cropBarFill').style.width = '100%';
+    setTimeout(function () { $('cropProgress').hidden = true; }, 300);
+
+    showPicked();
+    renderGrid();
+  }
+
+  function showPicked() {
+    var n = state.items.length;
+    if (!n) { $('cropPicked').textContent = ''; return; }
+    var bytes = state.items.reduce(function (a, it) { return a + it.file.size; }, 0);
+    $('cropPicked').textContent = n + (n === 1 ? ' image' : ' images') + ' chosen · ' + ImageTool.formatBytes(bytes);
+  }
+
+  $('cropClearBtn').addEventListener('click', function () {
+    state.items.forEach(function (it) { URL.revokeObjectURL(it.url); });
+    state.items = [];
+    $('cropFile').value = '';
+    showPicked();
+    renderGrid();
+  });
+
+  /* ---- canvas preview drawing ---- */
+
+  function drawPreview(idx) {
+    var item = state.items[idx];
+    if (!item || !item.img) return;
+
+    var vp = document.querySelector('.crop-viewport[data-idx="' + idx + '"]');
+    if (!vp) return;
+    var canvas = vp.querySelector('.crop-canvas');
+    if (!canvas) return;
+
+    var targetW = getTargetWidth();
+    var targetH = getTargetHeight();
+    var aspect = targetW / targetH;
+
+    var pw = Math.min(1000, targetW);
+    var ph = Math.round(pw / aspect);
+    if (canvas.width !== pw || canvas.height !== ph) {
+      canvas.width = pw;
+      canvas.height = ph;
+    }
+
+    var ctx = canvas.getContext('2d');
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+
+    var totalAngle = (item.rot90 || 0) + (item.tilt || 0);
+    var theta = (totalAngle % 360) * Math.PI / 180;
+
+    var cosT = Math.abs(Math.cos(theta));
+    var sinT = Math.abs(Math.sin(theta));
+    var wNeeded = pw * cosT + ph * sinT;
+    var hNeeded = pw * sinT + ph * cosT;
+
+    var srcW = item.width;
+    var srcH = item.height;
+    var zoom = typeof item.zoom === 'number' && item.zoom >= 1 ? Math.min(8, item.zoom) : 1;
+    var scale = Math.max(wNeeded / srcW, hNeeded / srcH) * zoom;
+    var wDraw = srcW * scale;
+    var hDraw = srcH * scale;
+
+    var maxSlackX = Math.max(0, (wDraw - wNeeded) / 2);
+    var maxSlackY = Math.max(0, (hDraw - hNeeded) / 2);
+
+    var panX = (item.panXRatio || 0) * maxSlackX;
+    var panY = (item.panYRatio || 0) * maxSlackY;
+
+    ctx.save();
+    ctx.clearRect(0, 0, pw, ph);
+    ctx.translate(pw / 2, ph / 2);
+    ctx.rotate(theta);
+    ctx.drawImage(item.img, -wDraw / 2 + panX, -hDraw / 2 + panY, wDraw, hDraw);
+    ctx.restore();
+
+    updateItemBadge(idx, maxSlackX, maxSlackY);
+  }
+
+  function updateItemBadge(idx, maxSlackX, maxSlackY) {
+    var item = state.items[idx];
+    if (!item) return;
+    var vp = document.querySelector('.crop-viewport[data-idx="' + idx + '"]');
+    if (!vp) return;
+    var badge = vp.querySelector('.crop-pos-badge');
+    if (!badge) return;
+
+    var totalAngle = (item.rot90 || 0) + (item.tilt || 0);
+    var rotText = totalAngle !== 0 ? ' · ' + (totalAngle > 0 ? '+' : '') + totalAngle + '°' : '';
+    var zoomText = (item.zoom && item.zoom > 1.01) ? ' · ' + item.zoom.toFixed(2) + 'x' : '';
+
+    var py = item.panYRatio || 0;
+    var px = item.panXRatio || 0;
+
+    var posText = 'Center';
+    if (typeof maxSlackX === 'number' && typeof maxSlackY === 'number' && maxSlackX > maxSlackY) {
+      if (px <= -0.9) posText = 'Left';
+      else if (px >= 0.9) posText = 'Right';
+      else if (Math.abs(px) < 0.1) posText = 'Center';
+      else posText = '↔ ' + Math.round((px + 1) * 50) + '%';
+    } else {
+      if (py <= -0.9) posText = 'Top';
+      else if (py >= 0.9) posText = 'Bottom';
+      else if (Math.abs(py) < 0.1) posText = 'Center';
+      else posText = '↕ ' + Math.round((py + 1) * 50) + '%';
+    }
+
+    badge.textContent = posText + rotText + zoomText;
+  }
+
+  /* ---- interactive dragging ---- */
+
+  function bindViewportDrag(vp, idx) {
+    var isDragging = false;
+    var startX = 0;
+    var startY = 0;
+    var startPanX = 0;
+    var startPanY = 0;
+    var vpRect = null;
+
+    vp.addEventListener('pointerdown', function (e) {
+      if (e.button !== 0) return;
+      isDragging = true;
+      try { vp.setPointerCapture(e.pointerId); } catch (err) {}
+      vp.classList.add('is-dragging');
+      startX = e.clientX;
+      startY = e.clientY;
+      startPanX = state.items[idx].panXRatio || 0;
+      startPanY = state.items[idx].panYRatio || 0;
+      vpRect = vp.getBoundingClientRect();
+    });
+
+    vp.addEventListener('pointermove', function (e) {
+      if (!isDragging || !vpRect) return;
+      var item = state.items[idx];
+      if (!item) return;
+
+      var targetW = getTargetWidth();
+      var targetH = getTargetHeight();
+      var aspect = targetW / targetH;
+      var pw = Math.min(1000, targetW);
+      var ph = Math.round(pw / aspect);
+
+      var totalAngle = (item.rot90 || 0) + (item.tilt || 0);
+      var theta = (totalAngle % 360) * Math.PI / 180;
+
+      var cosT = Math.abs(Math.cos(theta));
+      var sinT = Math.abs(Math.sin(theta));
+      var wNeeded = pw * cosT + ph * sinT;
+      var hNeeded = pw * sinT + ph * cosT;
+      var zoom = typeof item.zoom === 'number' && item.zoom >= 1 ? Math.min(8, item.zoom) : 1;
+      var scale = Math.max(wNeeded / item.width, hNeeded / item.height) * zoom;
+      var wDraw = item.width * scale;
+      var hDraw = item.height * scale;
+
+      var maxSlackX = Math.max(0, (wDraw - wNeeded) / 2);
+      var maxSlackY = Math.max(0, (hDraw - hNeeded) / 2);
+
+      var k = pw / vpRect.width;
+      var dxCanvas = (e.clientX - startX) * k;
+      var dyCanvas = (e.clientY - startY) * k;
+
+      var cT = Math.cos(theta);
+      var sT = Math.sin(theta);
+      var dxImg = dxCanvas * cT + dyCanvas * sT;
+      var dyImg = -dxCanvas * sT + dyCanvas * cT;
+
+      if (maxSlackX > 0.5) {
+        var dRatioX = dxImg / maxSlackX;
+        item.panXRatio = Math.max(-1, Math.min(1, startPanX + dRatioX));
+      }
+      if (maxSlackY > 0.5) {
+        var dRatioY = dyImg / maxSlackY;
+        item.panYRatio = Math.max(-1, Math.min(1, startPanY + dRatioY));
+      }
+
+      drawPreview(idx);
+    });
+
+    function endDrag(e) {
+      if (!isDragging) return;
+      isDragging = false;
+      try { vp.releasePointerCapture(e.pointerId); } catch (err) {}
+      vp.classList.remove('is-dragging');
+    }
+
+    vp.addEventListener('pointerup', endDrag);
+    vp.addEventListener('pointercancel', endDrag);
+  }
+
+  function bindViewportWheel(vp, idx) {
+    vp.addEventListener('wheel', function (e) {
+      if (!e.ctrlKey) return;
+      e.preventDefault();
+
+      var item = state.items[idx];
+      if (!item) return;
+
+      var curZoom = item.zoom || 1.0;
+      // Gentle step: ~0.05 per standard wheel notch
+      var delta = -e.deltaY * 0.0005;
+      var newZoom = Math.max(1.0, Math.min(8.0, curZoom + delta));
+
+      if (newZoom <= 1.02) newZoom = 1.0;
+
+      item.zoom = Math.round(newZoom * 100) / 100;
+
+      var zoomInp = document.querySelector('.zoom-input[data-idx="' + idx + '"]');
+      if (zoomInp) zoomInp.value = item.zoom.toFixed(2);
+
+      drawPreview(idx);
+    }, { passive: false });
+  }
+
+  /* ---- render grid ---- */
+
+  function esc(s) {
+    return String(s).replace(/[&<>"]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+    });
+  }
+
+  function renderGrid() {
+    var out = $('cropOut');
+    if (!state.items.length) {
+      out.innerHTML = '<div class="empty">' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">' +
+        '<path d="M6.13 1L6 16a2 2 0 0 0 2 2h15" />' +
+        '<path d="M1 6.13L16 6a2 2 0 0 1 2 2v15" />' +
+        '</svg>' +
+        '<p>Drop images to crop them to your height and width.</p>' +
+        '</div>';
+      return;
+    }
+
+    var targetW = getTargetWidth();
+    var targetH = getTargetHeight();
+    var count = state.items.length;
+
+    var h = '<div class="summary">' +
+      '<div><b>' + count + '</b><span>' + (count === 1 ? 'image' : 'images') + '</span></div>' +
+      '<div><b id="cropSummaryTarget">' + targetW + ' &times; ' + targetH + '</b><span>px target</span></div>' +
+      '<div><b>WebP</b><span>format</span></div>' +
+      '<div><b id="cropSummaryQuality">' + getQuality() + '%</b><span>quality</span></div>' +
+      '</div>';
+
+    h += '<div class="crop-tip">' +
+      '<span>🖐️</span><span><b>Drag</b> to pan, <b>Ctrl+Scroll</b> to zoom in/out, and use <b>Rotate / Straighten</b> below.</span>' +
+      '</div>';
+
+    h += '<div class="crop-grid">';
+
+    state.items.forEach(function (item, idx) {
+      var tiltVal = item.tilt || 0;
+      h += '<div class="crop-card" data-card="' + idx + '">' +
+        '<div class="crop-card-head">' +
+          '<div>' +
+            '<div class="crop-card-title" title="' + esc(item.file.name) + '">' + esc(item.file.name) + '</div>' +
+            '<div class="crop-card-sub">' + item.width + ' &times; ' + item.height + ' px · ' + ImageTool.formatBytes(item.file.size) + '</div>' +
+          '</div>' +
+          '<div class="crop-card-actions">' +
+            '<button class="btn-ghost btn-xs" data-align="top" data-idx="' + idx + '" type="button" title="Align to top">Top</button>' +
+            '<button class="btn-ghost btn-xs" data-align="center" data-idx="' + idx + '" type="button" title="Center align">Center</button>' +
+            '<button class="btn-ghost btn-xs" data-align="bottom" data-idx="' + idx + '" type="button" title="Align to bottom">Bottom</button>' +
+            '<button class="btn-ghost btn-xs" data-del="' + idx + '" type="button" title="Remove" style="margin-left:4px">&times;</button>' +
+          '</div>' +
+        '</div>' +
+
+        '<div class="crop-viewport" data-idx="' + idx + '" style="aspect-ratio: ' + targetW + ' / ' + targetH + ';">' +
+          '<canvas class="crop-canvas"></canvas>' +
+          '<div class="crop-grid-overlay"></div>' +
+          '<div class="crop-drag-hint">↕ Drag &middot; Ctrl+Scroll to zoom</div>' +
+          '<div class="crop-pos-badge">Center</div>' +
+        '</div>' +
+
+        '<div class="crop-rotate-toolbar">' +
+          '<div class="rot-btns">' +
+            '<button type="button" class="btn-ghost btn-xs" data-rot-90="-90" data-idx="' + idx + '" title="Rotate 90° counter-clockwise">&#x21B6; 90&deg;</button>' +
+            '<button type="button" class="btn-ghost btn-xs" data-rot-90="90" data-idx="' + idx + '" title="Rotate 90° clockwise">&#x21B7; 90&deg;</button>' +
+          '</div>' +
+          '<div class="rot-slider-wrap">' +
+            '<label class="rot-slider-label" title="Straighten / adjust tilt (-45° to +45°)">' +
+              '<span>Straighten</span>' +
+              '<input type="range" class="rot-slider" data-idx="' + idx + '" min="-45" max="45" step="0.5" value="' + tiltVal + '" />' +
+              '<output class="rot-val" data-idx="' + idx + '">' + (tiltVal > 0 ? '+' : '') + tiltVal + '&deg;</output>' +
+            '</label>' +
+          '</div>' +
+          '<div class="zoom-ctrl-wrap">' +
+            '<span class="zoom-label">Zoom</span>' +
+            '<button type="button" class="btn-ghost btn-xs zoom-step-btn" data-zoom-step="-0.05" data-idx="' + idx + '" title="Zoom out (-0.05x)">&minus;</button>' +
+            '<input type="number" class="zoom-input" data-idx="' + idx + '" min="1.00" max="8.00" step="0.05" value="' + (item.zoom || 1.0).toFixed(2) + '" title="Edit exact zoom level" />' +
+            '<span class="zoom-unit">x</span>' +
+            '<button type="button" class="btn-ghost btn-xs zoom-step-btn" data-zoom-step="0.05" data-idx="' + idx + '" title="Zoom in (+0.05x)">&plus;</button>' +
+          '</div>' +
+          '<button type="button" class="btn-ghost btn-xs rot-reset-btn" data-rot-reset="' + idx + '" title="Reset rotation & zoom">Reset</button>' +
+        '</div>' +
+
+        '<div class="crop-card-foot">' +
+          '<span class="crop-dim-badge crop-target-dim">' + targetW + ' &times; ' + targetH + ' px · WebP</span>' +
+          '<button class="btn-ghost btn-sm" data-dl="' + idx + '" type="button">Download WebP</button>' +
+        '</div>' +
+      '</div>';
+    });
+
+    h += '</div>';
+
+    h += '<div class="row" style="margin-top: 24px;">' +
+      '<button class="btn-primary" id="cropZipBtn" type="button" style="padding: 12px 24px; font-size: 15px;">Download all as ZIP</button>' +
+      '</div>';
+
+    out.innerHTML = h;
+
+    // Attach drag, wheel & draw each preview canvas
+    state.items.forEach(function (item, idx) {
+      var vp = out.querySelector('.crop-viewport[data-idx="' + idx + '"]');
+      if (vp) {
+        bindViewportDrag(vp, idx);
+        bindViewportWheel(vp, idx);
+        drawPreview(idx);
+      }
+    });
+
+    // 90 degree rotation buttons
+    out.querySelectorAll('[data-rot-90]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var idx = +btn.dataset.idx;
+        var step = parseInt(btn.dataset.rot90, 10);
+        state.items[idx].rot90 = (state.items[idx].rot90 + step + 360) % 360;
+        drawPreview(idx);
+      });
+    });
+
+    // Straighten tilt slider
+    out.querySelectorAll('.rot-slider').forEach(function (slider) {
+      slider.addEventListener('input', function () {
+        var idx = +slider.dataset.idx;
+        var val = parseFloat(slider.value) || 0;
+        state.items[idx].tilt = val;
+        var outEl = out.querySelector('.rot-val[data-idx="' + idx + '"]');
+        if (outEl) outEl.textContent = (val > 0 ? '+' : '') + val + '°';
+        drawPreview(idx);
+      });
+    });
+
+    // Zoom input field
+    out.querySelectorAll('.zoom-input').forEach(function (inp) {
+      inp.addEventListener('input', function () {
+        var idx = +inp.dataset.idx;
+        var val = parseFloat(inp.value);
+        if (!isNaN(val)) {
+          state.items[idx].zoom = Math.max(1.0, Math.min(8.0, Math.round(val * 100) / 100));
+          drawPreview(idx);
+        }
+      });
+      inp.addEventListener('blur', function () {
+        var idx = +inp.dataset.idx;
+        var cur = state.items[idx].zoom || 1.0;
+        inp.value = cur.toFixed(2);
+      });
+      inp.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') inp.blur();
+      });
+    });
+
+    // Zoom step buttons (- and +)
+    out.querySelectorAll('[data-zoom-step]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var idx = +btn.dataset.idx;
+        var step = parseFloat(btn.dataset.zoomStep) || 0;
+        var cur = state.items[idx].zoom || 1.0;
+        var next = Math.max(1.0, Math.min(8.0, Math.round((cur + step) * 100) / 100));
+        state.items[idx].zoom = next;
+        var inp = out.querySelector('.zoom-input[data-idx="' + idx + '"]');
+        if (inp) inp.value = next.toFixed(2);
+        drawPreview(idx);
+      });
+    });
+
+    // Reset rotation & zoom button
+    out.querySelectorAll('[data-rot-reset]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var idx = +btn.dataset.rotReset;
+        state.items[idx].rot90 = 0;
+        state.items[idx].tilt = 0;
+        state.items[idx].zoom = 1.0;
+        state.items[idx].panXRatio = 0;
+        state.items[idx].panYRatio = 0;
+        var slider = out.querySelector('.rot-slider[data-idx="' + idx + '"]');
+        if (slider) slider.value = '0';
+        var outEl = out.querySelector('.rot-val[data-idx="' + idx + '"]');
+        if (outEl) outEl.textContent = '0°';
+        var zoomInp = out.querySelector('.zoom-input[data-idx="' + idx + '"]');
+        if (zoomInp) zoomInp.value = '1.00';
+        drawPreview(idx);
+      });
+    });
+
+    out.querySelectorAll('[data-align]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var idx = +btn.dataset.idx;
+        var mode = btn.dataset.align;
+        if (mode === 'top') state.items[idx].panYRatio = -1;
+        else if (mode === 'bottom') state.items[idx].panYRatio = 1;
+        else if (mode === 'center') {
+          state.items[idx].panXRatio = 0;
+          state.items[idx].panYRatio = 0;
+        }
+        drawPreview(idx);
+      });
+    });
+
+    out.querySelectorAll('[data-del]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var idx = +btn.dataset.del;
+        URL.revokeObjectURL(state.items[idx].url);
+        state.items.splice(idx, 1);
+        showPicked();
+        renderGrid();
+      });
+    });
+
+    out.querySelectorAll('[data-dl]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        downloadSingle(+btn.dataset.dl, btn);
+      });
+    });
+
+    var zb = $('cropZipBtn');
+    if (zb) zb.addEventListener('click', downloadAllZip);
+  }
+
+  /* ---- download single ---- */
+
+  async function downloadSingle(idx, btn) {
+    var item = state.items[idx];
+    if (!item) return;
+
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = 'Cropping…';
+    }
+
+    try {
+      var targetW = getTargetWidth();
+      var targetH = getTargetHeight();
+      var totalAngle = (item.rot90 || 0) + (item.tilt || 0);
+
+      var res = await CropTool.processCrop(item.file, {
+        width: targetW,
+        height: targetH,
+        angle: totalAngle,
+        zoom: item.zoom || 1.0,
+        panXRatio: item.panXRatio || 0,
+        panYRatio: item.panYRatio || 0,
+        quality: getQuality()
+      });
+
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(res.blob);
+      a.download = res.name;
+      a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+    } catch (err) {
+      alert('Could not crop image: ' + err.message);
+    } finally {
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = 'Download WebP';
+      }
+    }
+  }
+
+  /* ---- download ZIP ---- */
+
+  async function downloadAllZip() {
+    if (!state.items.length) return;
+    if (typeof JSZip === 'undefined') {
+      alert('The ZIP library did not load (no internet?). Download the images one at a time instead.');
+      return;
+    }
+
+    var targetW = getTargetWidth();
+    var targetH = getTargetHeight();
+    var quality = getQuality();
+
+    var zip = new JSZip();
+    var taken = {};
+
+    $('cropZipBtn').disabled = true;
+    $('cropProgress').hidden = false;
+
+    try {
+      for (var i = 0; i < state.items.length; i++) {
+        var item = state.items[i];
+        stepZip(i, state.items.length, item.file.name);
+        await new Promise(function (r) { setTimeout(r, 0); });
+
+        var totalAngle = (item.rot90 || 0) + (item.tilt || 0);
+        var res = await CropTool.processCrop(item.file, {
+          width: targetW,
+          height: targetH,
+          angle: totalAngle,
+          zoom: item.zoom || 1.0,
+          panXRatio: item.panXRatio || 0,
+          panYRatio: item.panYRatio || 0,
+          quality: quality
+        });
+
+        var safeName = CropTool.uniqueName(res.name, taken);
+        zip.file(safeName, res.blob);
+      }
+
+      stepZip(state.items.length, state.items.length, 'Packing ZIP file…');
+      var zipBlob = await zip.generateAsync({ type: 'blob' });
+
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(zipBlob);
+      a.download = 'cropped-images.zip';
+      a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+    } catch (err) {
+      console.error(err);
+      alert('Error creating ZIP: ' + err.message);
+    } finally {
+      $('cropZipBtn').disabled = false;
+      setTimeout(function () { $('cropProgress').hidden = true; }, 500);
+    }
+  }
+
+  function stepZip(done, total, name) {
+    $('cropBarFill').style.width = Math.round((done / total) * 100) + '%';
+    $('cropProgressText').textContent = done >= total
+      ? name
+      : 'Cropping ' + (done + 1) + ' / ' + total + ' · ' + name;
+  }
+
+})();
+</script>
+
+<script>
+/* --------------------------------------------------------------- palette -- */
+(function () {
+  'use strict';
+
+  var $ = function (id) { return document.getElementById(id); };
+
+  if (window.pdfjsLib) {
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'vendor/pdf.worker.min.js';
+  }
+
+  var state = {
+    palette: Palette.DEFAULT_PALETTE.map(function (r) { return Object.assign({}, r); }),
+    doc: null,          // the loaded PDF
+    pageCount: 0,
+    page: 1,
+    extracted: [],
+    pagesRead: 0,
+    roles: [],
+    notes: [],
+    picking: null       // the role waiting for a click on the artwork
+  };
+
+  function esc(s) {
+    return String(s).replace(/[&<>"]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+    });
+  }
+
+  /* ---- the editable source palette ---- */
+
+  function drawPalette() {
+    $('paletteRows').innerHTML = state.palette.map(function (r, i) {
+      return '<div class="pal-row">' +
+        '<span class="sw" style="background:' + esc(r.hex) + '"></span>' +
+        '<input class="pal-role" data-i="' + i + '" value="' + esc(r.role) + '" />' +
+        '<input class="pal-hex" data-i="' + i + '" value="' + esc(r.hex) + '" spellcheck="false" />' +
+        '<button class="btn-ghost btn-sm" data-drop="' + i + '" type="button" title="Remove">&times;</button>' +
+        '</div>';
+    }).join('');
+
+    $('paletteRows').querySelectorAll('.pal-role').forEach(function (el) {
+      el.addEventListener('change', function () {
+        state.palette[+el.dataset.i].role = el.value.trim() || 'role';
+      });
+    });
+    $('paletteRows').querySelectorAll('.pal-hex').forEach(function (el) {
+      el.addEventListener('change', function () {
+        var v = el.value.trim();
+        if (!/^#?[0-9a-fA-F]{3,6}$/.test(v)) { el.value = state.palette[+el.dataset.i].hex; return; }
+        if (v[0] !== '#') v = '#' + v;
+        state.palette[+el.dataset.i].hex = v.toUpperCase();
+        drawPalette();
+      });
+    });
+    $('paletteRows').querySelectorAll('[data-drop]').forEach(function (el) {
+      el.addEventListener('click', function () {
+        state.palette.splice(+el.dataset.drop, 1);
+        drawPalette();
+      });
+    });
+  }
+
+  $('palAddBtn').addEventListener('click', function () {
+    state.palette.push({ role: 'role' + (state.palette.length + 1), hex: '#808080', where: '' });
+    drawPalette();
+  });
+  $('palResetBtn').addEventListener('click', function () {
+    state.palette = Palette.DEFAULT_PALETTE.map(function (r) { return Object.assign({}, r); });
+    drawPalette();
+  });
+  $('tol').addEventListener('input', function () { $('tolOut').value = '±' + $('tol').value; });
+
+  // Reading a thirty-page brochure takes a moment, so each page is rendered
+  // small — the share a colour covers does not need full resolution — and the
+  // loop yields so the counter actually moves.
+  async function scanPages() {
+    var results = [];
+    var off = document.createElement('canvas');
+    var cx = off.getContext('2d');
+    $('scanProgress').hidden = false;
+
+    for (var n = 1; n <= state.pageCount; n += 1) {
+      $('scanFill').style.width = Math.round(((n - 1) / state.pageCount) * 100) + '%';
+      $('scanText').textContent = 'Reading page ' + n + ' of ' + state.pageCount + '…';
+      await new Promise(function (r) { setTimeout(r, 0); });
+
+      var page = await state.doc.getPage(n);
+      var vp = page.getViewport({ scale: 0.9 });
+      off.width = Math.round(vp.width);
+      off.height = Math.round(vp.height);
+      await page.render({ canvasContext: cx, viewport: vp }).promise;
+      results.push(Palette.extract(cx.getImageData(0, 0, off.width, off.height)));
+    }
+
+    $('scanFill').style.width = '100%';
+    $('scanText').textContent = 'Read ' + state.pageCount + ' pages';
+    setTimeout(function () { $('scanProgress').hidden = true; }, 600);
+    off.width = 0; off.height = 0;
+    return results;
+  }
+
+  drawPalette();
+
+  /* ---- loading the brochure ---- */
+
+  var drop = $('pdfDrop');
+  drop.addEventListener('click', function () { $('pdfFile').click(); });
+  $('pdfFile').addEventListener('change', function (e) {
+    if (e.target.files && e.target.files[0]) load(e.target.files[0]);
+  });
+  ['dragenter', 'dragover'].forEach(function (ev) {
+    drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add('hot'); });
+  });
+  ['dragleave', 'drop'].forEach(function (ev) {
+    drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.remove('hot'); });
+  });
+  drop.addEventListener('drop', function (e) {
+    var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (f) load(f);
+  });
+
+  async function load(file) {
+    state.doc = null;
+    state.extracted = [];
+    state.roles = [];
+    $('pdfPages').innerHTML = '';
+    $('pdfNote').textContent = 'Reading ' + file.name + '…';
+
+    try {
+      if (/^image\//.test(file.type)) {
+        await drawImageFile(file);
+        state.pageCount = 1;
+        $('pdfNote').textContent = file.name;
+      } else {
+        if (!window.pdfjsLib) throw new Error('pdf.js did not load — check the vendor folder.');
+        var buf = await file.arrayBuffer();
+        state.doc = await pdfjsLib.getDocument({ data: buf }).promise;
+        state.pageCount = state.doc.numPages;
+        state.page = 1;
+        await renderPage(1);
+        if (state.pageCount > 1) await thumbnails();
+        $('pdfNote').textContent = file.name + ' · ' + state.pageCount +
+          (state.pageCount === 1 ? ' page' : ' pages');
+      }
+      $('palPreviewPanel').hidden = false;
+      $('palEmpty').hidden = true;
+    } catch (err) {
+      $('pdfNote').textContent = 'Could not read that file: ' + err.message;
+    }
+  }
+
+  function drawImageFile(file) {
+    return new Promise(function (resolve, reject) {
+      var url = URL.createObjectURL(file);
+      var img = new Image();
+      img.onload = function () {
+        var scale = Math.min(1, 1400 / Math.max(img.width, img.height));
+        var cv = $('pdfCanvas');
+        cv.width = Math.round(img.width * scale);
+        cv.height = Math.round(img.height * scale);
+        cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+        URL.revokeObjectURL(url);
+        resolve();
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('not an image')); };
+      img.src = url;
+    });
+  }
+
+  async function renderPage(n) {
+    var page = await state.doc.getPage(n);
+    var viewport = page.getViewport({ scale: 1.5 });
+    var cv = $('pdfCanvas');
+    cv.width = Math.round(viewport.width);
+    cv.height = Math.round(viewport.height);
+    await page.render({ canvasContext: cv.getContext('2d'), viewport: viewport }).promise;
+    state.page = n;
+  }
+
+  async function thumbnails() {
+    var wrap = $('pdfPages');
+    wrap.innerHTML = '';
+    for (var n = 1; n <= state.pageCount; n += 1) {
+      var page = await state.doc.getPage(n);
+      var vp = page.getViewport({ scale: 0.22 });
+      var c = document.createElement('canvas');
+      c.width = Math.round(vp.width);
+      c.height = Math.round(vp.height);
+      await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'thumb-page' + (n === state.page ? ' is-on' : '');
+      b.dataset.page = n;
+      b.appendChild(c);
+      var tag = document.createElement('span');
+      tag.textContent = n;
+      b.appendChild(tag);
+      wrap.appendChild(b);
+    }
+    wrap.addEventListener('click', async function (e) {
+      var b = e.target.closest('.thumb-page');
+      if (!b) return;
+      wrap.querySelectorAll('.thumb-page').forEach(function (x) { x.classList.toggle('is-on', x === b); });
+      await renderPage(+b.dataset.page);
+    });
+  }
+
+  /* ---- eyedropper ---- */
+
+  $('pdfCanvas').addEventListener('click', function (e) {
+    if (!state.picking) return;
+    var cv = $('pdfCanvas');
+    var box = cv.getBoundingClientRect();
+    var x = Math.floor((e.clientX - box.left) * (cv.width / box.width));
+    var y = Math.floor((e.clientY - box.top) * (cv.height / box.height));
+    var d = cv.getContext('2d').getImageData(x, y, 1, 1).data;
+    var hex = Palette.rgbToHex(d[0], d[1], d[2]);
+    setRole(state.picking, hex, 'picked');
+    stopPicking();
+  });
+
+  function startPicking(role) {
+    state.picking = role;
+    $('pdfCanvas').classList.add('picking');
+    $('pickNote').textContent = 'Click the artwork to set ' + role + '. Press Escape to stop.';
+    $('palPreviewPanel').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+  function stopPicking() {
+    state.picking = null;
+    $('pdfCanvas').classList.remove('picking');
+    $('pickNote').textContent = 'Use a role’s eyedropper below, then click the artwork to take that colour.';
+  }
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') stopPicking(); });
+
+  /* ---- run ---- */
+
+  $('palRunBtn').addEventListener('click', async function () {
+    var cv = $('pdfCanvas');
+    if (!cv.width) { alert('Load a brochure first.'); return; }
+    if (!state.palette.length) { alert('The site palette is empty.'); return; }
+
+    $('palRunBtn').disabled = true;
+    try {
+      var pages;
+      if (state.doc && $('allPages').checked && state.pageCount > 1) {
+        pages = await scanPages();
+      } else {
+        pages = [Palette.extract(cv.getContext('2d').getImageData(0, 0, cv.width, cv.height))];
+      }
+      state.pagesRead = pages.length;
+      state.extracted = Palette.combine(pages);
+    } finally {
+      $('palRunBtn').disabled = false;
+    }
+
+    if (!state.extracted.length) {
+      $('palExtractPanel').hidden = false;
+      $('palEmpty').hidden = true;
+      $('swatches').innerHTML = '<p class="row-note">No strong colours came back — the ' +
+        'brochure may be mostly text and photographs. Try a single page instead.</p>';
+      return;
+    }
+
+    var mapped = Palette.map(state.palette, state.extracted, { drift: +$('tol').value });
+    state.roles = mapped.roles;
+    state.notes = mapped.notes.concat(Palette.enforceOrder(state.palette, state.roles));
+    renderAll();
+  });
+
+  function setRole(roleName, hex, how) {
+    var r = state.roles.find(function (x) { return x.role === roleName; });
+    if (!r) return;
+    r.to = hex.toUpperCase();
+    r.source = how || 'manual';
+    renderAll();
+  }
+
+  /* ---- rendering ---- */
+
+  function renderAll() {
+    ['palExtractPanel', 'palMapPanel', 'palChecksPanel', 'palSitePanel', 'palOutPanel'].forEach(function (id) {
+      $(id).hidden = false;
+    });
+    $('palEmpty').hidden = true;
+    renderSwatches();
+    renderMap();
+    renderChecks();
+    renderSite();
+    renderOutputs();
+  }
+
+  function renderSwatches() {
+    var read = state.pagesRead || 1;
+    $('swatches').innerHTML =
+      '<p class="row-note" style="margin:0 0 10px">The brochure’s own palette, from ' +
+        read + (read === 1 ? ' page' : ' pages') +
+        '. A colour that keeps coming back is a brand colour; one that appears once is a ' +
+        'photograph, and has been left out.</p>' +
+      state.extracted.map(function (c) {
+        return '<div class="swatch"><span class="sw lg" style="background:' + c.hex + '"></span>' +
+          '<span><b>' + c.hex + '</b>' +
+          '<span>' + Math.round(c.share * 100) + '% of the colour' +
+          (read > 1 ? ' · on ' + c.pages + (c.pages === 1 ? ' page' : ' pages') : '') +
+          (c.warm ? ' · warm' : '') + '</span></span></div>';
+      }).join('');
+  }
+
+  function renderMap() {
+    var options = state.extracted.map(function (c) {
+      return '<option value="' + c.hex + '">' + c.hex + ' · ' + Math.round(c.share * 100) + '%</option>';
+    }).join('');
+
+    $('mapRows').innerHTML = '<table><thead><tr><th>Role</th><th>From</th><th>To</th>' +
+      '<th>Pick</th><th></th></tr></thead><tbody>' +
+      state.roles.map(function (r, i) {
+        var fromL = Palette.lightness(r.from), toL = Palette.lightness(r.to);
+        // A pale background is held closer than anything else, so the warning
+        // has to use the same allowance the mapping did.
+        var allowed = fromL >= 85 ? Math.min(+$('tol').value, 8) : +$('tol').value;
+        var off = Math.abs(fromL - toL) > allowed + 0.5;
+        return '<tr>' +
+          '<td class="name">' + esc(r.role) +
+            (r.where ? '<div class="sub">' + esc(r.where) + '</div>' : '') + '</td>' +
+          '<td><span class="sw" style="background:' + r.from + '"></span>' +
+            '<div class="sub">' + r.from + '</div></td>' +
+          '<td><span class="sw" style="background:' + r.to + '"></span>' +
+            '<input class="pal-hex map-hex" data-i="' + i + '" value="' + r.to + '" spellcheck="false" />' +
+            '<div class="sub">' +
+              (r.source === 'tinted' ? '<span class="pill pill-skip" title="' +
+                 esc(r.pick || '') + ' from the brochure, held at this lightness">tinted from ' +
+                 esc(r.pick || 'the brochure') + '</span> ' :
+               r.source === 'derived' ? '<span class="pill pill-skip">derived</span> ' :
+               r.source === 'picked' ? '<span class="pill pill-ok">picked</span> ' :
+               r.source === 'manual' ? '<span class="pill pill-ok">manual</span> ' :
+               r.source === 'brochure' ? '<span class="pill pill-ok">from the brochure</span> ' : '') +
+              (r.adjusted ? '<span class="pill pill-skip">adjusted</span> ' : '') +
+              'L ' + Math.round(fromL) + ' → ' + Math.round(toL) +
+              (off ? ' <span class="pill pill-skip">outside the band</span>' : '') +
+            '</div></td>' +
+          '<td><select class="map-pick" data-i="' + i + '">' +
+            '<option value="">choose…</option>' + options + '</select></td>' +
+          '<td class="act">' +
+            '<button class="btn-ghost btn-sm" data-eye="' + i + '" type="button">Eyedropper</button> ' +
+            '<button class="btn-ghost btn-sm" data-reset="' + i + '" type="button">Reset</button>' +
+          '</td></tr>';
+      }).join('') + '</tbody></table>';
+
+    $('mapNotes').innerHTML = state.notes.length
+      ? '<div class="hint"><b>What the tool had to decide</b><ul>' +
+        state.notes.map(function (n) { return '<li>' + esc(n) + '</li>'; }).join('') + '</ul></div>'
+      : '';
+
+    $('mapRows').querySelectorAll('.map-hex').forEach(function (el) {
+      el.addEventListener('change', function () {
+        var v = el.value.trim();
+        if (v[0] !== '#') v = '#' + v;
+        if (!Palette.hexToRgb(v)) { renderMap(); return; }
+        setRole(state.roles[+el.dataset.i].role, v, 'manual');
+      });
+    });
+    $('mapRows').querySelectorAll('.map-pick').forEach(function (el) {
+      el.addEventListener('change', function () {
+        if (el.value) setRole(state.roles[+el.dataset.i].role, el.value, 'manual');
+      });
+    });
+    $('mapRows').querySelectorAll('[data-eye]').forEach(function (el) {
+      el.addEventListener('click', function () { startPicking(state.roles[+el.dataset.eye].role); });
+    });
+    $('mapRows').querySelectorAll('[data-reset]').forEach(function (el) {
+      el.addEventListener('click', function () {
+        var again = Palette.map(state.palette, state.extracted, { tolerance: +$('tol').value });
+        var i = +el.dataset.reset;
+        state.roles[i] = again.roles[i];
+        renderAll();
+      });
+    });
+  }
+
+  function renderChecks() {
+    var list = Palette.checks(state.roles);
+    $('checks').innerHTML = '<table><tbody>' + list.map(function (c, i) {
+      return '<tr>' +
+        '<td><span class="chip-demo" style="background:' + c.bg + ';color:' + c.fg + '">Aa</span></td>' +
+        '<td class="name">' + esc(c.label) + '</td>' +
+        '<td class="num">' + c.ratio.toFixed(2) + ':1</td>' +
+        '<td><span class="pill ' + (c.pass ? 'pill-ok' : 'pill-skip') + '">' +
+          (c.pass ? 'pass' : 'too low') + '</span></td>' +
+        '<td class="act">' + (c.pass ? '' :
+          '<button class="btn-ghost btn-sm" data-fix="' + i + '" type="button">Fix contrast</button>') +
+        '</td></tr>';
+    }).join('') + '</tbody></table>';
+
+    $('checks').querySelectorAll('[data-fix]').forEach(function (el) {
+      el.addEventListener('click', function () {
+        var done = Palette.fixContrast(state.roles, list[+el.dataset.fix]);
+        state.notes = state.notes.concat(done
+          ? ['Contrast fix: ' + done.role + ' moved from ' + done.from + ' to ' + done.to +
+             ' (lightness ' + (done.moved > 0 ? '+' : '') + done.moved + ', hue untouched).']
+          : ['That pair could not be fixed by lightness alone — pick a different colour for it.']);
+        renderAll();
+      });
+    });
+  }
+
+  function roleHex(name, fallback) {
+    var r = state.roles.find(function (x) { return x.role === name; });
+    return r ? r.to : fallback;
+  }
+
+  function renderSite() {
+    var navy = roleHex('deepnavy', '#08285A');
+    var royal = roleHex('royal', '#0B57A8');
+    var sky = roleHex('skyblue', '#4FA8E8');
+    var lightsky = roleHex('lightsky', '#DCEEFB');
+    var beige = roleHex('beige', '#C9AE86');
+    var lightbeige = roleHex('lightbeige', '#F4ECDD');
+    var text = roleHex('neutraltext', '#2B3445');
+
+    $('sitePreview').innerHTML =
+      '<div class="pv">' +
+        '<div class="pv-bar" style="background:' + navy + '">' +
+          '<h3 style="color:#fff">CONCORD 2026</h3>' +
+          '<div class="pv-rule" style="background:' + beige + '"></div>' +
+          '<p style="color:' + sky + '">5th International Football Tournament</p>' +
+        '</div>' +
+        '<div class="pv-pad" style="background:' + lightsky + '">' +
+          '<div class="pv-card" style="background:#fff;border-color:' + sky + '">' +
+            '<h4 style="color:' + navy + '">Why participate</h4>' +
+            '<p style="color:' + text + '">Teams from across the world meet for three days of ' +
+            'football, friendship and fair play.</p>' +
+            '<span class="pv-btn" style="background:' + royal + ';color:#fff">Register</span>' +
+            '<span class="pv-btn" style="background:' + beige + ';color:' + navy + '">Download brochure</span>' +
+          '</div>' +
+        '</div>' +
+        '<div class="pv-pad" style="background:' + lightbeige + '">' +
+          '<p style="color:' + text + ';margin:0">Hosted by City Montessori School, Station Road ' +
+          'Campus, Lucknow.</p>' +
+        '</div>' +
+      '</div>';
+  }
+
+  function renderOutputs() {
+    var out = Palette.outputs(state.roles);
+    var blocks = [
+      { key: 'table', title: 'Mapping' },
+      { key: 'tailwind', title: 'Tailwind config' },
+      { key: 'findReplace', title: 'Find and replace' },
+      { key: 'powershell', title: 'PowerShell palette' }
+    ];
+    $('outputs').innerHTML = blocks.map(function (b, i) {
+      return '<div class="out-block"><div class="out-head"><b>' + b.title + '</b>' +
+        '<button class="btn-ghost btn-sm" data-copy="' + i + '" type="button">Copy</button></div>' +
+        '<pre>' + esc(out[b.key]) + '</pre></div>';
+    }).join('');
+
+    $('outputs').querySelectorAll('[data-copy]').forEach(function (el) {
+      el.addEventListener('click', function () {
+        navigator.clipboard.writeText(out[blocks[+el.dataset.copy].key]).then(function () {
+          el.textContent = 'Copied';
+          setTimeout(function () { el.textContent = 'Copy'; }, 1400);
+        });
+      });
+    });
+
+    $('palJsonBtn').onclick = function () {
+      var blob = new Blob([out.json], { type: 'application/json' });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'palette.json';
+      a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+    };
+  }
+
+})();
+</script>
+
+</body>
+</html>

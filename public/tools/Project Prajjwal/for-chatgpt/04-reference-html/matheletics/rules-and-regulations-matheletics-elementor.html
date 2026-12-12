@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+
+<!-- =============================================================
+     HOST CAMPUS — internal page
+     Built on the CONCORD internal-page template (host-campus.html):
+     page title bar, two-column opening, editorial sections with a
+     heading rail, one dark navy band for the academic results,
+     card grids for venues and alumni.
+     Only the palette and the content are Matheletics.
+     ============================================================= -->
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Rules &amp; Regulations | MATHELETICS – International Mathematics Olympiad | Mathsverse 2026</title>
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<!-- CMS branding fonts: Lora (main headlines), Open Sans (titles), Carlito (body copy) -->
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;0,700;1,400;1,700&amp;family=Open+Sans:ital,wght@0,400;0,600;0,700;1,400&amp;family=Carlito:ital,wght@0,400;0,700;1,400;1,700&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            royal: '#0B5FA8',
+            deepnavy: '#0A1A3C',
+            skyblue: '#38B6F0',
+            lightsky: '#E4F1FB',
+            grey: '#9AA5B1',
+            lightgrey: '#EEF1F5',
+            neutraltext: '#2B3445',
+          },
+          fontFamily: {
+            serif: ['Lora', 'serif'],
+            sans: ['"Open Sans"', 'sans-serif'],
+            body: ['Carlito', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    /* ---- CMS branding typography ----
+       Main headlines .......... Lora Bold
+       Titles / subheads ....... Open Sans Bold
+       Body copy ............... Carlito
+       (type families follow the brand sheet, only the palette is Matheletics) */
+    body {
+      font-family: 'Carlito', sans-serif;
+      color: #2B3445;
+      background-color: #FFFFFF;
+      margin: 0;
+      padding: 0;
+      -webkit-font-smoothing: antialiased;
+    }
+    .heading-lora { font-family: 'Lora', serif; }
+    .title-sans { font-family: 'Open Sans', sans-serif; }
+    nav a, nav button, .btn-royal, .btn-grey { font-family: 'Open Sans', sans-serif; }
+
+    .body-copy { font-size: 18px; line-height: 1.75; }
+    .lead-copy { font-size: 21px; line-height: 1.65; }
+
+    /* Key figures already present in the copy, lifted visually only.
+       The words are unchanged — this is emphasis, not new text. */
+    .figure-hi { color: #0B5FA8; font-weight: 700; }
+    .figure-hi-dark { color: #38B6F0; font-weight: 700; }
+
+    /* The part of a supplied line that reads as a name or a title.
+       Nothing is removed or reworded — only the weight and face change. */
+    .lead-in { font-family: 'Open Sans', sans-serif; font-weight: 700; color: #0A1A3C; }
+
+    html { scroll-behavior: smooth; scroll-padding-top: 96px; }
+
+    /* ---------- Desktop dropdown menus ----------
+       Mockup only. In WordPress the header and its menus come from the theme,
+       because Elementor Free has no Nav Menu widget and no Theme Builder. */
+    .nav-item > .nav-panel { display: none; }
+    .nav-item:hover > .nav-panel,
+    .nav-item:focus-within > .nav-panel { display: block; }
+
+    /* ---------- Campus photo slider ----------
+       In Elementor: Image Carousel widget, 1 slide per view, fade, autoplay. */
+    .hero-slide {
+      position: absolute; inset: 0; margin: 0; opacity: 0;
+      transform: scale(1.03);
+      transition: opacity 0.8s ease, transform 6s ease-out;
+      pointer-events: none;
+    }
+    .hero-slide.is-active { opacity: 1; transform: scale(1); pointer-events: auto; }
+    .hero-arrow {
+      position: absolute; top: 50%; transform: translateY(-50%); z-index: 20;
+      width: 44px; height: 44px; border-radius: 9999px;
+      display: flex; align-items: center; justify-content: center;
+      color: #0A1A3C; background-color: rgba(255, 255, 255, 0.85);
+      box-shadow: 0 2px 10px rgba(10, 26, 60, 0.25);
+      border: none; cursor: pointer; opacity: 0;
+      transition: opacity 0.25s ease, background-color 0.2s ease;
+    }
+    .group:hover .hero-arrow, .hero-arrow:focus-visible { opacity: 1; }
+    .hero-arrow:hover { background-color: #FFFFFF; }
+    .hero-dot {
+      width: 10px; height: 10px; border-radius: 9999px;
+      border: 1.5px solid rgba(255, 255, 255, 0.85);
+      background-color: transparent; padding: 0; cursor: pointer;
+      transition: background-color 0.2s ease, width 0.2s ease;
+    }
+    .hero-dot.is-active { width: 28px; background-color: #FFFFFF; }
+    @media (max-width: 1023px) { .hero-arrow { opacity: 1; } }
+    @media (prefers-reduced-motion: reduce) {
+      .hero-slide { transition: opacity 0.3s ease; transform: none; }
+      .hero-slide.is-active { transform: none; }
+    }
+
+    .btn-royal {
+      background-color: #0B5FA8; color: #FFFFFF; font-weight: 600; font-size: 16px;
+      padding: 14px 32px; border-radius: 3px; display: inline-flex;
+      align-items: center; justify-content: center; text-decoration: none;
+      transition: background-color 0.2s ease;
+    }
+    .btn-royal:hover { background-color: #0A1A3C; }
+    .btn-grey {
+      background-color: #9AA5B1; color: #0A1A3C; font-weight: 600; font-size: 16px;
+      padding: 14px 32px; border-radius: 3px; display: inline-flex;
+      align-items: center; justify-content: center; text-decoration: none;
+      transition: background-color 0.2s ease;
+    }
+    .btn-grey:hover { background-color: #8A95A1; }
+  </style>
+</head>
+
+<body class="w-full max-w-[1920px] mx-auto overflow-x-hidden bg-white">
+<!-- ==========================================
+     HEADER — identical on every page
+     ========================================== -->
+<header class="w-full bg-white border-b border-gray-100 sticky top-0 z-50">
+<div class="max-w-[1440px] w-full h-[64px] lg:h-[80px] mx-auto px-5 lg:px-6 flex items-center justify-between">
+<div class="flex items-center gap-4 xl:gap-5 min-w-0">
+<div class="flex items-center gap-3 shrink-0">
+<div class="w-10 h-10 lg:w-12 lg:h-12 rounded-full bg-deepnavy flex items-center justify-center text-white font-bold text-xs lg:text-sm border-2 border-grey shadow-sm shrink-0">
+<span class="tracking-tighter">CMS</span>
+</div>
+<div class="hidden sm:flex xl:hidden 2xl:flex flex-col min-w-0">
+<span class="font-bold text-deepnavy text-[13px] lg:text-[15px] leading-tight tracking-wide uppercase">City Montessori School</span>
+<span class="text-[11px] lg:text-xs text-royal font-semibold">Gomti Nagar Extension, Lucknow</span>
+</div>
+</div>
+<div class="hidden md:block xl:hidden 2xl:block h-8 w-[1px] bg-gray-200 shrink-0"></div>
+<div class="flex items-center gap-2.5 shrink-0">
+<div class="w-9 h-9 lg:w-10 lg:h-10 rounded bg-royal flex items-center justify-center text-white font-serif font-bold text-base lg:text-lg shadow-sm">
+          M
+        </div>
+<div class="flex flex-col">
+<span class="heading-lora text-deepnavy font-bold text-base lg:text-lg leading-none tracking-wider">MATHELETICS <span class="text-royal">2026</span></span>
+<span class="hidden sm:block text-[10px] text-gray-500 uppercase tracking-wider font-semibold mt-1">International Mathematics Olympiad</span>
+</div>
+</div>
+</div>
+<nav aria-label="Main" class="hidden xl:flex items-center gap-5 2xl:gap-7">
+<a aria-label="Home" class="text-neutraltext hover:text-royal transition-colors flex items-center" href="code.html#home">
+<svg class="w-[22px] h-[22px]" fill="currentColor" viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"></path></svg>
+</a>
+<div class="nav-item relative">
+<a class="text-royal font-bold text-[14px] 2xl:text-[15px] hover:text-deepnavy transition-colors flex items-center gap-1" href="code.html#about">About
+<svg class="w-3.5 h-3.5 opacity-70" fill="currentColor" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5z"></path></svg>
+</a>
+<div class="nav-panel absolute left-0 top-full pt-4">
+<div class="bg-white border border-gray-100 rounded shadow-xl min-w-[230px] py-2">
+<a class="block px-5 py-2.5 text-[14px] text-neutraltext font-semibold hover:bg-lightsky hover:text-royal transition-colors" href="event-concept.html">Event Concept</a>
+<a class="block px-5 py-2.5 text-[14px] text-royal font-bold hover:bg-lightsky transition-colors" href="host-campus.html">Host Campus</a>
+</div>
+</div>
+</div>
+<div class="nav-item relative">
+<a class="text-neutraltext font-semibold text-[14px] 2xl:text-[15px] hover:text-royal transition-colors flex items-center gap-1" href="code.html#messages">Messages
+<svg class="w-3.5 h-3.5 opacity-70" fill="currentColor" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5z"></path></svg>
+</a>
+<div class="nav-panel absolute left-0 top-full pt-4">
+<div class="bg-white border border-gray-100 rounded shadow-xl w-[460px] py-2">
+<!-- TODO: point each of these at its message page once built -->
+<a class="block px-5 py-2.5 text-[14px] text-neutraltext font-semibold hover:bg-lightsky hover:text-royal transition-colors" href="#msg-bharti-gandhi">Message from Dr. Bharti Gandhi, Founder Director</a>
+<a class="block px-5 py-2.5 text-[14px] text-neutraltext font-semibold hover:bg-lightsky hover:text-royal transition-colors" href="#msg-geeta-gandhi-kingdon">Message from Prof. Geeta Gandhi Kingdon, Manager</a>
+<a class="block px-5 py-2.5 text-[14px] text-neutraltext font-semibold hover:bg-lightsky hover:text-royal transition-colors" href="#msg-reena-soti">Message from Ms. Reena Soti, Head, Quality Assurance &amp; Innovations Department</a>
+<a class="block px-5 py-2.5 text-[14px] text-neutraltext font-semibold hover:bg-lightsky hover:text-royal transition-colors" href="#msg-anupama-checker">Message from Ms. Anupama Checker, Principal</a>
+<a class="block px-5 py-2.5 text-[14px] text-neutraltext font-semibold hover:bg-lightsky hover:text-royal transition-colors" href="#msg-indrani-chandra">Message from Ms. Indrani Chandra, Event Coordinator</a>
+<a class="block px-5 py-2.5 text-[14px] text-neutraltext font-semibold hover:bg-lightsky hover:text-royal transition-colors" href="#msg-jayanthi">Message from Ms. Jayanthi, Co-ordinator</a>
+</div>
+</div>
+</div>
+<div class="nav-item relative">
+<a class="text-neutraltext font-semibold text-[14px] 2xl:text-[15px] hover:text-royal transition-colors flex items-center gap-1" href="#event-details">Event Details
+<svg class="w-3.5 h-3.5 opacity-70" fill="currentColor" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5z"></path></svg>
+</a>
+<div class="nav-panel absolute left-0 top-full pt-4">
+<div class="bg-white border border-gray-100 rounded shadow-xl min-w-[230px] py-2">
+<!-- TODO: point at the Schedule page once it is built -->
+<a class="block px-5 py-2.5 text-[14px] text-neutraltext font-semibold hover:bg-lightsky hover:text-royal transition-colors" href="#schedule">Schedule</a>
+<!-- TODO: point at the Rules &amp; Regulations page once it is built -->
+<a class="block px-5 py-2.5 text-[14px] text-neutraltext font-semibold hover:bg-lightsky hover:text-royal transition-colors" href="rules-and-regulations.html">Rules &amp; Regulations</a>
+</div>
+</div>
+</div>
+<div class="nav-item relative">
+<a class="text-neutraltext font-semibold text-[14px] 2xl:text-[15px] hover:text-royal transition-colors flex items-center gap-1" href="code.html#events">Student Engagement Events
+<svg class="w-3.5 h-3.5 opacity-70" fill="currentColor" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5z"></path></svg>
+</a>
+<div class="nav-panel absolute right-0 top-full pt-4">
+<div class="bg-white border border-gray-100 rounded shadow-xl w-[900px] p-6 grid grid-cols-4 gap-6">
+<div>
+<p class="title-sans text-[13px] font-bold text-deepnavy uppercase tracking-wide leading-snug">Primary Category</p>
+<p class="title-sans text-[12px] font-semibold text-royal mt-0.5 mb-3">Classes 5 &amp; 6</p>
+<a class="block py-1.5 text-[14px] text-neutraltext font-semibold hover:text-royal transition-colors" href="code.html#mystery-matrix">Mystery Matrix</a>
+<a class="block py-1.5 text-[14px] text-neutraltext font-semibold hover:text-royal transition-colors" href="code.html#shapecraft">Shapecraft</a>
+<a class="block py-1.5 text-[14px] text-neutraltext font-semibold hover:text-royal transition-colors" href="code.html#grod-galaxy">Grod Galaxy</a>
+</div>
+<div>
+<p class="title-sans text-[13px] font-bold text-deepnavy uppercase tracking-wide leading-snug">Junior Category</p>
+<p class="title-sans text-[12px] font-semibold text-royal mt-0.5 mb-3">Classes 7 &amp; 8</p>
+<a class="block py-1.5 text-[14px] text-neutraltext font-semibold hover:text-royal transition-colors" href="code.html#infinexia">Infinexia</a>
+<a class="block py-1.5 text-[14px] text-neutraltext font-semibold hover:text-royal transition-colors" href="code.html#brain-blitz">Brain Blitz</a>
+<a class="block py-1.5 text-[14px] text-neutraltext font-semibold hover:text-royal transition-colors" href="code.html#radical-rush">Radical Rush</a>
+</div>
+<div>
+<p class="title-sans text-[13px] font-bold text-deepnavy uppercase tracking-wide leading-snug">Senior Category</p>
+<p class="title-sans text-[12px] font-semibold text-royal mt-0.5 mb-3">Classes 9 to 12</p>
+<a class="block py-1.5 text-[14px] text-neutraltext font-semibold hover:text-royal transition-colors" href="code.html#pi-casso-project">π-CASSO Project</a>
+<a class="block py-1.5 text-[14px] text-neutraltext font-semibold hover:text-royal transition-colors" href="code.html#think-beyond-infinity">Think Beyond ∞</a>
+<a class="block py-1.5 text-[14px] text-neutraltext font-semibold hover:text-royal transition-colors" href="code.html#euclids-echo">Euclid's Echo</a>
+</div>
+<div>
+<p class="title-sans text-[13px] font-bold text-deepnavy uppercase tracking-wide leading-snug">School Category</p>
+<p class="title-sans text-[12px] font-semibold text-royal mt-0.5 mb-3">Classes 5 &amp; 12</p>
+<a class="block py-1.5 text-[14px] text-neutraltext font-semibold hover:text-royal transition-colors" href="code.html#galactic-grooves">Galactic Grooves</a>
+<a class="block py-1.5 text-[14px] text-neutraltext font-semibold hover:text-royal transition-colors" href="code.html#cipher-rapsody">Cipher Rapsody</a>
+<a class="block py-1.5 text-[14px] text-neutraltext font-semibold hover:text-royal transition-colors" href="code.html#sigma-stories">Sigma Stories</a>
+</div>
+</div>
+</div>
+</div>
+<!-- TODO: point at the Glimpses page once it is built -->
+<a class="text-neutraltext font-semibold text-[14px] 2xl:text-[15px] hover:text-royal transition-colors" href="#glimpses">Glimpses</a>
+<a class="text-neutraltext font-semibold text-[14px] 2xl:text-[15px] hover:text-royal transition-colors" href="code.html#contact">Contact Us</a>
+</nav>
+<button aria-controls="mobileNav" aria-expanded="false" aria-label="Open menu" class="xl:hidden w-11 h-11 -mr-2 flex items-center justify-center text-deepnavy shrink-0" id="navToggle" type="button">
+<svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
+</button>
+</div>
+<nav aria-label="Main" class="hidden xl:hidden border-t border-gray-100 bg-white px-5 pb-4 pt-2 max-h-[70vh] overflow-y-auto" id="mobileNav">
+<a class="block py-3 border-b border-gray-100 text-neutraltext font-semibold text-[16px]" href="code.html#home">Home</a>
+<div class="border-b border-gray-100">
+<button aria-expanded="false" class="w-full flex items-center justify-between py-3 text-royal font-bold text-[16px] text-left" data-mob-toggle="" type="button">About
+<svg class="w-4 h-4 opacity-70 transition-transform" fill="currentColor" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5z"></path></svg>
+</button>
+<div class="hidden pb-2 pl-4" data-mob-panel="">
+<a class="block py-2 text-[15px] text-neutraltext" href="event-concept.html">Event Concept</a>
+<a class="block py-2 text-[15px] text-royal font-bold" href="host-campus.html">Host Campus</a>
+</div>
+</div>
+<div class="border-b border-gray-100">
+<button aria-expanded="false" class="w-full flex items-center justify-between py-3 text-neutraltext font-semibold text-[16px] text-left" data-mob-toggle="" type="button">Messages
+<svg class="w-4 h-4 opacity-70 transition-transform" fill="currentColor" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5z"></path></svg>
+</button>
+<div class="hidden pb-2 pl-4" data-mob-panel="">
+<a class="block py-2 text-[15px] text-neutraltext" href="#msg-bharti-gandhi">Message from Dr. Bharti Gandhi, Founder Director</a>
+<a class="block py-2 text-[15px] text-neutraltext" href="#msg-geeta-gandhi-kingdon">Message from Prof. Geeta Gandhi Kingdon, Manager</a>
+<a class="block py-2 text-[15px] text-neutraltext" href="#msg-reena-soti">Message from Ms. Reena Soti, Head, Quality Assurance &amp; Innovations Department</a>
+<a class="block py-2 text-[15px] text-neutraltext" href="#msg-anupama-checker">Message from Ms. Anupama Checker, Principal</a>
+<a class="block py-2 text-[15px] text-neutraltext" href="#msg-indrani-chandra">Message from Ms. Indrani Chandra, Event Coordinator</a>
+<a class="block py-2 text-[15px] text-neutraltext" href="#msg-jayanthi">Message from Ms. Jayanthi, Co-ordinator</a>
+</div>
+</div>
+<div class="border-b border-gray-100">
+<button aria-expanded="false" class="w-full flex items-center justify-between py-3 text-neutraltext font-semibold text-[16px] text-left" data-mob-toggle="" type="button">Event Details
+<svg class="w-4 h-4 opacity-70 transition-transform" fill="currentColor" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5z"></path></svg>
+</button>
+<div class="hidden pb-2 pl-4" data-mob-panel="">
+<a class="block py-2 text-[15px] text-neutraltext" href="#schedule">Schedule</a>
+<a class="block py-2 text-[15px] text-neutraltext" href="rules-and-regulations.html">Rules &amp; Regulations</a>
+</div>
+</div>
+<div class="border-b border-gray-100">
+<button aria-expanded="false" class="w-full flex items-center justify-between py-3 text-neutraltext font-semibold text-[16px] text-left" data-mob-toggle="" type="button">Student Engagement Events
+<svg class="w-4 h-4 opacity-70 transition-transform" fill="currentColor" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5z"></path></svg>
+</button>
+<div class="hidden pb-2 pl-4" data-mob-panel="">
+<p class="title-sans text-[13px] font-bold text-deepnavy uppercase tracking-wide mt-3">Primary Category</p>
+<p class="title-sans text-[12px] font-semibold text-royal mb-1">Classes 5 &amp; 6</p>
+<a class="block py-2 text-[15px] text-neutraltext" href="code.html#mystery-matrix">Mystery Matrix</a>
+<a class="block py-2 text-[15px] text-neutraltext" href="code.html#shapecraft">Shapecraft</a>
+<a class="block py-2 text-[15px] text-neutraltext" href="code.html#grod-galaxy">Grod Galaxy</a>
+<p class="title-sans text-[13px] font-bold text-deepnavy uppercase tracking-wide mt-3">Junior Category</p>
+<p class="title-sans text-[12px] font-semibold text-royal mb-1">Classes 7 &amp; 8</p>
+<a class="block py-2 text-[15px] text-neutraltext" href="code.html#infinexia">Infinexia</a>
+<a class="block py-2 text-[15px] text-neutraltext" href="code.html#brain-blitz">Brain Blitz</a>
+<a class="block py-2 text-[15px] text-neutraltext" href="code.html#radical-rush">Radical Rush</a>
+<p class="title-sans text-[13px] font-bold text-deepnavy uppercase tracking-wide mt-3">Senior Category</p>
+<p class="title-sans text-[12px] font-semibold text-royal mb-1">Classes 9 to 12</p>
+<a class="block py-2 text-[15px] text-neutraltext" href="code.html#pi-casso-project">π-CASSO Project</a>
+<a class="block py-2 text-[15px] text-neutraltext" href="code.html#think-beyond-infinity">Think Beyond ∞</a>
+<a class="block py-2 text-[15px] text-neutraltext" href="code.html#euclids-echo">Euclid's Echo</a>
+<p class="title-sans text-[13px] font-bold text-deepnavy uppercase tracking-wide mt-3">School Category</p>
+<p class="title-sans text-[12px] font-semibold text-royal mb-1">Classes 5 &amp; 12</p>
+<a class="block py-2 text-[15px] text-neutraltext" href="code.html#galactic-grooves">Galactic Grooves</a>
+<a class="block py-2 text-[15px] text-neutraltext" href="code.html#cipher-rapsody">Cipher Rapsody</a>
+<a class="block py-2 text-[15px] text-neutraltext" href="code.html#sigma-stories">Sigma Stories</a>
+</div>
+</div>
+<a class="block py-3 border-b border-gray-100 text-neutraltext font-semibold text-[16px]" href="#glimpses">Glimpses</a>
+<a class="block py-3 text-neutraltext font-semibold text-[16px]" href="code.html#contact">Contact Us</a>
+</nav>
+</header>
+<script>
+    (function () {
+      var toggle = document.getElementById('navToggle');
+      var menu = document.getElementById('mobileNav');
+      if (!toggle || !menu) return;
+      function setOpen(open) {
+        menu.classList.toggle('hidden', !open);
+        toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+      }
+      toggle.addEventListener('click', function () { setOpen(menu.classList.contains('hidden')); });
+      menu.querySelectorAll('[data-mob-toggle]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var panel = btn.parentNode.querySelector('[data-mob-panel]');
+          var open = panel.classList.contains('hidden');
+          panel.classList.toggle('hidden', !open);
+          btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+          var caret = btn.querySelector('svg');
+          if (caret) caret.style.transform = open ? 'rotate(180deg)' : '';
+        });
+      });
+      menu.addEventListener('click', function (e) { if (e.target.tagName === 'A') setOpen(false); });
+      window.addEventListener('resize', function () { if (window.innerWidth >= 1280) setOpen(false); });
+    })();
+  </script>
+
+
+
+<!-- SECTION 1: Page Title -->
+<section class="mat-page-title">
+  <div class="mat-container">
+    <h1 class="mat-page-h1">Rules &amp; Regulations</h1>
+    <div class="mat-title-line"></div>
+  </div>
+</section>
+
+<!-- SECTION 2: General Rules -->
+<section class="mat-section mat-bg-white" id="general-rules">
+  <div class="mat-container">
+    <div class="mat-two-column grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16">
+      <div class="mat-section-heading lg:col-span-4">
+        <h2 class="mat-h2">General <span style="color:#0B5FA8">Rules</span></h2>
+      </div>
+      <div class="mat-section-content lg:col-span-8">
+        <div class="mat-rule">
+          <p class="mat-rule-text">Each participating team must comprise a minimum of 6 and a maximum of 8 students.</p>
+        </div>
+        <div class="mat-rule">
+          <p class="mat-rule-text">The event is organised in four categories:</p>
+        </div>
+        <div class="mat-category-list grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div class="mat-category-card">
+            <p class="mat-category-label">Primary Category:</p>
+            <p class="mat-category-text">Classes V–VI</p>
+          </div>
+          <div class="mat-category-card">
+            <p class="mat-category-label">Junior Category:</p>
+            <p class="mat-category-text">Classes VII–VIII</p>
+          </div>
+          <div class="mat-category-card">
+            <p class="mat-category-label">Senior Category:</p>
+            <p class="mat-category-text">Classes IX–XII</p>
+          </div>
+          <div class="mat-category-card">
+            <p class="mat-category-label">School Category:</p>
+            <p class="mat-category-text">Classes V–XII</p>
+          </div>
+        </div>
+        <div class="mat-rule">
+          <p class="mat-rule-text">Each school team must be accompanied by one Team Leader.</p>
+        </div>
+        <div class="mat-rule">
+          <p class="mat-rule-text">Participants' names cannot be changed after submission of the registration form, except under unavoidable circumstances.</p>
+        </div>
+        <div class="mat-rule">
+          <p class="mat-rule-text">Accommodation will be provided to all outstation and international teams, comprising a maximum of 8 participants and 1 Team Leader, from 13th November to 18th November 2026.</p>
+        </div>
+        <div class="mat-rule">
+          <p class="mat-rule-text">Outstation participants must submit their complete travel details by 15th October 2026 to facilitate transport arrangements to and from the airport or railway station.</p>
+        </div>
+        <div class="mat-rule">
+          <p class="mat-rule-text">All outstation teams must report to the World Unity Convention Centre, City Montessori School, Kanpur Road, Lucknow, for accommodation.</p>
+        </div>
+        <div class="mat-rule">
+          <p class="mat-rule-text">All teams must attend the Inauguration Ceremony on 14th November 2026 at City Montessori School, Gomti Nagar Extension Campus, and the Closing Ceremony and Prize Distribution on 17th November 2026 at the World Unity Convention Centre, City Montessori School, Kanpur Road, Lucknow.</p>
+        </div>
+        <div class="mat-rule">
+          <p class="mat-rule-text">Participating teams must carry their school flag for the Inauguration Ceremony.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 3: Guidelines for Team Leaders -->
+<section class="mat-section mat-bg-skyblue" id="team-leaders">
+  <div class="mat-container">
+    <div class="mat-section-intro">
+      <h2 class="mat-h2">Guidelines for <span style="color:#0B5FA8">Team Leaders</span></h2>
+    </div>
+    <div class="mat-guideline-list grid grid-cols-1 lg:grid-cols-2 gap-5 lg:gap-6">
+      <div class="mat-guideline">
+        <p class="mat-guideline-text">Team Leaders are responsible for maintaining exemplary standards of punctuality and discipline at all times.</p>
+      </div>
+      <div class="mat-guideline">
+        <p class="mat-guideline-text">The day begins with a wake-up call at 6:00 AM, followed by the Morning Prayer at 8:00 AM, which is mandatory for all participants.</p>
+      </div>
+      <div class="mat-guideline">
+        <p class="mat-guideline-text">Team Leaders must ensure that participants' attendance is confirmed at least 20 minutes before the commencement of each event.</p>
+      </div>
+      <div class="mat-guideline">
+        <p class="mat-guideline-text">Teams are encouraged to interact with one another and foster camaraderie while remaining within the premises throughout the event.</p>
+      </div>
+      <div class="mat-guideline">
+        <p class="mat-guideline-text">Participants are responsible for the safety of their personal belongings, including valuables such as jewellery, cameras, mobile phones, and laptops.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 4: Registration Guidelines -->
+<section class="mat-section mat-bg-white" id="registration">
+  <div class="mat-container">
+    <div class="mat-two-column grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16">
+      <div class="mat-section-heading lg:col-span-4">
+        <h2 class="mat-h2">Registration <span style="color:#0B5FA8">Guidelines</span></h2>
+      </div>
+      <div class="mat-section-content lg:col-span-8">
+        <div class="mat-fee-panel">
+          <p class="mat-fee-amount"><strong>Registration Fee:</strong><br>₹2,500 per participant.</p>
+        </div>
+        <div class="mat-rule">
+          <p class="mat-rule-text">The registration fee must be paid through a Demand Draft payable at Lucknow in favour of City Montessori School, Lucknow.</p>
+        </div>
+        <div class="mat-rule">
+          <p class="mat-rule-text">Demand Drafts will be collected by the organisers in person at the time of registration.</p>
+        </div>
+        <div class="mat-rule">
+          <p class="mat-rule-text">All teams must complete their registration by 14th November 2026, 12:00 noon.</p>
+        </div>
+        <div class="mat-rule">
+          <p class="mat-rule-text">No registration fee is charged for the Principal or Team Leader accompanying the team.</p>
+        </div>
+        <div class="mat-rule">
+          <p class="mat-rule-text">Each additional Team Leader will be charged ₹2,500.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 5: Forms -->
+<section class="mat-section mat-bg-grey" id="forms">
+  <div class="mat-container">
+    <div class="mat-two-column grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16">
+      <div class="mat-section-heading lg:col-span-4">
+        <h2 class="mat-h2">Forms</h2>
+      </div>
+      <div class="mat-section-content lg:col-span-8">
+        <div class="mat-form-list grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="mat-form-item"><span>Letter of Confirmation</span></div>
+          <div class="mat-form-item"><span>Travel Details Form</span></div>
+          <div class="mat-form-item"><span>Event Registration Form</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 6: Contact Us -->
+<section class="mat-section mat-bg-white" id="contact">
+  <div class="mat-container">
+    <div class="mat-two-column grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16">
+      <div class="mat-section-heading lg:col-span-4">
+        <h2 class="mat-h2">Contact <span style="color:#0B5FA8">Us</span></h2>
+      </div>
+      <div class="mat-section-content lg:col-span-8">
+        <p class="mat-contact-line"><strong style="font-family:'Open Sans',sans-serif;color:#0A1A3C">Phone:</strong> <a class="mat-contact-link" href="tel:+919415424942">+91 9415424942</a></p>
+        <p class="mat-contact-line"><strong style="font-family:'Open Sans',sans-serif;color:#0A1A3C">Email:</strong> <a class="mat-contact-link" href="mailto:matheletics@cmseducation.org">matheletics@cmseducation.org</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+/* MATHELETICS — Rules & Regulations.
+   Flat selectors only: the HTML -> Elementor converter discards any rule whose
+   selector contains a space, a combinator or a pseudo-class. Column
+   proportions come from the Tailwind grid classes in the markup, which the
+   converter reads per breakpoint. Inline <span>/<strong> styling is used for
+   runs inside a text widget, which a stylesheet class could not reach. */
+.mat-page-title{background:#0A1A3C;padding:68px 24px}
+.mat-container{width:100%;max-width:1200px;margin:0 auto}
+.mat-page-h1{font-family:'Lora',serif;color:#fff;font-size:48px;line-height:1.15;font-weight:700;margin:0}
+.mat-title-line{width:70px;height:3px;background:#38B6F0;margin-top:24px}
+.mat-section{padding:76px 24px}
+.mat-bg-white{background:#fff}
+.mat-bg-grey{background:#EEF1F5}
+.mat-bg-skyblue{background:#E4F1FB}
+.mat-two-column{align-items:start}
+.mat-h2{font-family:'Lora',serif;font-size:40px;line-height:1.2;font-weight:700;color:#0A1A3C;margin:0}
+.mat-section-content{min-width:0}
+.mat-rule{padding:19px 0;border-bottom:1px solid #D9DEE5}
+.mat-rule-text{font-family:'Carlito',sans-serif;color:#2B3445;font-size:18px;line-height:1.7;margin:0}
+.mat-category-list{list-style:none;padding:0;margin:16px 0}
+.mat-category-card{background:#EEF1F5;border-left:3px solid #0B5FA8;padding:12px 15px}
+.mat-category-label{font-family:'Open Sans',sans-serif;color:#0A1A3C;font-size:14px;font-weight:700;line-height:1.4;margin:0 0 3px}
+.mat-category-text{font-family:'Carlito',sans-serif;color:#2B3445;font-size:16px;line-height:1.5;margin:0}
+.mat-section-intro{margin-bottom:34px}
+
+.mat-guideline{background:#fff;border-left:4px solid #0B5FA8;padding:20px 22px}
+.mat-guideline-text{font-family:'Carlito',sans-serif;color:#2B3445;font-size:17px;line-height:1.7;margin:0}
+.mat-fee-panel{background:#E4F1FB;border-left:4px solid #0B5FA8;padding:24px 28px;margin-bottom:22px}
+.mat-fee-amount{font-family:'Lora',serif;color:#0A1A3C;font-size:30px;font-weight:700;line-height:1.35;margin:0}
+
+.mat-form-item{background:#fff;border:1px solid #D9DEE5;border-left:3px solid #0B5FA8;padding:18px 20px;color:#0A1A3C;font-family:'Open Sans',sans-serif;font-size:15px;font-weight:700;line-height:1.5}
+.mat-contact-line{font-family:'Carlito',sans-serif;color:#2B3445;font-size:18px;line-height:1.7;margin:0 0 16px;padding:0 0 16px;border-bottom:1px solid #D9DEE5}
+.mat-contact-link{color:#0B5FA8;text-decoration:none}
+</style>
+
+<footer class="w-full bg-deepnavy text-white pt-14 lg:pt-20 pb-10" style="background-image:url('images/pattern-math-light.svg');background-repeat:repeat">
+<div class="max-w-[1440px] w-full mx-auto px-5 lg:px-6">
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-[72px] pb-10 lg:pb-14 border-b border-white/10">
+
+<!-- Col 1: Logo + About paragraph -->
+<div>
+<div class="w-[96px] h-[96px] shrink-0 mb-6">
+<img alt="Matheletics – International Mathematics Olympiad, Mathsverse 2026" class="w-full h-full object-contain block" src="images/matheletics-logo.png"/>
+</div>
+<p class="text-[15px] text-gray-300 leading-relaxed max-w-[560px]">
+          Matheletics – Mathsverse 2026, organised by City Montessori School, Gomti Nagar Extension Campus, Lucknow, brings young minds together to explore mathematics through logic, creativity, innovation and collaboration. Inspired by the vision of “Jai Jagat” and the belief that the world is one family, Matheletics encourages students to think beyond numbers, discover new possibilities and learn through shared experiences.
+        </p>
+</div>
+
+<!-- Col 2: Important Links -->
+<div>
+<h4 class="title-sans text-xl font-bold text-grey mb-5 tracking-wide">Important Links</h4>
+<ul class="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-3.5 text-[15px] text-gray-300">
+<li class="flex items-start gap-3">
+<span class="w-1.5 h-1.5 rounded-full bg-grey mt-2.5 flex-shrink-0"></span>
+<a class="hover:text-skyblue transition-colors" href="code.html#home">Home</a>
+</li>
+<li class="flex items-start gap-3">
+<span class="w-1.5 h-1.5 rounded-full bg-grey mt-2.5 flex-shrink-0"></span>
+<a class="hover:text-skyblue transition-colors" href="event-concept.html">Event Concept</a>
+</li>
+<li class="flex items-start gap-3">
+<span class="w-1.5 h-1.5 rounded-full bg-grey mt-2.5 flex-shrink-0"></span>
+<a class="hover:text-skyblue transition-colors" href="host-campus.html">Host Campus</a>
+</li>
+<li class="flex items-start gap-3">
+<span class="w-1.5 h-1.5 rounded-full bg-grey mt-2.5 flex-shrink-0"></span>
+<a class="hover:text-skyblue transition-colors" href="code.html#messages">Messages</a>
+</li>
+<li class="flex items-start gap-3">
+<span class="w-1.5 h-1.5 rounded-full bg-grey mt-2.5 flex-shrink-0"></span>
+
+<a class="hover:text-skyblue transition-colors" href="rules-and-regulations.html">Rules &amp; Regulations</a>
+</li>
+<li class="flex items-start gap-3">
+<span class="w-1.5 h-1.5 rounded-full bg-grey mt-2.5 flex-shrink-0"></span>
+<!-- TODO: point at the Event Schedule page once it is built -->
+<a class="hover:text-skyblue transition-colors" href="#schedule">Event Schedule</a>
+</li>
+<li class="flex items-start gap-3">
+<span class="w-1.5 h-1.5 rounded-full bg-grey mt-2.5 flex-shrink-0"></span>
+<a class="hover:text-skyblue transition-colors" href="code.html#events">Student Engagement Events</a>
+</li>
+<li class="flex items-start gap-3">
+<span class="w-1.5 h-1.5 rounded-full bg-grey mt-2.5 flex-shrink-0"></span>
+<!-- TODO: point at the Glimpses page once it is built -->
+<a class="hover:text-skyblue transition-colors" href="#glimpses">Glimpses</a>
+</li>
+<li class="flex items-start gap-3">
+<span class="w-1.5 h-1.5 rounded-full bg-grey mt-2.5 flex-shrink-0"></span>
+<a class="hover:text-skyblue transition-colors" href="code.html#contact">Contact Us</a>
+</li>
+</ul>
+</div>
+
+</div>
+<div class="pt-8 text-center text-sm text-gray-400">
+      Copyright © 2026 MATHELETICS | Powered by Jai Jagat
+    </div>
+</div>
+</footer>
+
+
+<script>
+    (function () {
+      var toggle = document.getElementById('navToggle');
+      var menu = document.getElementById('mobileNav');
+      if (!toggle || !menu) return;
+      function setOpen(open) {
+        menu.classList.toggle('hidden', !open);
+        toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+      }
+      toggle.addEventListener('click', function () { setOpen(menu.classList.contains('hidden')); });
+      menu.querySelectorAll('[data-mob-toggle]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var panel = btn.parentNode.querySelector('[data-mob-panel]');
+          var open = panel.classList.contains('hidden');
+          panel.classList.toggle('hidden', !open);
+          btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+          var caret = btn.querySelector('svg');
+          if (caret) caret.style.transform = open ? 'rotate(180deg)' : '';
+        });
+      });
+      menu.addEventListener('click', function (e) { if (e.target.tagName === 'A') setOpen(false); });
+      window.addEventListener('resize', function () { if (window.innerWidth >= 1280) setOpen(false); });
+    })();
+  </script>
+</body></html>

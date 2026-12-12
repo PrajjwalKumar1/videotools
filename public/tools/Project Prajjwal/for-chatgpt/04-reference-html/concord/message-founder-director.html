@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+
+<!-- =============================================================
+     MESSAGE PAGE — TEMPLATE
+     Every "message from ..." page uses this file. To make the next one,
+     copy it and change only these five things:
+       1. <title>            — browser tab
+       2. The <h1> in the PAGE TITLE BAR
+       3. The portrait <img> src and alt
+       4. The name and the designation lines
+       5. The message paragraphs
+     Nothing else moves, so every message page matches.
+     ============================================================= -->
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Message from the Founder-Director | CONCORD 2026 – 5th International Football Tournament</title>
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<!-- CMS branding fonts: Lora (main headlines), Open Sans (titles), Carlito (body copy) -->
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;0,700;1,400;1,700&amp;family=Open+Sans:ital,wght@0,400;0,600;0,700;1,400&amp;family=Carlito:ital,wght@0,400;0,700;1,400;1,700&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            royal: '#0B57A8',
+            deepnavy: '#08285A',
+            skyblue: '#4FA8E8',
+            lightsky: '#DCEEFB',
+            beige: '#C9AE86',
+            lightbeige: '#F4ECDD',
+            neutraltext: '#2B3445',
+          },
+          fontFamily: {
+            serif: ['Lora', 'serif'],
+            sans: ['"Open Sans"', 'sans-serif'],
+            body: ['Carlito', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    /* ---- CMS branding typography ----
+       Main headlines .......... Lora Bold
+       Titles / subheads ....... Open Sans Bold
+       Body copy ............... Carlito
+       (colours are the CONCORD palette, unchanged) */
+    body {
+      font-family: 'Carlito', sans-serif;
+      color: #2B3445;
+      background-color: #FFFFFF;
+      margin: 0;
+      padding: 0;
+      -webkit-font-smoothing: antialiased;
+    }
+    .heading-lora { font-family: 'Lora', serif; }
+    .title-sans { font-family: 'Open Sans', sans-serif; }
+    nav a { font-family: 'Open Sans', sans-serif; }
+
+    .body-copy { font-size: 18px; line-height: 1.75; }
+    .lead-copy { font-size: 21px; line-height: 1.65; }
+
+    html { scroll-behavior: smooth; scroll-padding-top: 96px; }
+  </style>
+</head>
+<body class="w-full max-w-[1920px] mx-auto overflow-x-hidden bg-white">
+
+<!-- ==========================================
+     HEADER — identical on every page
+     ========================================== -->
+<header class="w-full bg-white border-b border-gray-100 sticky top-0 z-50">
+<div class="max-w-[1440px] w-full h-[64px] lg:h-[80px] mx-auto px-5 lg:px-6 flex items-center justify-between">
+<div class="flex items-center gap-4 xl:gap-6 min-w-0">
+<div class="flex items-center gap-3 shrink-0">
+<div class="w-10 h-10 lg:w-12 lg:h-12 rounded-full bg-deepnavy flex items-center justify-center text-white font-bold text-xs lg:text-sm border-2 border-beige shadow-sm shrink-0">
+<span class="tracking-tighter">CMS</span>
+</div>
+<div class="hidden sm:flex flex-col min-w-0">
+<span class="font-bold text-deepnavy text-[13px] lg:text-[15px] leading-tight tracking-wide uppercase">City Montessori School</span>
+<span class="text-[11px] lg:text-xs text-royal font-semibold">Station Road Campus, Lucknow</span>
+</div>
+</div>
+<div class="hidden md:block h-8 w-[1px] bg-gray-200 shrink-0"></div>
+<div class="flex items-center gap-2.5 shrink-0">
+<div class="w-9 h-9 lg:w-10 lg:h-10 rounded bg-royal flex items-center justify-center text-white font-serif font-bold text-base lg:text-lg shadow-sm">
+          C
+        </div>
+<div class="flex flex-col">
+<span class="heading-lora text-deepnavy font-bold text-base lg:text-lg leading-none tracking-wider">CONCORD <span class="text-royal">2026</span></span>
+<span class="hidden sm:block text-[11px] text-gray-500 uppercase tracking-widest font-semibold mt-0.5">5th Int'l Football</span>
+</div>
+</div>
+</div>
+<nav class="hidden xl:flex items-center gap-7 2xl:gap-9">
+<a class="text-neutraltext font-semibold text-[15px] 2xl:text-[16px] hover:text-royal transition-colors" href="code.html#home">Home</a>
+<a class="text-neutraltext font-semibold text-[15px] 2xl:text-[16px] hover:text-royal transition-colors" href="code.html#about">About</a>
+<a class="text-neutraltext font-semibold text-[15px] 2xl:text-[16px] hover:text-royal transition-colors" href="code.html#messages">Messages</a>
+<a class="text-neutraltext font-semibold text-[15px] 2xl:text-[16px] hover:text-royal transition-colors" href="code.html#schedule">Schedule</a>
+<a class="text-neutraltext font-semibold text-[15px] 2xl:text-[16px] hover:text-royal transition-colors" href="code.html#registration">Registration</a>
+<a class="text-neutraltext font-semibold text-[15px] 2xl:text-[16px] hover:text-royal transition-colors" href="code.html#glimpses">Glimpses</a>
+<a class="text-neutraltext font-semibold text-[15px] 2xl:text-[16px] hover:text-royal transition-colors" href="code.html#contact">Contact Us</a>
+</nav>
+<button aria-controls="mobileNav" aria-expanded="false" aria-label="Open menu" class="xl:hidden w-11 h-11 -mr-2 flex items-center justify-center text-deepnavy shrink-0" id="navToggle" type="button">
+<svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
+</button>
+</div>
+<nav class="hidden xl:hidden border-t border-gray-100 bg-white px-5 pb-4 pt-2 max-h-[70vh] overflow-y-auto" id="mobileNav">
+<a class="block py-3 border-b border-gray-100 text-neutraltext font-semibold text-[16px]" href="code.html#home">Home</a>
+<a class="block py-3 border-b border-gray-100 text-neutraltext font-semibold text-[16px]" href="code.html#about">About</a>
+<a class="block py-3 border-b border-gray-100 text-neutraltext font-semibold text-[16px]" href="code.html#messages">Messages</a>
+<a class="block py-3 border-b border-gray-100 text-neutraltext font-semibold text-[16px]" href="code.html#schedule">Schedule</a>
+<a class="block py-3 border-b border-gray-100 text-neutraltext font-semibold text-[16px]" href="code.html#registration">Registration</a>
+<a class="block py-3 border-b border-gray-100 text-neutraltext font-semibold text-[16px]" href="code.html#glimpses">Glimpses</a>
+<a class="block py-3 text-neutraltext font-semibold text-[16px]" href="code.html#contact">Contact Us</a>
+</nav>
+</header>
+<script>
+    (function () {
+      var toggle = document.getElementById('navToggle');
+      var menu = document.getElementById('mobileNav');
+      if (!toggle || !menu) return;
+      function setOpen(open) {
+        menu.classList.toggle('hidden', !open);
+        toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+      }
+      toggle.addEventListener('click', function () { setOpen(menu.classList.contains('hidden')); });
+      menu.addEventListener('click', function (e) { if (e.target.tagName === 'A') setOpen(false); });
+      window.addEventListener('resize', function () { if (window.innerWidth >= 1280) setOpen(false); });
+    })();
+  </script>
+
+<!-- ==========================================
+     PAGE TITLE BAR — REUSABLE
+     Only the <h1> changes per page.
+     ========================================== -->
+<section class="w-full bg-deepnavy relative overflow-hidden">
+<div aria-hidden="true" class="absolute -right-24 -top-24 w-[420px] h-[420px] rounded-full bg-royal/30 blur-2xl"></div>
+<div aria-hidden="true" class="absolute inset-x-0 bottom-0 h-1 bg-beige"></div>
+<div class="relative max-w-[1440px] w-full mx-auto px-5 lg:px-6 py-12 md:py-16 lg:py-[72px]">
+<h1 class="heading-lora text-3xl sm:text-4xl lg:text-5xl font-bold text-white tracking-wide">
+        MESSAGE FROM THE FOUNDER-DIRECTOR
+      </h1>
+<div class="w-24 h-1 bg-beige rounded-full mt-5"></div>
+</div>
+</section>
+
+<!-- ==========================================
+     SECTION 1: THE MESSAGE
+     Portrait and name card on the left, message on the right.
+     White.
+     ========================================== -->
+<section class="w-full bg-white py-14 md:py-20 lg:py-[88px]">
+<div class="max-w-[1440px] w-full mx-auto px-5 lg:px-6">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+
+<!-- Portrait + name.
+     The supplied photographs are small 3:4 studio portraits, so the frame is
+     capped at 280px rather than filling the column. -->
+<div class="lg:col-span-3">
+<div class="lg:sticky lg:top-28">
+<div class="w-[220px] sm:w-[260px] lg:w-full lg:max-w-[280px] aspect-[3/4] rounded overflow-hidden border-4 border-white shadow-xl bg-lightsky">
+<img alt="Dr Bharti Gandhi, Founder-Director, City Montessori School" class="w-full h-full object-cover object-top block" src="images/dr-bharti-gandhi.jpg"/>
+</div>
+<div class="mt-5 border-l-4 border-royal pl-4 max-w-[280px]">
+<h2 class="title-sans text-base lg:text-lg font-bold text-deepnavy leading-snug">DR BHARTI GANDHI</h2>
+<p class="text-royal font-semibold text-[15px] leading-snug mt-1">
+            Founder-Director<br/>
+            City Montessori School
+          </p>
+</div>
+</div>
+</div>
+
+<!-- Message -->
+<div class="lg:col-span-9 max-w-[960px]">
+<p class="lead-copy text-deepnavy mb-7">
+        Sport has the unique power to transcend boundaries, nurture discipline, and build bridges of friendship across cultures and nations. CONCORD 2026 stands as a celebration of these timeless values, bringing young minds together through the universal language of football and fostering global understanding, teamwork, and peace.
+      </p>
+<p class="body-copy text-neutraltext mb-7">
+        I extend my heartfelt congratulations to Principal Ms Junu Thakur Bisht, Principal Campus, and the entire Organising Team from CMS Station Road Campus for their vision, dedication, and commitment in conceptualising and preparing this international sporting event. Their efforts reflect the CMS belief in holistic education, where physical excellence, character building, and world unity go hand in hand.
+      </p>
+<div class="bg-lightbeige rounded border-l-4 border-beige p-7 lg:p-8">
+<p class="body-copy text-deepnavy">
+          May CONCORD 2026 inspire every participant to play with integrity, compete with humility, and emerge as responsible global citizens.
+        </p>
+</div>
+</div>
+
+</div>
+</div>
+</section>
+
+<!-- ==========================================
+     FOOTER — identical on every page
+     ========================================== -->
+<footer class="w-full bg-deepnavy text-white pt-14 lg:pt-20 pb-10">
+<div class="max-w-[1440px] w-full mx-auto px-5 lg:px-6">
+<div class="grid grid-cols-1 md:grid-cols-3 gap-10 lg:gap-[48px] pb-10 lg:pb-14 border-b border-white/10">
+<div>
+<div class="flex items-center gap-3.5 mb-5">
+<div class="w-11 h-11 rounded-full bg-royal flex items-center justify-center text-white font-bold text-sm border border-beige shadow-xs">
+            CMS
+          </div>
+<div>
+<span class="heading-lora text-xl lg:text-2xl font-bold text-white tracking-wider block">CONCORD <span class="text-skyblue">2026</span></span>
+<span class="text-[11px] text-gray-300 uppercase tracking-widest block font-medium">Station Road Campus, Lucknow</span>
+</div>
+</div>
+<p class="text-[15px] text-gray-300 leading-relaxed">
+          City Montessori School Station Road Campus proudly presents CONCORD 2026, nurturing world unity, leadership, and athletic excellence through international school football.
+        </p>
+</div>
+<div>
+<h4 class="title-sans text-xl font-bold text-beige mb-5 tracking-wide">Contact Details</h4>
+<p class="text-[15px] text-gray-300 leading-relaxed mb-3">
+<strong class="text-white">CMS Station Road Campus</strong><br/>
+          Station Road, Husainganj, Lucknow, UP – 226001, India
+        </p>
+<p class="text-[15px] text-gray-300 leading-relaxed">
+<strong class="text-white">Phone:</strong> +91 (522) 263-7233 / 263-8455<br/>
+<strong class="text-white">Email:</strong> concord@cmseducation.org
+        </p>
+</div>
+<div>
+<h4 class="title-sans text-xl font-bold text-beige mb-5 tracking-wide">Important Links</h4>
+<ul class="space-y-2.5 text-[15px] text-gray-300">
+<li><a class="hover:text-skyblue transition-colors" href="code.html#home">Home</a></li>
+<li><a class="hover:text-skyblue transition-colors" href="code.html#about">About CONCORD 2026</a></li>
+<li><a class="hover:text-skyblue transition-colors" href="code.html#messages">Managing Director's Message</a></li>
+<li><a class="hover:text-skyblue transition-colors" href="code.html#glimpses">Tournament Schedule &amp; Highlights</a></li>
+<li><a class="hover:text-skyblue transition-colors" href="code.html#contact">Venue &amp; Contact Us</a></li>
+</ul>
+</div>
+</div>
+<div class="pt-8 text-center text-sm text-gray-400">
+      Copyright © 2026 CONCORD | Powered by Jai Jagat
+    </div>
+</div>
+</footer>
+
+</body></html>
