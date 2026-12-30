@@ -3,18 +3,18 @@
 // so a shared link works and the visitor never sees the index.
 
 import { NextResponse, type NextRequest } from "next/server";
-import { ACCESS_COOKIE, ACCESS_MAX_AGE, accessToken, hasAccess, toolsPassword } from "@/lib/tools-access";
+import { ACCESS_COOKIE, accessToken, hasAccess, toolsPassword } from "@/lib/tools-access";
 
 const UNLOCK_PATH = "/tools-unlock";
 const OPEN_PATHS = new Set([UNLOCK_PATH, "/api/tools/login"]);
 
+// Session cookie only: the browser keeps it in memory and forgets it on close.
 function remember(res: NextResponse, token: string) {
   res.cookies.set(ACCESS_COOKIE, token, {
     path: "/",
     httpOnly: true,
     sameSite: "lax",
     secure: process.env.NODE_ENV === "production",
-    maxAge: ACCESS_MAX_AGE,
   });
 }
 
@@ -38,12 +38,7 @@ export async function middleware(req: NextRequest) {
   const pathname = safeDecode(req.nextUrl.pathname);
 
   if (OPEN_PATHS.has(pathname) || isToolPage(pathname)) return NextResponse.next();
-  if (await hasAccess(req.headers.get("cookie"), password)) {
-    // Keep the saved login: renew the cookie on every visit so it never runs out.
-    const res = NextResponse.next();
-    remember(res, await accessToken(password));
-    return res;
-  }
+  if (await hasAccess(req.headers.get("cookie"), password)) return NextResponse.next();
 
   // A valid link from before this change carried ?k=; accept it once, then clean the URL.
   const key = req.nextUrl.searchParams.get("k");

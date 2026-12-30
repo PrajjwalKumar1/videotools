@@ -7,9 +7,6 @@
 
 export const ACCESS_COOKIE = "tools_access";
 
-/** The cookie lasts 400 days (the browser maximum) and is renewed on every visit. */
-export const ACCESS_MAX_AGE = 60 * 60 * 24 * 400;
-
 const encoder = new TextEncoder();
 const SCOPE = "tools-hub";
 
