@@ -907,7 +907,7 @@ const A = {
     if (c.pinned) { M.cols.splice(M.cols.indexOf(c), 1); let k = 0; while (k < M.cols.length && M.cols[k].pinned) k++; M.cols.splice(k, 0, c); } }); },
   mRename: el => { closeMenu(); renameCol(el.dataset.id); },
   mHide: el => { closeMenu(); commit(() => { colById(el.dataset.id).visible = false; }); },
-  lookup: () => openLookup(), lkPick: el => $('#lkf-' + el.dataset.s)?.click(), lkCsv: () => lkDownload(),
+  lookup: () => openLookup(), lkPick: el => $('#lkf-' + el.dataset.s)?.click(), lkCsv: el => lkDownload(el.dataset.w),
 };
 document.addEventListener('click', e => {
   if (!e.target.closest('#menu')) closeMenu();
@@ -1033,11 +1033,11 @@ function lkStats() {
   if (!keyPair) return res;
   const bKeys = B.rows.map(r => lkKey(r[keyPair.j])), bSet = new Set(bKeys.filter(Boolean));
   const aKeys = A.rows.map(r => lkKey(r[keyPair.i])), aSet = new Set(aKeys.filter(Boolean));
-  let matched = 0, blank = 0; const unmatched = [];
-  aKeys.forEach((k, idx) => { if (!k) blank++; else if (bSet.has(k)) matched++; else unmatched.push(idx); });
+  let matched = 0, blank = 0; const unmatched = [], matchedIdx = [];
+  aKeys.forEach((k, idx) => { if (!k) blank++; else if (bSet.has(k)) { matched++; matchedIdx.push(idx); } else unmatched.push(idx); });
   const bSeen = new Set();
   bKeys.forEach(k => { if (k && aSet.has(k)) bSeen.add(k); });
-  res.matched = matched; res.blank = blank; res.unmatched = unmatched;
+  res.matched = matched; res.blank = blank; res.unmatched = unmatched; res.matchedIdx = matchedIdx;
   res.matchedPct = res.total ? matched / res.total * 100 : 0;
   res.unmatchedPct = res.total ? unmatched.length / res.total * 100 : 0;
   res.bMatched = bSeen.size; res.bMatchedPct = bSet.size ? bSeen.size / bSet.size * 100 : 0;
@@ -1105,6 +1105,12 @@ function renderLookup() {
   }).join('');
   html += '</div>';
 
+  if (st.matchedIdx) {
+    html += `<div class="row" style="margin-top:14px"><b style="font-size:15px">Download rows</b>
+      <button class="btn sm" data-act="lkCsv" data-w="matched">⬇ Rows found (${st.matched.toLocaleString()})</button>
+      <button class="btn sm" data-act="lkCsv" data-w="unmatched">⬇ Missing persons (${st.unmatched.length.toLocaleString()})</button></div>`;
+  }
+
   if (st.per && st.per.length) {
     html += `<h3 style="margin:16px 0 2px;font-size:15px">Column match</h3>
       <div class="lk-scroll"><table class="stt"><thead><tr><th>First column</th><th>Second column</th><th>Values checked</th><th>Found</th><th>Match</th></tr></thead><tbody>
@@ -1114,19 +1120,21 @@ function renderLookup() {
   if (st.unmatched && st.unmatched.length) {
     const show = st.unmatched.slice(0, 200), heads = A.headers;
     html += `<h3 style="margin:16px 0 2px;font-size:15px">Rows not found in the second sheet (${st.unmatched.length.toLocaleString()})</h3>
-      <div class="row" style="margin:6px 0"><button class="btn sm" data-act="lkCsv">Download these rows (CSV)</button><span class="sub">${st.unmatched.length > 200 ? 'Showing first 200 rows' : ''}</span></div>
+      <div class="row" style="margin:6px 0"><button class="btn sm" data-act="lkCsv" data-w="unmatched">Download missing persons (CSV)</button><span class="sub">${st.unmatched.length > 200 ? 'Showing first 200 rows' : ''}</span></div>
       <div class="lk-scroll"><table class="stt"><thead><tr>${heads.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>
       ${show.map(idx => `<tr>${heads.map((_, c) => `<td>${esc(cleanVal(A.rows[idx][c]))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
   }
   wrap.innerHTML = html;
 }
-function lkDownload() {
+function lkDownload(kind) {
   if (!LK || !LK.a || !LK.b) return;
   const A = lkSheet('a'), st = lkStats();
-  if (!st.unmatched || !st.unmatched.length) return toast('Every row matched');
-  const aoa = [A.headers, ...st.unmatched.map(idx => A.headers.map((_, c) => cleanVal(A.rows[idx][c])))];
+  const found = kind === 'matched';
+  const idxs = found ? st.matchedIdx : st.unmatched;
+  if (!idxs || !idxs.length) return toast(found ? 'No rows matched' : 'Every row matched');
+  const aoa = [A.headers, ...idxs.map(idx => A.headers.map((_, c) => cleanVal(A.rows[idx][c])))];
   const csv = aoa.map(r => r.map(x => { const s = String(x ?? ''); return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }).join(',')).join('\r\n');
-  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' })); a.download = 'not_matched_rows.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' })); a.download = found ? 'rows_found.csv' : 'missing_persons.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }
 
 /* ============ Init ============ */
