@@ -74,14 +74,26 @@ mark{background:#fde047;color:#222;border-radius:3px;padding:0 1px}
 a.wa{display:inline-block;background:#25d366;color:#073b1d;font-weight:600;padding:2px 12px;border-radius:99px;text-decoration:none;font-size:12px}a.wa:hover{filter:brightness(1.08)}tr.fz td{position:sticky;background:var(--ac2);z-index:2;font-weight:600}tr.fz td.pin,tr.fz td.rn{z-index:3}tbody tr.fz:hover td{background:var(--ac2)}
 a.wa.done{background:var(--ac2);color:var(--tx)}.prog{height:8px;border-radius:9px;background:var(--hd);overflow:hidden;margin:10px 0}.prog i{display:block;height:100%;background:#25d366}
 th.wath .in2{display:flex;flex-direction:column;gap:4px}th.wath input{width:100%;font-weight:400;padding:4px 8px;font-size:12px}th.wath small{color:var(--mut);font-weight:400;overflow:hidden;text-overflow:ellipsis}
-@media(max-width:760px){main{padding:14px 10px}header{padding:10px 12px}.mrow{grid-template-columns:20px 20px 1fr}.mrow>:nth-child(4),.mrow>:nth-child(5){grid-column:1/-1}.tb input[type=text]{min-width:0;flex:1}}
+.mb.wide{max-width:1020px}
+.lk-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.lk-box{border:1px dashed var(--bd);border-radius:12px;padding:14px;background:var(--zb)}
+.lk-box.has{border-style:solid}
+.lk-file{margin-top:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.lk-map{max-height:220px;overflow:auto;border:1px solid var(--bd);border-radius:10px;margin-top:8px}
+.lk-mrow{display:grid;grid-template-columns:1fr 1fr 130px;gap:8px;align-items:center;padding:5px 8px;border-bottom:1px solid var(--bd)}
+.lk-mrow:last-child{border-bottom:0}
+.lk-mrow.lk-head{position:sticky;top:0;background:var(--hd);font-weight:600;font-size:12px;color:var(--mut)}
+.lk-mrow select{width:100%}
+.lk-scroll{max-height:260px;overflow:auto;border:1px solid var(--bd);border-radius:10px;margin-top:6px}
+.lk-scroll table{width:100%}
+@media(max-width:760px){main{padding:14px 10px}header{padding:10px 12px}.mrow{grid-template-columns:20px 20px 1fr}.mrow>:nth-child(4),.mrow>:nth-child(5){grid-column:1/-1}.tb input[type=text]{min-width:0;flex:1}.lk-grid{grid-template-columns:1fr}.lk-mrow{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body>
 <header>
   <div class="logo"><i>▦</i>Master Sheet Builder</div>
   <div class="steps" id="steps"></div>
-  <div class="hb"><button class="btn" data-act="theme" title="Dark / Light mode">◐ Theme</button><button class="btn d" data-act="reset" title="Sab kuch reset karo">Reset everything</button></div>
+  <div class="hb"><button class="btn" data-act="lookup" title="Match two sheets">🔍 Look up</button><button class="btn" data-act="theme" title="Dark / Light mode">◐ Theme</button><button class="btn d" data-act="reset" title="Sab kuch reset karo">Reset everything</button></div>
 </header>
 <main>
   <section id="s1">
@@ -895,6 +907,7 @@ const A = {
     if (c.pinned) { M.cols.splice(M.cols.indexOf(c), 1); let k = 0; while (k < M.cols.length && M.cols[k].pinned) k++; M.cols.splice(k, 0, c); } }); },
   mRename: el => { closeMenu(); renameCol(el.dataset.id); },
   mHide: el => { closeMenu(); commit(() => { colById(el.dataset.id).visible = false; }); },
+  lookup: () => openLookup(), lkPick: el => $('#lkf-' + el.dataset.s)?.click(), lkCsv: () => lkDownload(),
 };
 document.addEventListener('click', e => {
   if (!e.target.closest('#menu')) closeMenu();
@@ -925,6 +938,15 @@ document.addEventListener('change', e => {
   if (t.id === 'empHl') { V.emptyHl = t.checked; renderTable(); }
   if (t.id === 'fi') { addFiles(t.files); t.value = ''; }
   if (t.id === 'jv') { V.junk = t.value; V.page = 1; dirty = true; renderAll(); }
+  if (t.dataset.lk) { lkAdd(t.dataset.lk, t.files[0]); t.value = ''; }
+  if (t.dataset.lksheet) { LK[t.dataset.lksheet].si = +t.value; lkAutoMap(); renderLookup(); }
+  if (t.dataset.lkmap !== undefined) {
+    const i = +t.dataset.lkmap;
+    if (t.value === '') { delete LK.map[i]; if (LK.key === i) LK.key = Object.keys(LK.map).length ? +Object.keys(LK.map)[0] : null; }
+    else { LK.map[i] = +t.value; if (LK.key === null || LK.key === undefined) LK.key = i; }
+    renderLookup();
+  }
+  if (t.dataset.lkkey !== undefined) { LK.key = +t.dataset.lkkey; renderLookup(); }
 });
 document.addEventListener('input', e => {            // group link typed in the column header -> update every WhatsApp button
   if (!e.target.classList || !e.target.classList.contains('wa-link')) return;
@@ -944,6 +966,168 @@ const drop = $('#drop');
 drop.addEventListener('drop', e => addFiles(e.dataTransfer.files));
 window.addEventListener('dragover', e => { if (!e.target.closest?.('.mrow')) e.preventDefault(); });
 window.addEventListener('drop', e => { if (!e.target.closest?.('.mrow')) e.preventDefault(); });
+
+/* ============ Look up: match two sheets ============ */
+let LK = null;                                          // { a, b } = loaded files, map = { A col -> B col }, key = A col used to match rows
+const fmtPct = p => (Math.round(p * 10) / 10).toFixed(1) + '%';
+const lkKey = v => {                                    // one comparable form per value: email, phone, or letters+digits
+  const s = String(v ?? '').normalize('NFKC').toLowerCase().replace(/\s+/g, ' ').trim();
+  if (!s) return '';
+  if (/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(s)) return 'e:' + s;
+  const d = s.replace(/\D/g, '');
+  if (/^[+\d\s\-().]+$/.test(s) && d.length >= 7) return 'p:' + d.slice(-10);
+  const n = s.replace(/[^\p{L}\p{N}]/gu, '');
+  return n ? 't:' + n : '';
+};
+function lkSheet(side) {
+  const x = LK && LK[side]; if (!x) return null;
+  return x.sheets[Math.min(x.si, x.sheets.length - 1)];
+}
+function lkColVals(sh, i, lim = 600) {
+  const out = [];
+  for (const r of sh.rows) { const k = lkKey(r[i]); if (k) out.push(k); if (out.length >= lim) break; }
+  return out;
+}
+function lkCompare(ha, hb, va, vb) {                    // header similarity + value overlap
+  const na = norm(ha), nb = norm(hb);
+  let hs = 0;
+  if (na && na === nb) hs = 1;
+  else if (na && nb && (na.includes(nb) || nb.includes(na))) hs = 0.7;
+  else if (SYN.some(g => g.includes(na) && g.includes(nb))) hs = 0.9;
+  const sa = new Set(va), sb = new Set(vb);
+  let ov = 0;
+  if (sa.size && sb.size) { let hit = 0; for (const x of sa) if (sb.has(x)) hit++; ov = hit / Math.min(sa.size, sb.size); }
+  return { hs, ov, score: hs * 0.45 + ov * 0.55 };
+}
+function lkAutoMap() {
+  const A = lkSheet('a'), B = lkSheet('b');
+  const va = A.headers.map((_, i) => lkColVals(A, i)), vb = B.headers.map((_, j) => lkColVals(B, j));
+  const pairs = [];
+  for (let i = 0; i < A.headers.length; i++) for (let j = 0; j < B.headers.length; j++)
+    pairs.push({ i, j, ...lkCompare(A.headers[i], B.headers[j], va[i], vb[j]) });
+  pairs.sort((x, y) => y.score - x.score);
+  const map = {}, usedB = new Set();
+  for (const p of pairs) {
+    if (map[p.i] !== undefined || usedB.has(p.j)) continue;
+    if (p.score < 0.32 || (p.hs === 0 && p.ov < 0.2)) continue;
+    map[p.i] = p.j; usedB.add(p.j);
+  }
+  // Row key: the mapped column with the best value overlap and the most unique values.
+  let key = null;
+  for (const i in map) {
+    const j = map[i], c = lkCompare(A.headers[i], B.headers[j], va[i], vb[j]);
+    const sa = new Set(va[i]), sb = new Set(vb[j]);
+    const uniq = sa.size && sb.size ? Math.min(sa.size / Math.max(1, va[i].length), sb.size / Math.max(1, vb[j].length)) : 0;
+    const n1 = norm(A.headers[i]);
+    const idLike = (SYN[0].includes(n1) || SYN[1].includes(n1) || SYN[2].includes(n1) || SYN[6].includes(n1)) ? 0.1 : 0;
+    const score = c.ov * 0.7 + uniq * 0.2 + idLike;
+    if (!key || score > key.score) key = { i: +i, score };
+  }
+  LK.map = map; LK.key = key ? key.i : null;
+}
+function lkStats() {
+  const A = lkSheet('a'), B = lkSheet('b');
+  const pairs = Object.keys(LK.map).map(i => ({ i: +i, j: LK.map[i] })).filter(p => p.j >= 0 && p.j < B.headers.length).sort((x, y) => x.i - y.i);
+  const keyPair = pairs.find(p => p.i === LK.key) || pairs[0] || null;
+  const res = { pairs, keyPair, total: A.rows.length, bTotal: B.rows.length };
+  if (!keyPair) return res;
+  const bKeys = B.rows.map(r => lkKey(r[keyPair.j])), bSet = new Set(bKeys.filter(Boolean));
+  const aKeys = A.rows.map(r => lkKey(r[keyPair.i])), aSet = new Set(aKeys.filter(Boolean));
+  let matched = 0, blank = 0; const unmatched = [];
+  aKeys.forEach((k, idx) => { if (!k) blank++; else if (bSet.has(k)) matched++; else unmatched.push(idx); });
+  const bSeen = new Set();
+  bKeys.forEach(k => { if (k && aSet.has(k)) bSeen.add(k); });
+  res.matched = matched; res.blank = blank; res.unmatched = unmatched;
+  res.matchedPct = res.total ? matched / res.total * 100 : 0;
+  res.unmatchedPct = res.total ? unmatched.length / res.total * 100 : 0;
+  res.bMatched = bSeen.size; res.bMatchedPct = bSet.size ? bSeen.size / bSet.size * 100 : 0;
+  res.per = pairs.map(p => {
+    const bs = new Set(); B.rows.forEach(r => { const k = lkKey(r[p.j]); if (k) bs.add(k); });
+    let cnt = 0, found = 0;
+    A.rows.forEach(r => { const k = lkKey(r[p.i]); if (!k) return; cnt++; if (bs.has(k)) found++; });
+    return { ...p, ha: A.headers[p.i], hb: B.headers[p.j], cnt, found, pct: cnt ? found / cnt * 100 : 0 };
+  });
+  return res;
+}
+function openLookup() {
+  LK = { a: null, b: null, map: {}, key: null };
+  modal('<div id="lk"></div>');
+  $('#modal .mb').classList.add('wide');
+  renderLookup();
+}
+async function lkAdd(side, file) {
+  if (!file) return;
+  if (!/\.(csv|xlsx|xls)$/i.test(file.name)) return toast('Only .csv, .xlsx and .xls files are supported', 3500);
+  busy(true, 'Reading ' + file.name + '…'); await tick();
+  try { LK[side] = { name: file.name, sheets: (await parseFile(file)).sheets, si: 0 }; }
+  catch (e) { busy(false); return toast(`Could not read "${file.name}": ${e.message || 'corrupt file'}`, 4500); }
+  busy(false);
+  if (LK.a && LK.b) lkAutoMap(); else { LK.map = {}; LK.key = null; }
+  renderLookup();
+}
+function renderLookup() {
+  const wrap = $('#lk'); if (!wrap || !LK) return;
+  const box = (side, title, hint) => {
+    const x = LK[side];
+    return `<div class="lk-box ${x ? 'has' : ''}"><b>${title}</b><p class="sub">${hint}</p>
+      <input type="file" class="hide" id="lkf-${side}" accept=".csv,.xlsx,.xls" data-lk="${side}">
+      <button class="btn ${x ? '' : 'p'}" data-act="lkPick" data-s="${side}">${x ? 'Change file' : 'Choose file'}</button>
+      ${x ? `<div class="lk-file"><span class="tag">${esc(x.name)}</span>${x.sheets.length > 1
+        ? `<select data-lksheet="${side}">${x.sheets.map((s, i) => `<option value="${i}" ${i === x.si ? 'selected' : ''}>${esc(s.name)} · ${s.rows.length.toLocaleString()} rows</option>`).join('')}</select>`
+        : `<span class="sub">${x.sheets[0].rows.length.toLocaleString()} rows · ${x.sheets[0].headers.length} columns</span>`}</div>` : ''}
+    </div>`;
+  };
+  let html = `<div class="row"><h3 style="flex:1;margin:0">🔍 Look up — match two sheets</h3><button class="btn sm" data-close>Close</button></div>
+    <p class="sub" style="margin-top:6px">Put rows in the first sheet and the reference rows in the second sheet. Columns are matched automatically by header names and by the values inside them.</p>
+    <div class="lk-grid">${box('a', 'First sheet', 'Rows you want to check')}${box('b', 'Second sheet', 'Reference sheet to match against')}</div>`;
+  if (!(LK.a && LK.b)) { html += '<p class="sub" style="margin-top:14px">Pick both files to see the match.</p>'; wrap.innerHTML = html; return; }
+
+  const A = lkSheet('a'), B = lkSheet('b'), st = lkStats();
+  html += `<div class="grid3" style="margin-top:16px">
+    <div class="stat"><b>${st.total.toLocaleString()}</b><span>Rows in first sheet</span></div>
+    <div class="stat"><b>${(st.matched ?? 0).toLocaleString()}</b><span>Matched · ${fmtPct(st.matchedPct ?? 0)}</span></div>
+    <div class="stat"><b>${(st.unmatched ? st.unmatched.length : 0).toLocaleString()}</b><span>Not matched · ${fmtPct(st.unmatchedPct ?? 0)}</span></div>
+    <div class="stat"><b>${(st.blank ?? 0).toLocaleString()}</b><span>Empty key (skipped)</span></div>
+    <div class="stat"><b>${st.bTotal.toLocaleString()}</b><span>Rows in second sheet</span></div>
+    <div class="stat"><b>${(st.bMatched ?? 0).toLocaleString()}</b><span>Second sheet found · ${fmtPct(st.bMatchedPct ?? 0)}</span></div>
+  </div>`;
+
+  html += `<h3 style="margin:16px 0 2px;font-size:15px">Column mapping</h3>
+    <p class="sub" style="margin:0">Detected automatically. Change any column by hand. "Key" is the column used to match rows.</p>
+    ${st.keyPair ? '' : '<p class="err">No matching columns were found. Choose the columns by hand below.</p>'}
+    <div class="lk-map"><div class="lk-mrow lk-head"><span>First sheet column</span><span>Second sheet column</span><span>Match / key</span></div>`;
+  html += A.headers.map((h, i) => {
+    const cur = LK.map[i];
+    const opts = '<option value="">— not compared —</option>' + B.headers.map((bh, j) => `<option value="${j}" ${cur === j ? 'selected' : ''}>${esc(bh)}</option>`).join('');
+    const info = st.per ? st.per.find(p => p.i === i) : null;
+    return `<div class="lk-mrow"><span title="${esc(h)}">${esc(h)}</span><select data-lkmap="${i}">${opts}</select>
+      <span>${info ? `${fmtPct(info.pct)} <label style="white-space:nowrap"><input type="radio" name="lkkey" data-lkkey="${i}" ${LK.key === i ? 'checked' : ''}> key</label>` : ''}</span></div>`;
+  }).join('');
+  html += '</div>';
+
+  if (st.per && st.per.length) {
+    html += `<h3 style="margin:16px 0 2px;font-size:15px">Column match</h3>
+      <div class="lk-scroll"><table class="stt"><thead><tr><th>First column</th><th>Second column</th><th>Values checked</th><th>Found</th><th>Match</th></tr></thead><tbody>
+      ${st.per.map(p => `<tr><td>${esc(p.ha)}</td><td>${esc(p.hb)}</td><td>${p.cnt.toLocaleString()}</td><td>${p.found.toLocaleString()}</td><td>${fmtPct(p.pct)}</td></tr>`).join('')}</tbody></table></div>`;
+  }
+
+  if (st.unmatched && st.unmatched.length) {
+    const show = st.unmatched.slice(0, 200), heads = A.headers;
+    html += `<h3 style="margin:16px 0 2px;font-size:15px">Rows not found in the second sheet (${st.unmatched.length.toLocaleString()})</h3>
+      <div class="row" style="margin:6px 0"><button class="btn sm" data-act="lkCsv">Download these rows (CSV)</button><span class="sub">${st.unmatched.length > 200 ? 'Showing first 200 rows' : ''}</span></div>
+      <div class="lk-scroll"><table class="stt"><thead><tr>${heads.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>
+      ${show.map(idx => `<tr>${heads.map((_, c) => `<td>${esc(cleanVal(A.rows[idx][c]))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  }
+  wrap.innerHTML = html;
+}
+function lkDownload() {
+  if (!LK || !LK.a || !LK.b) return;
+  const A = lkSheet('a'), st = lkStats();
+  if (!st.unmatched || !st.unmatched.length) return toast('Every row matched');
+  const aoa = [A.headers, ...st.unmatched.map(idx => A.headers.map((_, c) => cleanVal(A.rows[idx][c])))];
+  const csv = aoa.map(r => r.map(x => { const s = String(x ?? ''); return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }).join(',')).join('\r\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' })); a.download = 'not_matched_rows.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
 
 /* ============ Init ============ */
 if (typeof XLSX === 'undefined') toast('SheetJS could not load. Check your internet connection and reload.', 8000);
