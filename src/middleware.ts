@@ -53,12 +53,26 @@ export async function middleware(req: NextRequest) {
     }
   }
 
+  // The root goes to the /tools landing page.
+  if (pathname === "/") {
+    const landing = req.nextUrl.clone();
+    landing.pathname = "/tools";
+    landing.search = "";
+    return NextResponse.redirect(landing);
+  }
+
+  // The /tools landing page shows the lock page at the same URL.
+  if (pathname === "/tools" || pathname === "/tools/" || pathname === "/tools/index.html") {
+    const lock = req.nextUrl.clone();
+    lock.pathname = UNLOCK_PATH;
+    lock.search = "";
+    return NextResponse.rewrite(lock);
+  }
+
   const unlock = req.nextUrl.clone();
   unlock.pathname = UNLOCK_PATH;
   unlock.search = "";
-  if (pathname !== "/" && pathname !== "/tools" && pathname !== "/tools/index.html") {
-    unlock.searchParams.set("next", req.nextUrl.pathname + req.nextUrl.search);
-  }
+  unlock.searchParams.set("next", req.nextUrl.pathname + req.nextUrl.search);
   return NextResponse.redirect(unlock);
 }
 
