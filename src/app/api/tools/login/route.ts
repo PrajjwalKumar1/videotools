@@ -2,7 +2,7 @@
 
 import { NextResponse } from "next/server";
 import { ApiError, handle, readJson } from "@/lib/api";
-import { ACCESS_COOKIE, accessToken, isLocked, passwordMatches } from "@/lib/tools-access";
+import { ACCESS_COOKIE, ACCESS_MAX_AGE, accessToken, isLocked, passwordMatches } from "@/lib/tools-access";
 
 export const POST = handle(async (req) => {
   if (!isLocked()) throw new ApiError(400, "No password is set. Add TOOLS_PASSWORD to the environment first.");
@@ -17,7 +17,7 @@ export const POST = handle(async (req) => {
     httpOnly: true,
     sameSite: "lax",
     secure: process.env.NODE_ENV === "production",
-    maxAge: 60 * 60 * 24 * 30,
+    maxAge: ACCESS_MAX_AGE,
   });
   return res;
 });
