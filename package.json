@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
+    "deploy:pack": "node scripts/prepare-deploy.mjs",
     "postinstall": "node scripts/ensure-ffmpeg.mjs"
   },
   "dependencies": {

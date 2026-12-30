@@ -1,0 +1,67 @@
+// The whole site is private: /, the Auto Transcribe app, its APIs and the /tools
+// hub need the password. Tool pages under /tools/<tool>/ open by their own link,
+// so a shared link works and the visitor never sees the index.
+
+import { NextResponse, type NextRequest } from "next/server";
+import { ACCESS_COOKIE, accessToken, hasAccess, toolsPassword } from "@/lib/tools-access";
+
+const UNLOCK_PATH = "/tools-unlock";
+const OPEN_PATHS = new Set([UNLOCK_PATH, "/api/tools/login"]);
+
+function remember(res: NextResponse, token: string) {
+  res.cookies.set(ACCESS_COOKIE, token, {
+    path: "/",
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    maxAge: 60 * 60 * 24 * 365,
+  });
+}
+
+function safeDecode(pathname: string): string {
+  try {
+    return decodeURIComponent(pathname);
+  } catch {
+    return pathname;
+  }
+}
+
+/** True for a single tool page or its files, not for the /tools index. */
+function isToolPage(pathname: string): boolean {
+  if (!pathname.startsWith("/tools/")) return false;
+  const rest = pathname.slice("/tools/".length);
+  return rest.length > 0 && rest !== "index.html";
+}
+
+export async function middleware(req: NextRequest) {
+  const password = toolsPassword();
+  const pathname = safeDecode(req.nextUrl.pathname);
+
+  if (OPEN_PATHS.has(pathname) || isToolPage(pathname)) return NextResponse.next();
+  if (await hasAccess(req.headers.get("cookie"), password)) return NextResponse.next();
+
+  // A valid link from before this change carried ?k=; accept it once, then clean the URL.
+  const key = req.nextUrl.searchParams.get("k");
+  if (password && key) {
+    const expected = await accessToken(password);
+    if (key === expected) {
+      const clean = req.nextUrl.clone();
+      clean.searchParams.delete("k");
+      const res = NextResponse.redirect(clean);
+      remember(res, expected);
+      return res;
+    }
+  }
+
+  const unlock = req.nextUrl.clone();
+  unlock.pathname = UNLOCK_PATH;
+  unlock.search = "";
+  if (pathname !== "/" && pathname !== "/tools" && pathname !== "/tools/index.html") {
+    unlock.searchParams.set("next", req.nextUrl.pathname + req.nextUrl.search);
+  }
+  return NextResponse.redirect(unlock);
+}
+
+export const config = {
+  matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"],
+};

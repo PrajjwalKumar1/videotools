@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Master Sheet Builder</title>
 <style>
-:root{--bg:#f5f6fb;--card:#fff;--tx:#1b1f3a;--mut:#6b7090;--bd:#e3e5f0;--ac:#4f46e5;--ac2:#eef0ff;--acx:#fff;--hd:#f0f1fa;--zb:#fafbff;--hv:#eceeff;--emp:#fff1c9;--dg:#dc2626;--sh:0 6px 24px rgba(40,40,100,.08);--r:14px}
-[data-theme=dark]{--bg:#0f1220;--card:#181c30;--tx:#e8eaf7;--mut:#9aa0c4;--bd:#2a2f4a;--ac:#818cf8;--ac2:#252a4d;--acx:#0f1220;--hd:#1f2440;--zb:#1b1f36;--hv:#262c52;--emp:#4a3d12;--sh:0 6px 24px rgba(0,0,0,.45)}
+:root{--bg:#f5f6fb;--card:#fff;--tx:#1b1f3a;--mut:#6b7090;--bd:#e3e5f0;--ac:#4f46e5;--ac2:#eef0ff;--acx:#fff;--hd:#f0f1fa;--zb:#fafbff;--hv:#eceeff;--emp:#fff1c9;--dg:#dc2626;--sh:0 6px 24px rgba(40,40,100,.08);--r:14px;--jk:#ffe3e6}
+[data-theme=dark]{--bg:#0f1220;--card:#181c30;--tx:#e8eaf7;--mut:#9aa0c4;--bd:#2a2f4a;--ac:#818cf8;--ac2:#252a4d;--acx:#0f1220;--hd:#1f2440;--zb:#1b1f36;--hv:#262c52;--emp:#4a3d12;--sh:0 6px 24px rgba(0,0,0,.45);--jk:#4a1d28}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 Inter,"Noto Sans Devanagari","Segoe UI",system-ui,sans-serif}
 button,input,select{font:inherit;color:inherit}
@@ -57,6 +57,7 @@ td.rn{position:sticky;left:0;z-index:2;background:inherit;color:var(--mut);text-
 td.rn .x{display:none;border:0;background:transparent;color:var(--dg);cursor:pointer;padding:0}td.rn:hover .x{display:inline}td.rn:hover .n{display:none}
 td.n{text-align:right;font-variant-numeric:tabular-nums}td.emp{background:var(--emp)}
 td input{width:100%;border:0;background:var(--card);padding:0;margin:0;outline:2px solid var(--ac)}
+tbody tr.junk,tbody tr.junk:hover{background:var(--jk)}
 mark{background:#fde047;color:#222;border-radius:3px;padding:0 1px}
 .pg{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:10px;color:var(--mut)}
 #mask,#modal{position:fixed;inset:0}
@@ -122,6 +123,7 @@ th.wath .in2{display:flex;flex-direction:column;gap:4px}th.wath input{width:100%
         <button class="btn" data-act="addRow">+ Row</button>
         <button class="btn" data-step="2">Edit mapping</button><button class="btn" data-act="cols">Columns</button>
         <button class="btn" data-act="clean">Clean data</button>
+        <button class="btn" data-act="junk" title="Hide dummy phone numbers / emails">🧹 Junk filter</button><select id="jv" title="Which rows to show"><option value="hide">Junk rows: hidden</option><option value="only">Junk rows: only junk</option><option value="all">Junk rows: show all</option></select>
         <button class="btn" data-act="stats">Statistics</button>
         <label class="row" style="gap:5px"><input type="checkbox" id="empHl"> Highlight empty</label>
         <span class="sp"></span>
@@ -177,7 +179,7 @@ function load() {
   try {
     document.documentElement.dataset.theme = localStorage.getItem('msb_theme') || 'light';
     const d = JSON.parse(localStorage.getItem('msb_data') || 'null');
-    if (d && d.M) { M = d.M; ensureWA(); S.step = 3; uid = M.rows.reduce((a, r) => Math.max(a, r.id + 1), 0); dirty = true; toast('Previous session restored'); }
+    if (d && d.M) { M = d.M; ensureWA(); ensureJunk(); S.step = 3; uid = M.rows.reduce((a, r) => Math.max(a, r.id + 1), 0); dirty = true; toast('Previous session restored'); }
   } catch (e) { localStorage.removeItem('msb_data'); }
 }
 
@@ -339,7 +341,7 @@ function phoneDigits(v) {
     if (d.length === 10 && /^[6-9]/.test(d)) return '91' + d;
     if (d.length === 11 && d[0] === '0' && /^[6-9]/.test(d[1])) return '91' + d.slice(1);
     if (d.length === 12 && d.startsWith('91') && /^[6-9]/.test(d[2])) return d;
-    if (d.length >= 11 && d.length <= 15 && p.trim().startsWith('+')) return d;
+    if (p.trim().startsWith('+')) { const q = phoneParse(p, (M && M.junk) || {}); if (q.ok) return q.digits; }
   }
   return '';
 }
@@ -408,9 +410,9 @@ async function build() {
     }
     rows = out;
   }
-  const pw = M && M.wa;
+  const pw = M && M.wa, pj = M && M.junk;
   M = { cols: mcols, rows, sources, removed, dupOn: S.opts.dedupe, wa: { link: pw ? pw.link : '', msg: pw ? pw.msg : 'Join this alumni group:', colId: null, sent: {} }, frozen: [] };
-  detectTypes(); M.wa.colId = pickPhoneCol(); V = { sort: [], filters: {}, search: '', page: 1, size: V.size, emptyHl: false };
+  if (pj) M.junk = pj; ensureJunk(); detectTypes(); M.wa.colId = pickPhoneCol(); V = { sort: [], filters: {}, search: '', page: 1, size: V.size, emptyHl: false };
   undoS = []; redoS = []; dirty = true; uid = Math.max(uid, id + 1);
   busy(false); goStep(3);
   toast(`Master table ready: ${rows.length.toLocaleString()} rows`);
@@ -489,14 +491,123 @@ function doVcf() {
   toast(`${cards.length} unique contact(s) in ${parts.length} file(s)`);
 }
 
+/* ============ Junk filter: dummy phone numbers / emails ============ */
+let junkVer = 0; const jc = new WeakMap(); let jcols = { ver: -1 };
+const JUNK_KW = ['test', 'dummy', 'example.com', 'noemail', 'no-email', 'fake', 'sample', 'demo', 'abc@', 'xyz@', 'na@', 'none@', 'nil@', 'asdf', 'xxx'];
+function ensureJunk() {
+  M.junk = Object.assign({ on: true, phone: true, email: true, foreign: true, guess: false, dummy: true, s69: false, blank: false, mode: 'any', kw: JUNK_KW.slice() }, M.junk || {});
+  junkVer++;
+}
+function jcolsGet() {
+  if (jcols.ver !== junkVer) {
+    const real = M.cols.filter(c => !['__wa', '__src'].includes(c.id));
+    const ph = real.filter(c => c.phone || c.id === (M.wa && M.wa.colId));
+    jcols = { ver: junkVer, ph, em: real.filter(c => !ph.includes(c) && /mail/i.test(c.name)) };
+  }
+  return jcols;
+}
+/* Country-aware phone check. Calling code -> [country, min, max] digits AFTER the code (E.164 national number). */
+const CC = {1:['USA/Canada',10,10],7:['Russia/Kazakhstan',10,10],20:['Egypt',8,10],27:['South Africa',9,9],30:['Greece',10,10],31:['Netherlands',9,9],32:['Belgium',8,9],33:['France',9,9],34:['Spain',9,9],36:['Hungary',8,9],39:['Italy',6,11],40:['Romania',9,9],41:['Switzerland',9,9],43:['Austria',7,13],44:['UK',9,10],45:['Denmark',8,8],46:['Sweden',7,10],47:['Norway',8,8],48:['Poland',9,9],49:['Germany',7,13],52:['Mexico',10,10],54:['Argentina',10,11],55:['Brazil',10,11],56:['Chile',9,9],57:['Colombia',10,10],60:['Malaysia',8,10],61:['Australia',9,9],62:['Indonesia',9,12],63:['Philippines',10,10],64:['New Zealand',8,10],65:['Singapore',8,8],66:['Thailand',9,9],81:['Japan',9,10],82:['South Korea',8,10],84:['Vietnam',9,10],86:['China',10,11],90:['Turkey',10,10],91:['India',10,10],92:['Pakistan',10,10],93:['Afghanistan',9,9],94:['Sri Lanka',9,9],95:['Myanmar',8,10],98:['Iran',10,10],212:['Morocco',9,9],213:['Algeria',8,9],216:['Tunisia',8,8],233:['Ghana',9,9],234:['Nigeria',7,10],254:['Kenya',9,9],255:['Tanzania',9,9],256:['Uganda',9,9],351:['Portugal',9,9],353:['Ireland',7,9],358:['Finland',6,11],380:['Ukraine',9,9],420:['Czechia',9,9],880:['Bangladesh',8,10],960:['Maldives',7,7],961:['Lebanon',7,8],962:['Jordan',8,9],964:['Iraq',10,10],965:['Kuwait',8,8],966:['Saudi Arabia',9,9],967:['Yemen',7,9],968:['Oman',8,8],970:['Palestine',9,9],971:['UAE',8,9],972:['Israel',8,9],973:['Bahrain',8,8],974:['Qatar',8,8],975:['Bhutan',8,8],976:['Mongolia',8,8],977:['Nepal',8,10]};
+const ccFind = d => { for (const n of [1, 2, 3]) if (CC[d.slice(0, n)]) return d.slice(0, n); return ''; };
+/* Rules: with "+" (or 00) the country code is read and the rest must match that country's length.
+   No "+": 10 digits, 0+10 digits or 91+10 digits = India. Returns {ok, why, digits, country}. */
+function phoneParse(p, J) {
+  J = J || {};
+  const raw = String(p).trim(); let d = raw.replace(/\D/g, ''), plus = raw.startsWith('+'), code = '', nat = '';
+  if (!d) return { ok: false, why: 'no digits' };
+  if (!plus && d.startsWith('00')) { plus = true; d = d.slice(2); }
+  if (plus) {
+    code = ccFind(d);
+    if (!code) return d.length >= 8 && d.length <= 15 ? { ok: true, digits: d, country: 'Other' } : { ok: false, why: `unknown country code, ${d.length} digits` };
+  } else if (d.length === 10) code = '91';
+  else if (d.length === 11 && d[0] === '0') { code = '91'; d = d.slice(1); }
+  else if (d.startsWith('91')) code = '91';
+  else if (J.guess && d.length >= 11 && ccFind(d)) code = ccFind(d);
+  else return { ok: false, why: `${d.length} digits and no country code (+)` };
+  nat = code === '91' && !plus && d.length === 10 ? d : d.slice(code.length);
+  const [name, min, max] = CC[code], need = min === max ? min : min + '-' + max;
+  if (nat.length < min || nat.length > max) return { ok: false, why: `${name} needs ${need} digits${code === '91' || plus ? ' after +' + code : ''}, got ${nat.length}` };
+  if (J.foreign === false && code !== '91') return { ok: false, why: `${name} number (other countries not allowed)` };
+  if (J.dummy !== false && nat.length >= 7 && (new Set(nat).size <= 2 || '01234567890123456789'.includes(nat) || '98765432109876543210'.includes(nat))) return { ok: false, why: 'dummy pattern' };
+  if (code === '91' && J.s69 && !/^[6-9]/.test(nat)) return { ok: false, why: 'India mobile must start with 6-9' };
+  if (code === '1' && /^[01]/.test(nat)) return { ok: false, why: 'USA/Canada area code cannot start with 0 or 1' };
+  return { ok: true, digits: code + nat, country: name };
+}
+function phoneStatus(v, J) {
+  phoneStatus.why = '';
+  if (isEmpty(v)) return 'empty';
+  let first = '';
+  for (const p of String(v).split(/[,;\/\n|]+|\s+(?:and|or)\s+/i)) {
+    if (!p.replace(/\D/g, '')) continue;
+    const q = phoneParse(p, J); if (q.ok) return 'ok'; if (!first) first = q.why;
+  }
+  phoneStatus.why = first || 'no digits'; return 'bad';
+}
+function emailStatus(v, J) {
+  if (isEmpty(v)) return 'empty';
+  for (const e of String(v).toLowerCase().split(/[\s,;]+/)) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e)) continue;
+    if (J.kw.some(k => k && e.includes(k))) continue;
+    return 'ok';
+  }
+  return 'bad';
+}
+function junkReason(r) {
+  const J = M.junk; if (!J || !J.on) return '';
+  const hit = jc.get(r); if (hit && hit.ver === junkVer) return hit.t;
+  const G = jcolsGet(), st = [];
+  const run = (cols, fn, label) => {
+    if (!cols.length) return; let s = 'empty';
+    let why = '';
+    for (const c of cols) { const x = fn(r.v[c.id], J); if (x === 'ok') { s = 'ok'; break; } if (x === 'bad') { s = 'bad'; if (!why) why = fn.why || ''; } }
+    st.push([label + (why ? ' (' + why + ')' : ''), J.blank && s === 'empty' ? 'bad' : s]);
+  };
+  if (J.phone) run(G.ph, phoneStatus, 'Invalid phone');
+  if (J.email) run(G.em, emailStatus, 'Dummy email');
+  const bad = st.filter(x => x[1] === 'bad').map(x => x[0]);
+  let t = '';
+  if (J.mode === 'all') { if (st.length && bad.length && !st.some(x => x[1] === 'ok')) t = bad.join(' + '); }
+  else if (bad.length) t = bad.join(' + ');
+  jc.set(r, { ver: junkVer, t }); return t;
+}
+const junkCount = () => M.rows.reduce((n, r) => n + (junkReason(r) ? 1 : 0), 0);
+function openJunk() {
+  const J = M.junk, G = jcolsGet(), nm = a => a.length ? a.map(c => esc(c.name)).join(', ') : 'none found';
+  modal(`<h3>Junk filter</h3>
+  <p class="sub">Rows with dummy phone numbers or emails are hidden from the table. Nothing is deleted: use the "Junk rows" selector in the toolbar to look at them, and pick Filtered / Whole sheet when downloading.</p>
+  <div class="fld"><label><input type="checkbox" id="jOn" ${J.on ? 'checked' : ''}> <b>Junk filter ON</b></label></div>
+  <b>Phone numbers</b> <span class="sub">(column: ${nm(G.ph)})</span>
+  <div class="fld"><label><input type="checkbox" id="jPh" ${J.phone ? 'checked' : ''}> Check phone numbers</label></div>
+  <div class="sub" style="margin:4px 0">With a "+" (or 00) the country code is read and the rest must match that country's length: India = exactly 10 digits after +91, UK = 9-10, USA/Canada = 10, UAE = 8-9, and so on (about 70 countries). Without "+", a 10-digit number, 0 + 10 digits or 91 + 10 digits is treated as India. Spaces and dashes are ignored.</div>
+  <div class="fld"><label><input type="checkbox" id="jFor" ${J.foreign ? 'checked' : ''}> Allow other countries (checked by that country's own length)</label></div>
+  <div class="fld"><label><input type="checkbox" id="jGue" ${J.guess ? 'checked' : ''}> Guess the country when "+" is missing (e.g. 447911123456 as UK)</label></div>
+  <div class="fld"><label><input type="checkbox" id="jDum" ${J.dummy ? 'checked' : ''}> Also reject dummy patterns (9999999999, 1234567890, 9898989898)</label></div>
+  <div class="fld"><label><input type="checkbox" id="jS69" ${J.s69 ? 'checked' : ''}> Indian numbers must start with 6, 7, 8 or 9</label></div>
+  <b style="display:block;margin-top:10px">Emails</b> <span class="sub">(column: ${nm(G.em)})</span>
+  <div class="fld"><label><input type="checkbox" id="jEm" ${J.email ? 'checked' : ''}> Check emails</label></div>
+  <div class="fld" style="display:block"><label>Reject emails that contain (comma separated)</label><input type="text" id="jKw" style="width:100%;margin-top:4px" value="${esc(J.kw.join(', '))}"></div>
+  <div class="sub" style="margin:0">Anything not shaped like name@site.com is rejected too.</div>
+  <b style="display:block;margin-top:10px">Rule</b>
+  <div class="fld"><label><input type="checkbox" id="jBl" ${J.blank ? 'checked' : ''}> Blank phone / email counts as invalid</label></div>
+  <div class="fld"><label>Hide a row when <select id="jMode"><option value="any" ${J.mode === 'any' ? 'selected' : ''}>ANY checked field is bad</option><option value="all" ${J.mode === 'all' ? 'selected' : ''}>NO checked field is good (no valid phone and no valid email)</option></select></label></div>
+  <div class="row" style="margin-top:14px"><span class="sp"></span><button class="btn" data-close>Cancel</button><button class="btn p" id="jApply">Apply</button></div>`, m => {
+    $('#jApply', m).onclick = () => {
+      M.junk = { on: $('#jOn', m).checked, phone: $('#jPh', m).checked, email: $('#jEm', m).checked, foreign: $('#jFor', m).checked, guess: $('#jGue', m).checked, dummy: $('#jDum', m).checked, s69: $('#jS69', m).checked, blank: $('#jBl', m).checked, mode: $('#jMode', m).value,
+        kw: $('#jKw', m).value.split(',').map(x => x.trim().toLowerCase()).filter(Boolean) };
+      junkVer++; V.page = 1; dirty = true; closeModal(); renderAll(); save();
+      toast(M.junk.on ? `${junkCount().toLocaleString()} junk row(s) found` : 'Junk filter is off');
+    };
+  });
+}
+
 /* ============ Undo / Redo / mutate ============ */
 const snap = () => ({ cols: JSON.parse(JSON.stringify(M.cols)), rows: M.rows.slice(), frozen: (M.frozen || []).slice() });
 function commit(fn) {
   undoS.push(snap()); if (undoS.length > 50) undoS.shift(); redoS = [];
-  fn(); dirty = true; renderAll(); save();
+  fn(); junkVer++; dirty = true; renderAll(); save();
 }
-function undo() { if (!undoS.length) return; redoS.push(snap()); const s = undoS.pop(); M.cols = s.cols; M.rows = s.rows; M.frozen = s.frozen || []; dirty = true; renderAll(); save(); }
-function redo() { if (!redoS.length) return; undoS.push(snap()); const s = redoS.pop(); M.cols = s.cols; M.rows = s.rows; M.frozen = s.frozen || []; dirty = true; renderAll(); save(); }
+function undo() { if (!undoS.length) return; redoS.push(snap()); const s = undoS.pop(); M.cols = s.cols; M.rows = s.rows; M.frozen = s.frozen || []; junkVer++; dirty = true; renderAll(); save(); }
+function redo() { if (!redoS.length) return; undoS.push(snap()); const s = redoS.pop(); M.cols = s.cols; M.rows = s.rows; M.frozen = s.frozen || []; junkVer++; dirty = true; renderAll(); save(); }
 document.addEventListener('keydown', e => {
   if (S.step !== 3 || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); }
@@ -510,6 +621,7 @@ function passes(f, c, val) {
   if (f.set && !f.set.has(e ? '' : String(val))) return false;
   if (!f.op) return true;
   if (f.op === 'empty') return e; if (f.op === 'notempty') return !e;
+  if (f.op === 'notcontains') { if (e) return true; const s = String(val).toLowerCase(); return !String(f.v1 ?? '').toLowerCase().split(',').map(x => x.trim()).filter(Boolean).some(k => s.includes(k)); }
   if (e) return false;
   if (c.type === 'number') {
     const n = toNum(val); if (isNaN(n)) return false;
@@ -537,6 +649,7 @@ function cmpFor(c) {
 function getView() {
   if (!dirty) return cache;
   const fzs = new Set(M.frozen || []); let rows = fzs.size ? M.rows.filter(r => !fzs.has(r.id)) : M.rows;
+  const jm = V.junk || 'hide'; if (M.junk && M.junk.on && jm !== 'all') rows = rows.filter(r => (jm === 'only') === !!junkReason(r));
   const q = V.search.trim().toLowerCase(), vis = M.cols.filter(c => c.visible);
   if (q) rows = rows.filter(r => vis.some(c => String(r.v[c.id] ?? '').toLowerCase().includes(q)));
   for (const cid in V.filters) { const c = colById(cid); if (!c) continue; const f = V.filters[cid]; rows = rows.filter(r => passes(f, c, r.v[cid])); }
@@ -556,11 +669,11 @@ function hl(text) {
 function renderAll() { renderStats(); renderChips(); renderTable(); }
 function renderStats() {
   const v = getView(), fz = (M.frozen || []).length;
-  $('#stats').innerHTML = [[`${v.length.toLocaleString()}${v.length !== M.rows.length - fz ? ' / ' + (M.rows.length - fz).toLocaleString() : ''}`, 'Total rows'], [M.cols.filter(c => c.visible).length + ' / ' + M.cols.length, 'Columns (visible)'], [M.sources, 'Sources (sheets)'], [Object.keys((M.wa && M.wa.sent) || {}).length, 'Invited on WhatsApp']]
+  $('#stats').innerHTML = [[`${v.length.toLocaleString()}${v.length !== M.rows.length - fz ? ' / ' + (M.rows.length - fz).toLocaleString() : ''}`, 'Total rows'], [M.cols.filter(c => c.visible).length + ' / ' + M.cols.length, 'Columns (visible)'], [M.sources, 'Sources (sheets)'], [Object.keys((M.wa && M.wa.sent) || {}).length, 'Invited on WhatsApp']].concat(M.junk && M.junk.on ? [[junkCount().toLocaleString(), 'Junk rows (dummy phone / email)']] : [])
     .map(([a, b]) => `<div class="stat"><b>${a}</b><span>${b}</span></div>`).join('');
   $('#dupSum').textContent = M.dupOn ? `Duplicate check: ${M.removed.toLocaleString()} duplicate row(s) found and removed.` : '';
 }
-const OPL = { contains: 'contains', equals: '=', starts: 'starts with', ends: 'ends with', empty: 'is empty', notempty: 'is not empty', eq: '=', gt: '>', lt: '<', between: 'between', before: 'before', after: 'after' };
+const OPL = { contains: 'contains', notcontains: 'does not contain', equals: '=', starts: 'starts with', ends: 'ends with', empty: 'is empty', notempty: 'is not empty', eq: '=', gt: '>', lt: '<', between: 'between', before: 'before', after: 'after' };
 function renderChips() {
   const fmt = (c, v) => c.type === 'date' ? new Date(v).toISOString().slice(0, 10) : v;
   $('#chips').innerHTML = Object.entries(V.filters).map(([cid, f]) => { const c = colById(cid); if (!c) return '';
@@ -587,8 +700,8 @@ function renderTable() {
     h += `<th class="${pc}" data-c="${c.id}" style="${ps}"><div class="in"><span class="lb" data-act="sort" data-id="${c.id}" title="Click to sort${dt ? ' by date' : ''} (Shift+click: multi-sort). Double-click to rename">${esc(c.name)}${s ? ' ' + (s.dir === 'asc' ? '▲' : '▼') + (V.sort.length > 1 ? '<small>' + (si + 1) + '</small>' : '') : ''}${V.filters[c.id] ? ' ⏷' : ''}</span><button class="mn" data-act="colmenu" data-id="${c.id}">⋮</button></div><span class="rs" data-rs="${c.id}"></span></th>`;
   });
   h += '</tr></thead><tbody>';
-  const rowHtml = (r, label, cls) => { let h = '';
-    h += `<tr data-r="${r.id}" class="${cls}"><td class="rn"><span class="n">${label}</span><button class="x" data-act="delRow" data-id="${r.id}" title="Delete row">✕</button></td>`;
+  const rowHtml = (r, label, cls) => { let h = ''; const jr = junkReason(r); if (jr) cls += ' junk';
+    h += `<tr data-r="${r.id}" class="${cls}"><td class="rn" ${jr ? 'title="' + esc(jr) + '"' : ''}><span class="n">${label}</span><button class="x" data-act="delRow" data-id="${r.id}" title="Delete row">✕</button></td>`;
     vis.forEach(c => { const v = r.v[c.id], e = isEmpty(v), w = c.id === '__wa'; let inner;
       if (w) { const ph = phoneDigits(M.wa.colId ? r.v[M.wa.colId] : ''); const dn = M.wa.sent[r.id]; inner = ph ? `<a class="wa${dn ? ' done' : ''}" data-ph="${ph}" href="${esc(waHref(ph))}" target="wa_invite" rel="noopener">${dn ? 'Invited ✓' : 'Invite on WhatsApp'}</a>` : '<span style="color:var(--mut)">No valid number</span>'; }
       else inner = hl(v);
@@ -603,7 +716,7 @@ function renderTable() {
   $('#tw').querySelectorAll('tr.fz').forEach(tr => { tr.querySelectorAll('td').forEach(td => td.style.top = top + 'px'); top += tr.offsetHeight; });
   $('#pinfo').textContent = total ? `Showing ${start + 1}–${Math.min(start + size, total)} of ${total.toLocaleString()}${V.size === 'all' && total > 5000 ? ' (first 5,000 only, use paging for more)' : ''}` : 'No rows';
   $('#pno').textContent = `Page ${V.page} / ${pages}`; $('#psz').value = V.size;
-  $('#empHl').checked = V.emptyHl; renderStats();
+  $('#empHl').checked = V.emptyHl; $('#jv').value = V.junk || 'hide'; $('#jv').classList.toggle('hide', !(M.junk && M.junk.on)); renderStats();
 }
 
 /* ============ Column menu, filter dialog, column list ============ */
@@ -623,7 +736,7 @@ function openFilter(cid) {
   const c = colById(cid), cur = V.filters[cid] || {}, cnt = new Map();
   for (const r of M.rows) { const v = r.v[cid], k = isEmpty(v) ? '' : String(v); cnt.set(k, (cnt.get(k) || 0) + 1); }
   const uniq = [...cnt.keys()].sort((a, b) => a.localeCompare(b, 'hi', { numeric: true })), sel = new Set(cur.set || uniq);
-  const ops = { text: ['contains', 'equals', 'starts', 'ends', 'empty', 'notempty'], number: ['eq', 'gt', 'lt', 'between', 'empty', 'notempty'], date: ['before', 'after', 'between', 'empty', 'notempty'] }[c.type];
+  const ops = { text: ['contains', 'notcontains', 'equals', 'starts', 'ends', 'empty', 'notempty'], number: ['eq', 'gt', 'lt', 'between', 'empty', 'notempty'], date: ['before', 'after', 'between', 'empty', 'notempty'] }[c.type];
   const itype = c.type === 'number' ? 'number' : c.type === 'date' ? 'date' : 'text';
   const val = x => x === undefined ? '' : c.type === 'date' ? new Date(x).toISOString().slice(0, 10) : x;
   modal(`<h3>Filter: ${esc(c.name)} <small style="color:var(--mut)">(${c.type})</small></h3>
@@ -636,7 +749,7 @@ function openFilter(cid) {
     const draw = () => { const q = $('#fSearch', m).value.toLowerCase(), shown = uniq.filter(u => (u || '(Blank)').toLowerCase().includes(q)).slice(0, 500);
       list.innerHTML = shown.map((u, i) => `<label><input type="checkbox" data-u="${i}" ${sel.has(u) ? 'checked' : ''}> ${esc(u || '(Blank)')} <small style="color:var(--mut)">(${cnt.get(u)})</small></label>`).join('') || '<div class="sub">No matches</div>';
       list.onchange = e => { const u = shown[+e.target.dataset.u]; e.target.checked ? sel.add(u) : sel.delete(u); }; };
-    const vis = () => { const o = op.value; $('#fV1', m).style.display = o && !['empty', 'notempty'].includes(o) ? '' : 'none'; $('#fV2', m).style.display = o === 'between' ? '' : 'none'; };
+    const vis = () => { const o = op.value; $('#fV1', m).placeholder = o === 'notcontains' ? 'test, dummy, example (comma separated)' : ''; $('#fV1', m).style.display = o && !['empty', 'notempty'].includes(o) ? '' : 'none'; $('#fV2', m).style.display = o === 'between' ? '' : 'none'; };
     op.onchange = vis; vis(); draw(); $('#fSearch', m).oninput = draw;
     $('#fAll', m).onclick = () => { uniq.forEach(u => sel.add(u)); draw(); }; $('#fNone', m).onclick = () => { sel.clear(); draw(); };
     $('#fApply', m).onclick = () => {
@@ -677,22 +790,28 @@ function cleanData(k) {
 
 /* ============ Export ============ */
 function openExport() {
+  const J = M.junk && M.junk.on, jn = J ? junkCount() : 0;
   modal(`<h3>Download Master Sheet</h3>
-  <div class="fld"><label><input type="radio" name="sc" value="all" checked> Export complete data</label></div>
-  <div class="fld"><label><input type="radio" name="sc" value="view"> Export only filtered / sorted data</label></div>
+  ${J ? `<div class="fld"><label><input type="radio" name="sc" value="clean" checked> <b>Filtered master sheet</b>: junk removed (${(M.rows.length - jn).toLocaleString()} rows)</label></div>` : ''}
+  <div class="fld"><label><input type="radio" name="sc" value="all" ${J ? '' : 'checked'}> <b>Whole master sheet</b>: every row${J ? `, including ${jn.toLocaleString()} junk` : ''} (${M.rows.length.toLocaleString()} rows)</label></div>
+  <div class="fld"><label><input type="radio" name="sc" value="view"> Only what I see now (current filters / sort / search)</label></div>
   <div class="fld"><label><input type="checkbox" id="xVis" checked> Visible columns only</label></div>
+  ${J ? '<div class="fld"><label><input type="checkbox" id="xRsn"> Add a "Junk reason" column</label></div>' : ''}
   <div class="row" style="margin-top:14px"><button class="btn p" data-act="doExp" data-t="xlsx">Excel (.xlsx)</button><button class="btn p" data-act="doExp" data-t="csv">CSV (.csv, UTF-8 BOM)</button><span class="sp"></span><button class="btn" data-close>Cancel</button></div>`);
 }
 async function doExport(t) {
-  const scope = document.querySelector('input[name=sc]:checked').value, visOnly = $('#xVis').checked; closeModal();
+  const scope = document.querySelector('input[name=sc]:checked').value, visOnly = $('#xVis').checked, rsn = !!($('#xRsn') && $('#xRsn').checked); closeModal();
   busy(true, 'Preparing file…'); await tick();
-  const cols = M.cols.filter(c => !visOnly || c.visible), rows = scope === 'view' ? [...frozenRows(), ...getView()] : M.rows;
-  const aoa = [cols.map(c => c.name), ...rows.map(r => cols.map(c => { if (c.id === '__wa') return waUrl(r); const v = r.v[c.id]; return c.type === 'number' && !isNaN(toNum(v)) && !isEmpty(v) ? toNum(v) : v ?? ''; }))];
+  const cols = M.cols.filter(c => !visOnly || c.visible);
+  const rows = scope === 'view' ? [...frozenRows(), ...getView()] : scope === 'clean' ? M.rows.filter(r => !junkReason(r)) : M.rows;
+  const base = scope === 'clean' ? 'master_sheet_filtered' : 'master_sheet';
+  const head = cols.map(c => c.name); if (rsn) head.push('Junk reason');
+  const aoa = [head, ...rows.map(r => { const o = cols.map(c => { if (c.id === '__wa') return waUrl(r); const v = r.v[c.id]; return c.type === 'number' && !isNaN(toNum(v)) && !isEmpty(v) ? toNum(v) : v ?? ''; }); if (rsn) o.push(junkReason(r)); return o; })];
   try {
-    if (t === 'xlsx') { const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(aoa), 'Master'); XLSX.writeFile(wb, 'master_sheet.xlsx'); }
+    if (t === 'xlsx') { const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(aoa), 'Master'); XLSX.writeFile(wb, base + '.xlsx'); }
     else {
       const csv = aoa.map(r => r.map(x => { const s = String(x ?? ''); return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }).join(',')).join('\r\n');
-      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' })); a.download = 'master_sheet.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' })); a.download = base + '.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
     }
   } catch (e) { toast('Export failed: ' + e.message, 4000); }
   busy(false);
@@ -741,7 +860,7 @@ const A = {
   autoBuild: () => autoBuild(),
   invAll: () => openInviteAll(), vcf: () => openVcf(), doVcf: () => doVcf(),
   mWaReset: () => { closeMenu(); M.wa.sent = {}; save(); renderTable(); toast('Invited marks cleared'); },
-  mWaCol: el => { closeMenu(); M.wa.colId = el.dataset.id; save(); renderTable(); toast('WhatsApp numbers will be taken from this column'); },
+  mWaCol: el => { closeMenu(); M.wa.colId = el.dataset.id; junkVer++; dirty = true; save(); renderTable(); toast('WhatsApp numbers will be taken from this column'); },
   mWaMsg: () => { closeMenu(); const t = prompt('Message sent before the group link:', M.wa.msg); if (t !== null) { M.wa.msg = t.trim(); document.querySelectorAll('a.wa').forEach(a => a.href = waHref(a.dataset.ph)); save(); } },
   toMap: () => { S.cols = []; goStep(2); },
   mergeSug: el => mergeCols(el.dataset.a, el.dataset.b),
@@ -763,7 +882,7 @@ const A = {
       detectTypes(); toast('Row is now the header');
     });
   },
-  cols: openCols, stats: openStats, clean: openClean, export: openExport,
+  cols: openCols, junk: openJunk, stats: openStats, clean: openClean, export: openExport,
   cl: el => cleanData(el.dataset.k), doExp: el => doExport(el.dataset.t),
   clearF: () => { V.filters = {}; V.search = ''; $('#q').value = ''; V.page = 1; dirty = true; renderAll(); },
   rmF: el => { delete V.filters[el.dataset.id]; dirty = true; renderAll(); },
@@ -805,6 +924,7 @@ document.addEventListener('change', e => {
   if (t.id === 'psz') { V.size = t.value === 'all' ? 'all' : +t.value; V.page = 1; renderTable(); }
   if (t.id === 'empHl') { V.emptyHl = t.checked; renderTable(); }
   if (t.id === 'fi') { addFiles(t.files); t.value = ''; }
+  if (t.id === 'jv') { V.junk = t.value; V.page = 1; dirty = true; renderAll(); }
 });
 document.addEventListener('input', e => {            // group link typed in the column header -> update every WhatsApp button
   if (!e.target.classList || !e.target.classList.contains('wa-link')) return;
